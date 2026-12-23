@@ -336,7 +336,7 @@ function paint(){if(!W)return;if(phase==='done'){paintMap(cx,W,H,anim||END(),fal
  if(!dark)ripples();
  cx.lineJoin=cx.lineCap='round';
  if(dark){cx.fillStyle='#eaf7fb';cx.textAlign='center';cx.textBaseline='middle';cx.font='400 34px "Nanum Pen Script","Gothic A1"';cx.fillText(strokes.length?'눈 감고 그린 상태입니다. 채점하면 보여요.':'선이 안 보입니다. 손만 믿으세요.',W/2,96,W-30);if(cur){const p=cur[cur.length-1];cx.beginPath();cx.arc(p[0],p[1],7,0,7);cx.fill()}}
- else{strokes.forEach((s,i)=>{const close=!isOpen(s);if(close&&s.length>2){smooth(cx,s);cx.closePath();cx.fillStyle=C.land;cx.fill()}smooth(cx,s);if(close&&s.length>2)cx.closePath();cx.strokeStyle=C.coast;cx.lineWidth=i?3.5:4.5;if(s.length<3||box(s).d<6){const b=box(s);cx.beginPath();cx.arc(b.cx,b.cy,5,0,7);cx.fillStyle=C.coast;cx.fill()}else cx.stroke();
+ else{strokes.forEach((s,i)=>{const o=i?knot(s):+isOpen(s),close=!o;cx.strokeStyle=C.coast;cx.lineWidth=i?3.5:4.5;if(s.length<3||box(s).d<6){const b=box(s);cx.beginPath();cx.arc(b.cx,b.cy,5,0,7);cx.fillStyle=C.coast;cx.fill()}else isle(cx,s,o);
    if(!close&&!i&&!cur)for(const e of[s[0],s[s.length-1]]){cx.beginPath();cx.arc(e[0],e[1],9,0,7);cx.fillStyle=C.red;cx.fill()}});
   if(cur){smooth(cx,cur);cx.strokeStyle=C.coast;cx.lineWidth=strokes.length?3.5:4.5;cx.stroke()}}}
 
@@ -353,7 +353,7 @@ function edge(c,g,w){c.strokeStyle=C.coast;c.lineWidth=w;smooth(c,g);if(!res.ope
 function pen(c,t,x,y,sz,al='left',col=C.red){c.font=`400 ${sz}px "Nanum Pen Script","Gothic A1",cursive`;c.textAlign=al;c.textBaseline='middle';c.lineJoin='round';c.lineWidth=sz*.2;c.strokeStyle=C.sea;c.strokeText(t,x,y);c.fillStyle=col;c.fillText(t,x,y)}
 function ringMark(c,x,y,r){c.beginPath();for(let i=0;i<=76;i++){const a=-1.9+i*.0873,q=r*(1+.05*Math.sin(a*2+1)+i*.0018);c[i?'lineTo':'moveTo'](x+Math.cos(a)*q*1.1,y+Math.sin(a)*q)}c.stroke()}
 const tags=()=>{const l=res.bad.map(b=>({...b,L:[...b.r.L]})).sort((a,b)=>a.L[1]-b.L[1]);let y=-9;for(const t of l)if(t.L[0]<-3){t.L[1]=Math.max(t.L[1]-.25,y+1.25);y=t.L[1]}return l};
-function paintDraw(c,w,h,k,v){const S=p=>p.map(q=>[q[0]*v.s+v.x,q[1]*v.s+v.y]),n=res.ex.length,m=Math.min(1,k/(n?.86:1));c.lineJoin=c.lineCap='round';const g=S(res.raw),i=Math.max(2,Math.round(g.length*m));smooth(c,g.slice(0,i));if(m>=1){c.closePath();c.fillStyle=C.land;c.fill();edge(c,g,v.s*.085)}else{c.strokeStyle=C.coast;c.lineWidth=v.s*.085;c.stroke()}let p=g[i-1];if(n&&m>=1){const t=Math.floor((k-.86)/.14*n+.001);res.ex.forEach((e,j)=>{if(j>=t)return;const q=S(e),b=box(q);p=[b.cx,b.cy];if(b.d<v.s*.14){c.beginPath();c.arc(p[0],p[1],v.s*.1,0,7);c.fillStyle=C.coast;c.fill()}else{smooth(c,q);if(!res.exo?.[j]){c.closePath();c.fillStyle=C.land;c.fill()}c.stroke()}})}
+function paintDraw(c,w,h,k,v){const S=p=>p.map(q=>[q[0]*v.s+v.x,q[1]*v.s+v.y]),n=res.ex.length,m=Math.min(1,k/(n?.86:1));c.lineJoin=c.lineCap='round';const g=S(res.raw),i=Math.max(2,Math.round(g.length*m));smooth(c,g.slice(0,i));if(m>=1){c.closePath();c.fillStyle=C.land;c.fill();edge(c,g,v.s*.085)}else{c.strokeStyle=C.coast;c.lineWidth=v.s*.085;c.stroke()}let p=g[i-1];if(n&&m>=1){const t=Math.floor((k-.86)/.14*n+.001);res.ex.forEach((e,j)=>{if(j>=t)return;const q=S(e),b=box(q);p=[b.cx,b.cy];if(b.d<v.s*.14){c.beginPath();c.arc(p[0],p[1],v.s*.1,0,7);c.fillStyle=C.coast;c.fill()}else isle(c,q,res.exo?.[j]||0)})}
  if(k<1){c.beginPath();c.arc(p[0],p[1],v.s*.16,0,7);c.fillStyle=C.red;c.fill()}}
 function paintMap(c,w,h,a,frame=true,d){const v=view(w,h),s=v.s,X=x=>x*s+v.x,Y=y=>y*s+v.y,S=p=>p.map(q=>[X(q[0]),Y(q[1])]);
  c.fillStyle=C.sea;c.fillRect(0,0,w,h);c.lineJoin=c.lineCap='round';
@@ -365,7 +365,7 @@ function paintMap(c,w,h,a,frame=true,d){const v=view(w,h),s=v.s,X=x=>x*s+v.x,Y=y
  const g=k<1?mix(res.g):S(res.g);smooth(c,g);c.closePath();c.fillStyle=C.land;c.fill();
  if(k>=1&&a.out>0){if(!LY||LY.w!==w||LY.h!==h||LY.t!==C.sea){const q=d||Math.min(2,devicePixelRatio||1);LY={w,h,t:C.sea,...mapLayers(w,h,q,v)}}c.save();c.globalAlpha=a.out*.75;c.drawImage(LY.over,0,0,w,h);c.globalAlpha=a.out;c.drawImage(LY.miss,0,0,w,h);c.restore()}
  edge(c,g,s*.075);
- res.ex.forEach((e,i)=>{const q=k<1?mix(e):S(e),b=box(q),o=res.exo?.[i];if(b.d<s*.14){c.beginPath();c.arc(b.cx,b.cy,s*.1,0,7);c.fillStyle=C.coast;c.fill()}else{smooth(c,q);if(!o){c.closePath();c.fillStyle=C.land;c.fill()}c.lineWidth=s*.06;c.stroke()}});
+ res.ex.forEach((e,i)=>{const q=k<1?mix(e):S(e),b=box(q),o=res.exo?.[i];if(b.d<s*.14){c.beginPath();c.arc(b.cx,b.cy,s*.1,0,7);c.fillStyle=C.coast;c.fill()}else{c.lineWidth=s*.06;isle(c,q,o||0)}});
  // 정답 해안선
  if(a.out>0){const r=S(REF),n=Math.max(2,Math.round(r.length*a.out));path(c,r.slice(0,n),a.out>=1);c.strokeStyle=C.red;c.lineWidth=s*.05;c.stroke();if(a.out<1){const p=r[n-1];c.beginPath();c.arc(p[0],p[1],s*.13,0,7);c.fillStyle=C.red;c.fill()}}
  // 섬 채점
@@ -431,6 +431,11 @@ function begin(){if(phase!=='start'||going)return;going=true;audio();ev('start',
 function home(){if(going)return;reset();phase='start';$('start').className='';ui();paint();flag?.show()}
 /* 한 붓을 뗀 뒤, 섬 찍을 자리가 없으면 그림을 살짝 줄여 옮긴다 */
 let shiftId=0;
+/* 섬: 0 닫힘, 1 열림, 2 끝은 떨어졌지만 한 바퀴 넘게 돌아 겹친 것(덧칠한 동그라미 등). 2도 땅으로 친다 */
+const knots=new WeakMap();
+function knot(s){if(!isOpen(s))return 0;if(s.length<8)return 1;let v=knots.get(s);if(v)return v;const n=200,q=resample(s,n,false),e=tol(s)*.9,D=box(s).d*.6;v=1;
+ find:for(let c=0;c<n*.7;c++)for(let i=0;i<=c;i++){const k=n-1-c+i;if(dist(q[i],q[k])<e&&box(q.slice(i,k+1)).d>=D){v=2;break find}}knots.set(s,v);return v}
+function isle(c,q,o){smooth(c,q);if(o!==1){c.fillStyle=C.land;c.fill()}if(!o)c.closePath();c.stroke()}
 function makeRoom(){if(blind||strokes.length!==1||isOpen(strokes[0]))return;const b=box(strokes[0]),rx=W-b.x-b.w,by=H-b.y-b.h,nr=Math.min(b.w*.42,W*.26),nb=Math.max(20+b.h*.12,H*.14),TOP=84;if(rx>=nr&&by>=nb&&b.y>=TOP)return;
  const k=Math.min(1,(W-20-nr)/b.w,(H-TOP-nb)/b.h),tx=Math.min(Math.max(b.x,14),W-nr-b.w*k),ty=Math.max(Math.min(b.y,H-nb-b.h*k),TOP),o=strokes[0].map(p=>[...p]),me=strokes[0],id=++shiftId,T=performance.now(),D=calm?1:320;
  (function f(){if(id!==shiftId||strokes[0]!==me)return;const t=Math.min(1,(performance.now()-T)/D),e=1-(1-t)**3;me.forEach((p,i)=>{const X=(o[i][0]-b.x)*k+tx,Y=(o[i][1]-b.y)*k+ty;p[0]=o[i][0]+(X-o[i][0])*e;p[1]=o[i][1]+(Y-o[i][1])*e});paint();if(t<1)requestAnimationFrame(f);else shiftId++})()}
@@ -445,7 +450,7 @@ function up(e){if(e.pointerId!==pid)return;pid=null;scratch(0);const s=cur;cur=n
    past.push(strokes.map(q=>q.slice()));
   if(open&&b.d>M.d*.03&&dist(s[0],e1)<r)m.push(...s);
   else if(open&&b.d>M.d*.03&&dist(s[0],m[0])<r)m.unshift(...s.reverse());
-  else strokes.push(s);
+  else strokes.push(tidy(s));
    if(open)strokes[0]=tidy(m)}
  secs=(performance.now()-t0)/1000;ui();paint();makeRoom()}
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
@@ -457,7 +462,7 @@ const again=()=>reset();
 /* ===== 채점 연출 ===== */
 let raf=0,ending=null;
 function grade(){if(!strokes.length||phase!=='draw')return;const g=strokes[0];if(!blind&&isOpen(g)){toast('아직 안 이어졌어요. 빨간 점끼리 이어 주세요.');return}if(Math.abs(area(resample(g,120)))<box(g).d**2*.05){toast('땅이 안 보여요. 테두리를 한 바퀴 둘러 주세요.');return}
- res=judge(g.slice(),strokes.slice(1));res.open=isOpen(g);res.exo=strokes.slice(1).map(isOpen);res.secs=secs;res.blind=blind;res.raw=resample(res.g,400,false);LY=null;phase='done';
+ res=judge(g.slice(),strokes.slice(1));res.open=isOpen(g);res.exo=strokes.slice(1).map(knot);res.secs=secs;res.blind=blind;res.raw=resample(res.g,400,false);LY=null;phase='done';
  const k=blind?'blind':'open',m=mem[k]||{best:0,n:0,h:[]};res.prev=m.h[m.h.length-1];res.rec=m.n>0&&res.score>m.best;m.n++;m.h=[...m.h,res.score].slice(-8);m.best=Math.max(m.best,res.score);mem[k]=m;keep();res.n=m.n;res.hist=m.h;
  report();ev('grade',{score:Math.round(res.score),n:res.n,mode:k});$('dist').hidden=true;rankUp(res);document.body.className='done wait';scrollTo(0,0);anim={mv:0,out:0,isl:0,lab:0,stamp:0,num:0};size();
  const T=performance.now(),sp=m.n>2?1.7:1,ez=x=>1-(1-x)**3,cl=x=>Math.max(0,Math.min(1,x));let last=0,isN=0;

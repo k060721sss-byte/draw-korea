@@ -487,19 +487,21 @@ function grade(){if(!strokes.length||phase!=='draw')return;const g=strokes[0];if
  res=judge(g.slice(),strokes.slice(1));res.open=isOpen(g);res.exo=strokes.slice(1).map(knot);res.secs=secs;res.blind=blind;res.raw=resample(res.g,400,false);LY=null;phase='done';
  const k=blind?'blind':'open',m=mem[k]||{best:0,n:0,h:[]};res.prev=m.h[m.h.length-1];res.rec=m.n>0&&res.score>m.best;m.n++;m.h=[...m.h,res.score].slice(-8);m.best=Math.max(m.best,res.score);mem[k]=m;keep();res.n=m.n;res.hist=m.h;
  report();ev('grade',{score:Math.round(res.score),n:res.n,mode:k});$('dist').hidden=true;rankUp(res);document.body.className='done wait';scrollTo(0,0);anim={mv:0,out:0,isl:0,lab:0,stamp:0,num:0};size();
- const T=performance.now(),sp=m.n>2?1.7:1,ez=x=>1-(1-x)**3,cl=x=>Math.max(0,Math.min(1,x));let last=0,isN=0;
+ const T=performance.now(),sp=m.n>2?1.5:1,ez=x=>1-(1-x)**3,cl=x=>Math.max(0,Math.min(1,x));let last=0,isN=0,roll=5800;
  ending=()=>{cancelAnimationFrame(raf);ending=null;anim=null;document.body.classList.remove('wait');paint();fonts().then(()=>{if(!res)return;paint();res.png??=card()})};
- if(calm){ending();return}
  const tick=()=>{const t=(performance.now()-T)*sp;anim.mv=ez(cl(t/550));anim.out=cl((t-650)/3300);anim.isl=t>4100?Math.min(3,1+Math.floor((t-4100)/520)):0;talk(t);
   anim.num=Math.max(0,res.body*ez(anim.out)+(anim.isl>0?jp(res):0)+(anim.isl>1&&res.ul?1:0)+(anim.isl>2&&res.dok?3:0));
   if(anim.out>0&&anim.out<1&&t-last>70){last=t;beep(300+anim.num*9,.05,.035)}
   if(anim.isl>isN){isN=anim.isl;beep([res.jeju,res.ul,res.dok][isN-1]?1050:170,.16,.08)}
-  anim.lab=cl((t-5750)/250);const was=anim.stamp;anim.stamp=cl((t-6050)/140);if(was<1&&anim.stamp>=1){anim.num=res.score;beep(150,.2,.5,'sine');try{navigator.vibrate?.(40)}catch{}}
-  paint();if(t>6300){ending?.();return}raf=requestAnimationFrame(tick)};fonts().then(()=>{});raf=requestAnimationFrame(tick)}
+  /* 도장 찍기 전 뜸 들이기. 점점 빨라지는 두구두구 */
+  if(t>roll&&t<7050){beep(190,.05,.07);roll=t+Math.max(55,(7150-t)*.13)}
+  anim.lab=cl((t-5750)/250);const was=anim.stamp;anim.stamp=cl((t-7150)/140);if(was<1&&anim.stamp>=1){anim.num=res.score;beep(150,.2,.5,'sine');try{navigator.vibrate?.(40)}catch{}}
+  paint();if(t>7450){ending?.();return}raf=requestAnimationFrame(tick)};fonts().then(()=>{});raf=requestAnimationFrame(tick)}
 /* 빨간펜이 지나가는 동네마다 한마디 */
 const SAY=[['좋고요','맞고요','오, 정확해요','여긴 인정','합격','이걸 아네'],['음','살짝 아쉽고','애매한데','봐드릴게요','이 정도야 뭐'],['어어?','아이고','잠깐만요','이러시면 안 되는데','여기 왜 이래요','누가 이랬어요']];
 let tk={};
 function talk(t){if(t<200){tk={at:0,seen:{},i:0};$('live').textContent=pick(['자, 봅시다','어디 한번 볼까요','채점 들어갑니다','빨간펜 꺼냈습니다']);return}
+ if(t>5900){if(tk.i!==9){tk.i=9;$('live').textContent=pick(['그래서 판정은...','과연...','자, 결과는...'])}return}
  if(anim.isl>0){const i=anim.isl;if(tk.i!==i){tk.i=i;$('live').textContent=[[ '제주도 있고요',res.big?'제주도가 왜 이렇게 커요?':'제주도가 없네?'],['울릉도 있고요','울릉도는요?'],[pick(['독도 있다!','독도, 합격!']),pick(['독도... 독도?','독도 어디 갔어요?'])]][i-1][[res.jeju,res.ul,res.dok][i-1]?0:1]}return}
  if(anim.out<=0||t-tk.at<560)return;const p=REF[Math.min(REF.length-1,Math.round(REF.length*anim.out))],q=REG.find(r=>!tk.seen[r.n]&&dist(r.c,p)<r.r+.25);if(!q)return;tk.seen[q.n]=1;tk.at=t;const e=res.rate[q.n];$('live').textContent=`${q.n}, ${pick(SAY[e<.2?0:e<.36?1:2],'s')}`}
 const skip=()=>ending?.();

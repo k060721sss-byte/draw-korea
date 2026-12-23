@@ -277,10 +277,13 @@ const pick=(a,k='')=>{let i=Math.floor(Math.random()*a.length);if(a.length>1&&la
 /* 팔도 성적 */
 const DO=[['함경도',['함경도']],['평안도',['압록강','신의주','평양 앞바다']],['황해도',['황해도']],['강원도',['강릉','원산']],['경기도',['인천']],['충청도',['태안']],['전라도',['목포','여수']],['경상도',['부산','포항']]];
 const mark=e=>e<.13?'수':e<.22?'우':e<.33?'미':e<.48?'양':'가';
+/* 제주도 점수: 제대로 +4, 터무니없이 크면 -3 */
+const jp=r=>r.jeju?4:r.big?-3:0;
 function judge(poly,extra){
  const b=bodyScore(poly),g=move(poly,b.m),ex=extra.map(e=>move(e,b.m)),eggs=[];
  // 섬: 본토를 맞춘 좌표에서 위치로 판정. 가까운 점끼리는 한 섬(독도 동도·서도)
- const cl=[];for(const e of ex){const q=box(e),c=[q.cx,q.cy];
+ const cl=[];let big=0;for(const e of ex){const q=box(e),c=[q.cx,q.cy];
+  if((q.w>1.7||q.d>2.2)&&q.h>.25&&q.d<6&&c[1]>3.45&&!inside(g,...c)&&(dist(c,JEP)<2||inside(e,...JEP))){big=Math.max(big,q.w/.68);continue}
   if(q.w>1.7&&q.d>1.7){if(inside(g,c[0],c[1])&&Math.abs(c[1])<1.3)eggs.push('dmz');continue}
   if(q.d>2.2)continue;
   if(dist(c,P(128.08,42))<.7){eggs.push('baekdu');continue}if(inside(g,...c))continue;
@@ -288,7 +291,7 @@ function judge(poly,extra){
  let jeju=false,ul=false,dok=false,junk=0;const east=[];
  for(const o of cl){const[x,y]=o.c;if(dist(o.c,JEP)<1.45&&y>3.45)jeju=true;else if(x>1.25&&y>-2&&y<2.15)east.push(o);else if(dist(o.c,P(129.3,34.4))<.75)eggs.push('tsu');else junk++}
  east.sort((a,b)=>b.c[0]-a.c[0]);if(east.length){dok=true;if(east[0].n>1)eggs.push('dong')}if(east.length>1)ul=true;
- const body=b.s*.92,score=Math.min(100,Math.round((body+(jeju?4:0)+(ul?1:0)+(dok?3:0))*10)/10);
+ if(jeju)big=0;const body=b.s*.92,score=Math.max(0,Math.min(100,Math.round((body+jp({jeju,big})+(ul?1:0)+(dok?3:0))*10)/10));
  // 지역 첨삭
  const gs=thin(resample(g,300),160),rs=REG.map(r=>{let m=0,o=0,n=0;for(let x=-r.r;x<=r.r;x+=r.r/7)for(let y=-r.r;y<=r.r;y+=r.r/7){if(x*x+y*y>r.r*r.r)continue;n++;const a=inside(REFS,r.c[0]+x,r.c[1]+y),u=inside(gs,r.c[0]+x,r.c[1]+y);if(a&&!u)m++;if(u&&!a)o++}return{r,m:m/n,o:o/n,w:Math.max(m,o)/n*Math.sqrt(r.r)}});
  const bad=rs.filter(q=>Math.max(q.m,q.o)>.17).sort((a,b)=>b.w-a.w).slice(0,3).map(q=>({r:q.r,t:(z=>[z[0],pick(z.slice(1))])(q.m>=q.o?q.r.miss:q.r.over)}));
@@ -298,7 +301,7 @@ function judge(poly,extra){
  const ns=Math.sqrt(100/Math.abs(target(g).A)),gp=thin(resample(move(g,[ns,0,0]),200),70);
  const like=LIKE.map(l=>({n:l.n,p:l.p,v:fit(gp,l.T,5).iou})).sort((a,b)=>b.v-a.v);
  const rate=Object.fromEntries(rs.map(q=>[q.r.n,q.m+q.o])),prov=DO.map(([n,l])=>{const e=l.reduce((t,k)=>t+rate[k],0)/l.length;return{n,e,g:mark(e)}});
- return{b,g,ex,tilt,rate,prov,jeju,ul,dok,junk,eggs,body,score,bad,ok,asp,like,tier:verdict(score,b.iou,like[0],asp)}}
+ return{b,g,ex,tilt,rate,prov,jeju,big,ul,dok,junk,eggs,body,score,bad,ok,asp,like,tier:verdict(score,b.iou,like[0],asp)}}
 /* 다른 나라에 더 가까우면 그 나라 이름으로 판정 */
 function verdict(s,iou,l,asp){if(s<52&&l.v>iou){if(l.n==='남한'&&l.v>.78)return[0,'절반만 그리셨는데요',['절반만','인정'],pick(['이건 남한입니다. 한반도는 위로 더 있어요.','남한만 그리셨네요. 위에 반이 더 남았습니다.'])];if(l.n!=='남한'&&l.v>.77)return[0,`이건 ${l.n}입니다`,['입국','심사'],`한반도 그리랬더니 ${l.n}를 그리셨어요.`.replace(/(.)를 그/,(m,c)=>((c.charCodeAt(0)-44032)%28>0?c+'을 그':m))]}const t=TIER.find(t=>s>=t[0]);if(!t[1]){const p=SPUD[asp>1.05?0:1];return[t[0],p[0],asp>1.05?['강원도','특산물']:['해남','특산물'],pick(p[2])]}return[t[0],t[1],t[2],pick(t[3])]}
 
@@ -370,7 +373,7 @@ function paintMap(c,w,h,a,frame=true,d){const v=view(w,h),s=v.s,X=x=>x*s+v.x,Y=y
  if(a.out>0){const r=S(REF),n=Math.max(2,Math.round(r.length*a.out));path(c,r.slice(0,n),a.out>=1);c.strokeStyle=C.red;c.lineWidth=s*.05;c.stroke();if(a.out<1){const p=r[n-1];c.beginPath();c.arc(p[0],p[1],s*.13,0,7);c.fillStyle=C.red;c.fill()}}
  // 섬 채점
  c.strokeStyle=C.red;c.fillStyle=C.red;c.lineWidth=s*.055;
- const isl=[[JEP,.62,res.jeju,'제주 어디?',-.95,4.62,JEJU],[ULP,.27,res.ul,'울릉도?',ULP[0]-.35,ULP[1]-.5,ULL],[DOK,.3,res.dok,'독도 어디?',DOK[0]-.95,DOK[1]+.66,null]];
+ const isl=[[JEP,.62,res.jeju,res.big?'너무 커요!':'제주 어디?',-.95,4.62,JEJU],[ULP,.27,res.ul,'울릉도?',ULP[0]-.35,ULP[1]-.5,ULL],[DOK,.3,res.dok,'독도 어디?',DOK[0]-.95,DOK[1]+.66,null]];
  isl.forEach(([p,r,ok,t,lx,ly,sh],i)=>{if(a.isl<=i)return;c.lineWidth=s*.05;if(sh){path(c,S(sh));c.stroke()}else{for(const o of[-.06,.06]){c.beginPath();c.arc(X(p[0]+o),Y(p[1]),s*.045,0,7);c.fill()}}c.strokeStyle=C.red;c.lineWidth=s*.055;if(ok)ringMark(c,X(p[0]),Y(p[1]),s*r);else{c.lineWidth=s*.075;c.beginPath();c.moveTo(X(p[0]+r*.9),Y(p[1]-r*1.1));c.lineTo(X(p[0]-r*.9),Y(p[1]+r*1.1));c.stroke();if(i===0)pen(c,t,X(-1.5),Y(4.85),s*.62,'right');else pen(c,t,X(lx),Y(ly),s*(i===2?.74:.5))}c.strokeStyle=C.red;c.fillStyle=C.red});
  // 첨삭
  if(a.lab>0){c.save();c.globalAlpha=a.lab;for(const{r,t,L}of tags()){c.strokeStyle=C.red;c.lineWidth=s*.05;ringMark(c,X(r.c[0]),Y(r.c[1]),s*r.r*.72);if(L[0]<-3){const q=t[0].split(' ');q.forEach((z,i)=>pen(c,z,X(L[0]),Y(L[1]+i*.52),s*.66))}else pen(c,t[0],X(L[0]),Y(L[1]),s*.66)}c.restore()}
@@ -469,7 +472,7 @@ function grade(){if(!strokes.length||phase!=='draw')return;const g=strokes[0];if
  ending=()=>{cancelAnimationFrame(raf);ending=null;anim=null;document.body.classList.remove('wait');paint();fonts().then(()=>{if(!res)return;paint();res.png??=card()})};
  if(calm){ending();return}
  const tick=()=>{const t=(performance.now()-T)*sp;anim.mv=ez(cl(t/550));anim.out=cl((t-650)/3300);anim.isl=t>4100?Math.min(3,1+Math.floor((t-4100)/520)):0;talk(t);
-  anim.num=res.body*ez(anim.out)+(anim.isl>0&&res.jeju?4:0)+(anim.isl>1&&res.ul?1:0)+(anim.isl>2&&res.dok?3:0);
+  anim.num=Math.max(0,res.body*ez(anim.out)+(anim.isl>0?jp(res):0)+(anim.isl>1&&res.ul?1:0)+(anim.isl>2&&res.dok?3:0));
   if(anim.out>0&&anim.out<1&&t-last>70){last=t;beep(300+anim.num*9,.05,.035)}
   if(anim.isl>isN){isN=anim.isl;beep([res.jeju,res.ul,res.dok][isN-1]?1050:170,.16,.08)}
   anim.lab=cl((t-5750)/250);const was=anim.stamp;anim.stamp=cl((t-6050)/140);if(was<1&&anim.stamp>=1){anim.num=res.score;beep(150,.2,.5,'sine');try{navigator.vibrate?.(40)}catch{}}
@@ -478,7 +481,7 @@ function grade(){if(!strokes.length||phase!=='draw')return;const g=strokes[0];if
 const SAY=[['좋고요','맞고요','오, 정확해요','여긴 인정','합격','이걸 아네'],['음','살짝 아쉽고','애매한데','봐드릴게요','이 정도야 뭐'],['어어?','아이고','잠깐만요','이러시면 안 되는데','여기 왜 이래요','누가 이랬어요']];
 let tk={};
 function talk(t){if(t<200){tk={at:0,seen:{},i:0};$('live').textContent=pick(['자, 봅시다','어디 한번 볼까요','채점 들어갑니다','빨간펜 꺼냈습니다']);return}
- if(anim.isl>0){const i=anim.isl;if(tk.i!==i){tk.i=i;$('live').textContent=[[ '제주도 있고요','제주도가 없네?'],['울릉도 있고요','울릉도는요?'],[pick(['독도 있다!','독도, 합격!']),pick(['독도... 독도?','독도 어디 갔어요?'])]][i-1][[res.jeju,res.ul,res.dok][i-1]?0:1]}return}
+ if(anim.isl>0){const i=anim.isl;if(tk.i!==i){tk.i=i;$('live').textContent=[[ '제주도 있고요',res.big?'제주도가 왜 이렇게 커요?':'제주도가 없네?'],['울릉도 있고요','울릉도는요?'],[pick(['독도 있다!','독도, 합격!']),pick(['독도... 독도?','독도 어디 갔어요?'])]][i-1][[res.jeju,res.ul,res.dok][i-1]?0:1]}return}
  if(anim.out<=0||t-tk.at<560)return;const p=REF[Math.min(REF.length-1,Math.round(REF.length*anim.out))],q=REG.find(r=>!tk.seen[r.n]&&dist(r.c,p)<r.r+.25);if(!q)return;tk.seen[q.n]=1;tk.at=t;const e=res.rate[q.n];$('live').textContent=`${q.n}, ${pick(SAY[e<.2?0:e<.36?1:2],'s')}`}
 const skip=()=>ending?.();
 
@@ -488,7 +491,7 @@ const j=(w,a,b)=>{const c=(w.charCodeAt(w.length-1)-44032)%28;return w+(c>0?a:b)
 function report(){const r=res,l=r.like[0],out=[];
  $('ver').textContent=r.tier[1];$('line').textContent=r.blind&&r.tier[0]?pick(BLIND.find(b=>r.score>=b[0])[1]):r.tier[3];
  if(!r.dok)out.push(['x',pick(['독도를 빠뜨렸습니다. 3점 감점. 노래도 있는데요.','독도는 우리 땅이라면서요. 어디 있죠?','울릉도 동남쪽 뱃길 따라, 그 섬이 없습니다.','독도 없음. 이건 좀 서운합니다.'])]);
- if(!r.jeju)out.push(['x',pick(['제주도가 없습니다. 한라봉이 서운해합니다.','제주도가 없습니다. 이번 휴가는 취소입니다.','감귤은 이제 어디서 나오나요? 제주도 실종.','흑돼지 먹을 섬이 사라졌습니다.'])]);
+ if(r.big)out.push(['x',pick(['제주도가 뭐 이렇게 큽니까? 3점 감점.','제주도가 육지를 넘봅니다. 3점 감점.','한라산이 백두산보다 크겠습니다. 3점 감점.',`제주도가 실제보다 ${Math.round(r.big)}배 넓적합니다. 3점 감점.`])]);else if(!r.jeju)out.push(['x',pick(['제주도가 없습니다. 한라봉이 서운해합니다.','제주도가 없습니다. 이번 휴가는 취소입니다.','감귤은 이제 어디서 나오나요? 제주도 실종.','흑돼지 먹을 섬이 사라졌습니다.'])]);
  if(r.dok&&!r.ul)out.push(['x',pick(['독도는 챙겼는데 울릉도가 서운해합니다.','울릉도 호박엿은 이제 못 먹습니다.','독도 옆에 울릉도도 있어요. 1점짜리입니다.'])]);
  if(r.dok&&r.jeju&&r.ul)out.push(['v',pick(['제주, 울릉, 독도까지 다 챙겼습니다.','섬 세 개 전부 정답. 독도 갈매기가 박수 칩니다.','섬까지 완벽합니다. 이 게임 몇 번째세요?'])]);else if(r.dok)out.push(['v',pick(['독도를 잊지 않으셨네요. 한국인 맞습니다.','독도 확인. 가산점 드립니다.'])]);
  if(r.eggs.includes('dong'))out.push(['v','독도를 동도, 서도로 나눠 찍었네요. 진심이시군요.']);
@@ -501,8 +504,8 @@ function report(){const r=res,l=r.like[0],out=[];
  if(r.asp>1.17)out.push(['o',`실제보다 ${Math.round((r.asp-1)*100)}% 뚱뚱합니다. ${pick(['야식 드셨나요?','한반도도 다이어트가 필요합니다.','옆으로 누르신 것 같아요.'])}`]);else if(r.asp<.85)out.push(['o',`실제보다 ${Math.round((1-r.asp)*100)}% 홀쭉합니다. ${pick(['밥은 먹이셨어요?','위아래로 잡아당기셨네요.','한반도 살 좀 찌워 주세요.'])}`]);
  if(r.ok&&r.score>=24)out.push(['v',pick(r.ok.r.good)]);
   // 다음 판정까지 얼마나
-  const ni=TIER.findIndex(t=>r.score>=t[0])-1,nx=TIER[ni],isl=[['제주도',r.jeju,4],['독도',r.dok,3],['울릉도',r.ul,1]].filter(q=>!q[1]),one=nx&&isl.filter(q=>r.score+q[2]>=nx[0]).pop();$('next').hidden=!nx;
-  if(nx)$('next').innerHTML=one?`${one[0]}만 찍었어도 <b>‘${nx[1]}’</b>였습니다.`:`<b>‘${nx[1]}’</b>까지 ${(nx[0]-r.score).toFixed(1)}%p 남았습니다.`;
+  const ni=TIER.findIndex(t=>r.score>=t[0])-1,nx=TIER[ni],isl=[['제주도',r.jeju,4-jp(r)],['독도',r.dok,3],['울릉도',r.ul,1]].filter(q=>!q[1]),one=nx&&isl.filter(q=>r.score+q[2]>=nx[0]).pop();$('next').hidden=!nx;
+  if(nx)$('next').innerHTML=one?`${one[0]}만 ${r.big&&one[0]==='제주도'?'제 크기로 그렸어도':'찍었어도'} <b>‘${nx[1]}’</b>였습니다.`:`<b>‘${nx[1]}’</b>까지 ${(nx[0]-r.score).toFixed(1)}%p 남았습니다.`;
  // 총평
  const ps=[...r.prov].sort((a,b)=>a.e-b.e),hi=ps[0],lo=ps[7],W_='수우'.includes(hi.g),L_='양가'.includes(lo.g),A_='수우'.includes(lo.g)&&!r.bad.length;
  const T1=W_&&L_?pick([`${j(hi.n,'은','는')} 잘 그렸는데 ${lo.n}에서 무너졌습니다.`,`${hi.n} 사람은 웃고 ${lo.n} 사람은 웁니다.`,`${hi.n} 출신이시죠? ${j(lo.n,'은','는')} 안 가 보셨고요.`]):W_&&!A_?pick([`${j(hi.n,'은','는')} 합격, ${j(lo.n,'은','는')} 보충 수업입니다.`,`${hi.n}에서 번 점수를 ${lo.n}에서 까먹었습니다.`,`다 좋은데 ${j(lo.n,'이','가')} 살짝 아쉽습니다.`]):W_?pick(['팔도 어디 하나 빠지는 데가 없습니다.','전국이 고르게 잘 나왔습니다.','트집 잡으려고 했는데 잡을 데가 별로 없습니다.']):L_?pick(['팔도가 다 같이 울고 있습니다.',`그나마 ${hi.n}가 제일 낫습니다.`,'전국 지리 선생님이 긴급회의 중입니다.']):pick(['전부 무난합니다. 무난한 게 제일 어렵죠.','크게 틀린 데도, 크게 맞은 데도 없습니다.']);
@@ -510,8 +513,8 @@ function report(){const r=res,l=r.like[0],out=[];
  $('sum').textContent=T1+' '+T2;
  $('prov').innerHTML=r.prov.map(p=>`<div class="${'양가'.includes(p.g)?'low':''}"><span>${p.n}</span><b>${p.g}</b></div>`).join('');
  $('pen').innerHTML=out.map(([i,t])=>`<li>${ICO[i]}${t}</li>`).join('');
- const row=(n,v,m)=>`<span>${n}</span><i><b style="width:${v/m*100}%"></b></i><em class="${v?'':'no'}">${m===92?v.toFixed(1):v} / ${m}</em>`;
- $('pts').innerHTML=row('본토',r.body,92)+row('제주도',r.jeju?4:0,4)+row('독도',r.dok?3:0,3)+row('울릉도',r.ul?1:0,1);
+ const row=(n,v,m)=>`<span>${n}</span><i><b style="width:${Math.max(0,v)/m*100}%"></b></i><em class="${v>0?'':'no'}">${m===92?v.toFixed(1):v} / ${m}</em>`;
+ $('pts').innerHTML=row('본토',r.body,92)+row('제주도',jp(r),4)+row('독도',r.dok?3:0,3)+row('울릉도',r.ul?1:0,1);
  const c=r.like.find(q=>q.n!=='남한'),w=l.v>r.b.iou;r.look=w?l:c;const n=r.look.n,pc=Math.round(r.look.v*100);
  $('likeT').textContent=w?`한반도보다 ${n}에 더 가깝습니다. ${pc}% 겹쳐요.`:`한반도 다음으로 ${j(n,'과','와')} 닮았습니다. ${pc}% 겹쳐요.`;$('lkN').textContent=n;$('like').hidden=!w&&r.b.iou>.8;
  const m=r.blind?'눈 감고 ':'';$('hist').textContent=r.n>1?`${m}${r.n}번째 도전, ${r.secs.toFixed(1)}초. ${r.rec?'최고 기록 갱신. ':''}지난번보다 ${r.score>=r.prev?'+':'−'}${Math.abs(r.score-r.prev).toFixed(1)}%p`:`${m}첫 도전, ${r.secs.toFixed(1)}초 만에 그렸습니다.`;
@@ -566,7 +569,7 @@ async function film(){ev('save_video');const r=res;audio();blob=null;open_('vid'
  const w=720,h=1280,mh=646,TZ=1100,o=document.createElement('canvas');o.width=w;o.height=h;const c=o.getContext('2d'),st=o.captureStream(30);if(ac&&snd()){recD=ac.createMediaStreamDestination();ng.connect(recD);st.addTrack(recD.stream.getAudioTracks()[0])}
  const rec=new MediaRecorder(st,{mimeType:VT,videoBitsPerSecond:5e6}),ch=[];rec.ondataavailable=e=>e.data.size&&ch.push(e.data);
  const cl=x=>Math.max(0,Math.min(1,x)),ez=x=>1-(1-x)**3,keepLY=LY;LY=null;let live=true,lastB=0,isN=0,hit=false;
- const frame=t=>{const tease=t<TZ;t=tease?0:t-TZ;const a={mv:1,draw:cl(t/3200),out:cl((t-3700)/1800),isl:t>5700?Math.min(3,1+Math.floor((t-5700)/330)):0,lab:cl((t-6700)/250),stamp:cl((t-7000)/140)};if(tease)a.draw=1;a.num=t<3700?null:a.stamp>=1?r.score:r.body*ez(a.out)+(a.isl>0&&r.jeju?4:0)+(a.isl>1&&r.ul?1:0)+(a.isl>2&&r.dok?3:0);
+ const frame=t=>{const tease=t<TZ;t=tease?0:t-TZ;const a={mv:1,draw:cl(t/3200),out:cl((t-3700)/1800),isl:t>5700?Math.min(3,1+Math.floor((t-5700)/330)):0,lab:cl((t-6700)/250),stamp:cl((t-7000)/140)};if(tease)a.draw=1;a.num=t<3700?null:a.stamp>=1?r.score:Math.max(0,r.body*ez(a.out)+(a.isl>0?jp(r):0)+(a.isl>1&&r.ul?1:0)+(a.isl>2&&r.dok?3:0));
   if(ng&&recD)ng.gain.setTargetAtTime(a.draw<1?.03:0,ac.currentTime,.03);if(a.out>0&&a.out<1&&t-lastB>70){lastB=t;beep(300+a.num*9,.05,.035)}if(a.isl>isN){isN=a.isl;beep([r.jeju,r.ul,r.dok][isN-1]?1050:170,.16,.08)}if(a.stamp>=1&&!hit){hit=true;beep(150,.2,.5,'sine')}
   c.fillStyle=C.paper;c.fillRect(0,0,w,h);c.save();c.translate(0,232);c.beginPath();c.rect(0,0,w,mh);c.clip();paintMap(c,w,mh,a,true,1);c.restore();
   c.textBaseline='middle';c.textAlign='center';c.fillStyle=C.ink;c.font='400 76px "Black Han Sans","Gothic A1",sans-serif';if(tease)c.fillStyle=C.red;c.fillText(tease?'이거 한반도 맞아요?':'한국인이면 그려봐',w/2,178,w-60);
@@ -600,7 +603,7 @@ function challenge(){rival=unpack(location.hash);$('rival').hidden=!rival;if(riv
 addEventListener('hashchange',()=>{challenge();home()});
 new ResizeObserver(()=>{size();minis()}).observe($('stage'));
 const recolor=()=>{colors();LY=null;paint();minis()};matchMedia('(prefers-color-scheme:dark)').addEventListener('change',recolor);new MutationObserver(recolor).observe(root,{attributes:true,attributeFilter:['data-theme']});
-function mine(){const v=MY.get('my'),d=v&&unpack('#vs-'+v);if(!d)return;const r=judge(d.g,d.ex);if(!(r.b.iou>0))return;const isl=(r.jeju?4:0)+(r.dok?3:0)+(r.ul?1:0);r.score=d.s;r.body=Math.max(0,Math.min(92,d.s-isl));r.tier=verdict(d.s,r.b.iou,r.like[0],r.asp);
+function mine(){const v=MY.get('my'),d=v&&unpack('#vs-'+v);if(!d)return;const r=judge(d.g,d.ex);if(!(r.b.iou>0))return;const isl=jp(r)+(r.dok?3:0)+(r.ul?1:0);r.score=d.s;r.body=Math.max(0,Math.min(92,d.s-isl));r.tier=verdict(d.s,r.b.iou,r.like[0],r.asp);
  Object.assign(r,{secs:0,blind:d.blind,raw:resample(r.g,400,false),n:1,hist:[d.s]});const q=/^(\d{1,9})-(\d{1,9})$/.exec(MY.get('r')||'');if(q&&+q[1]>0&&+q[1]<=+q[2])r.rank={k:+q[1],n:+q[2],p:q[1]/q[2]*100};
  res=r;blind=d.blind;LY=null;phase='done';$('start').className='gone';report();$('hist').textContent='';$('dist').hidden=true;$('rank').innerHTML=r.rank?`<b>${rankWord(r.rank)}</b>`:'';document.body.className='done'}
 function start(d){if(d?.s?.length){strokes=d.s;W=d.w;H=d.h;blind=!!d.b;phase='draw';$('start').className='gone'}colors();challenge();mine();size();if(phase==='start'){flag?.show();drift()}fonts().then(()=>{paint();if(phase==='start'&&!going)flag?.weave()})}

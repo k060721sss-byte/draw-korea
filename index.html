@@ -536,7 +536,7 @@ async function card(){await fonts();const w=1080,h=1350,o=document.createElement
  c.fillStyle=C.ink;c.textAlign='left';c.font='400 70px "Black Han Sans","Gothic A1",sans-serif';const rk=res.rank&&res.rank.n>1?rankWord(res.rank)+(res.rank.n<20?'':` (${num(res.rank.n)}명 중)`):'';c.fillText($('ver').textContent,44,rk?1240:1266,700);if(rk){c.font='800 36px "Gothic A1",sans-serif';c.fillText(rk,46,1308,600)}c.fillStyle=C.red;c.textAlign='right';c.font='400 74px "Nanum Pen Script","Gothic A1",cursive';const site=!inArt&&/^https?:/.test(location.protocol)?decodeURI(location.host+location.pathname).replace(/index\.html$|\/$/g,''):'';c.fillText('너는 몇 %?',1036,site?1244:1268);if(site){c.fillStyle=C.ink;c.font='800 30px "Gothic A1",sans-serif';c.fillText(site,1036,1312,560)}
  return new Promise(r=>o.toBlob(r,'image/png'))}
 /* ===== 뉴스 영상 720×1280 =====
-   평화롭게 그리다가 완성되는 순간 기자들이 몰려온다(찰칵) → 틀린 곳이 속보가 되고, 그 동네 주민(?)이 인터뷰하고, 그린 사람이 해명한다. 약 20초를 실시간으로 녹화 */
+   평화롭게 그리다가 완성되는 순간 플래시가 터진다 → 틀린 곳이 속보가 되고, 그 동네 주민(?)이 인터뷰하고, 그린 사람이 해명한다. 약 20초를 실시간으로 녹화 */
 const VT=self.MediaRecorder&&HTMLCanvasElement.prototype.captureStream?['video/mp4;codecs=avc1.42E01F,mp4a.40.2','video/mp4','video/webm;codecs=vp8,opus','video/webm'].find(t=>MediaRecorder.isTypeSupported(t)):null;
 /* 등장인물: [그림, 이름, 한 줄 소개, 목소리 높이(Hz)] */
 const CAST={
@@ -605,7 +605,7 @@ function critter(c,k,talk=0,blink=false){
  c.restore()}
 
 /* ----- 화면 ----- */
-const NW=720,NH=1280,K={sea:'#8ed3e8',grid:'#74c2da',land:'#fff2bd',coast:INK,red:'#cd2e3a',paper:'#fffdf6',navy:'#0c2233',yel:'#ffd83d'};
+const NW=720,NH=1280,K={sea:'#8ed3e8',land:'#fff2bd',coast:INK,red:'#cd2e3a',paper:'#fffdf6',navy:'#0c2233',yel:'#ffd83d'};
 const HAN='"Black Han Sans","Gothic A1",sans-serif',PEN='"Nanum Pen Script","Gothic A1",cursive',GO='"Gothic A1",sans-serif';
 const c01=x=>Math.max(0,Math.min(1,x)),eo=x=>1-(1-c01(x))**3,eio=x=>{x=c01(x);return x*x*(3-2*x)},spring=x=>x<=0?0:1-Math.exp(-7*x)*Math.cos(13*x);
 /* 낱말 단위로 줄 나누기 */
@@ -614,15 +614,14 @@ const rrect=(c,x,y,w,h,r)=>{c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,
 function fitText(c,t,x,y,sz,max,f,wt=400){c.font=`${wt} ${sz}px ${f}`;const w=c.measureText(t).width;if(w>max)c.font=`${wt} ${Math.floor(sz*max/w)}px ${f}`;c.fillText(t,x,y)}
 /* 대본 하나를 받아 t(ms)의 화면을 그리는 함수를 만든다 */
 function newsReel(r,plan,site){
- const DRAW=2650,WAIT=180,SNAP=1000,HOOK=2200,CUT=2450,SORRY=2500,END=4100,n=plan.cuts.length,P=DRAW+WAIT,N=P+SNAP,B=N+HOOK,D=B+CUT*n,E=D+SORRY,LEN=E+END;
+ const DRAW=2650,WAIT=60,SNAP=520,FL=[0,170],HOOK=2200,CUT=2450,SORRY=2500,END=4100,n=plan.cuts.length,P=DRAW+WAIT,N=P+SNAP,B=N+HOOK,D=B+CUT*n,E=D+SORRY,LEN=E+END;
  const S0=110,X0=-6.5,Y0=-7.5,LW=13.5*S0,LH=15*S0,sv=C;let L;C={...C,...K};L=mapLayers(LW,LH,1,{s:S0,x:-X0*S0,y:-Y0*S0});C=sv;
  const bb=box(r.g),HOME={x:Math.max(-.6,Math.min(1.2,.45)),y:(Math.min(-5,bb.y)+Math.max(5,bb.y+bb.h))/2,s:600/Math.max(10.4,bb.h+1.4),cy:575};
  let ghost=null;const gc=plan.cuts.find(q=>q.ghost);if(gc){const m=fit(resample(gc.ghost,200),target(r.g)).m;ghost=move(gc.ghost,m)}
  const raw=resample(r.raw,400,false);
- const press=(c,x,y,q,f)=>{c.save();c.translate(x,y);c.scale(q,q);c.fillStyle=K.navy;c.beginPath();c.arc(0,0,50,0,7);c.fill();rrect(c,-88,44,176,260,50);c.fill();c.fillStyle='#24465c';c.strokeStyle=K.navy;c.lineWidth=7;rrect(c,-48,-52,96,62,10);c.fill();c.stroke();rrect(c,-18,-72,36,22,5);c.fill();c.stroke();c.fillStyle='#8fb4c6';c.beginPath();c.arc(0,-20,20,0,7);c.fill();c.stroke();
-  if(f>0){c.globalAlpha=c01(f);c.translate(0,-78);c.beginPath();for(let i=0;i<16;i++){const a=i*Math.PI/8,d=i%2?20:74;c[i?'lineTo':'moveTo'](Math.cos(a)*d,Math.sin(a)*d)}c.closePath();c.fillStyle='#fff';c.fill();c.strokeStyle=K.yel;c.lineWidth=6;c.stroke()}c.restore()};
+ const flash=(c,x,y,v)=>{const f=Math.max(0,1-v/240);if(!f)return;const g=c.createRadialGradient(x,y,30,x,y,1200);g.addColorStop(0,`rgba(255,255,255,${f})`);g.addColorStop(1,`rgba(255,255,255,${.7*f})`);c.fillStyle=g;c.fillRect(0,0,NW,NH)};
  const map=(c,cam,o={})=>{const s=cam.s,ox=360-cam.x*s,oy=cam.cy-cam.y*s,S=p=>p.map(q=>[q[0]*s+ox,q[1]*s+oy]),g=S(r.g);
-  c.fillStyle=K.sea;c.fillRect(0,0,NW,NH);c.lineJoin=c.lineCap='round';c.strokeStyle=K.grid;c.lineWidth=2;c.beginPath();for(let i=-9;i<=9;i++){c.moveTo(ox+i*2*s,0);c.lineTo(ox+i*2*s,NH);c.moveTo(0,oy+i*2*s);c.lineTo(NW,oy+i*2*s)}c.stroke();
+  c.fillStyle=K.sea;c.fillRect(0,0,NW,NH);c.lineJoin=c.lineCap='round';
   if(o.k<1){const z=S(raw),i=Math.max(2,Math.round(z.length*o.k));smooth(c,z.slice(0,i));c.strokeStyle=K.coast;c.lineWidth=Math.max(6,s*.09);c.stroke();return}
   smooth(c,g);c.closePath();c.fillStyle=K.land;c.fill();
   if(o.out>0){c.save();c.globalAlpha=.8*o.out;c.drawImage(L.over,X0*s+ox,Y0*s+oy,13.5*s,15*s);c.globalAlpha=o.out*(o.blink??1);c.drawImage(L.miss,X0*s+ox,Y0*s+oy,13.5*s,15*s);c.restore()}
@@ -639,19 +638,14 @@ function newsReel(r,plan,site){
  const bug=(c,t)=>{c.fillStyle=K.red;rrect(c,26,300,106,42,6);c.fill();c.fillStyle=INK;rrect(c,136,300,140,42,6);c.fill();c.fillStyle='#fff';c.textAlign='left';c.textBaseline='middle';c.font=`800 24px ${GO}`;c.fillText('그려봐뉴스',149,323);c.fillStyle='#fff';c.textAlign='left';c.textBaseline='middle';c.font=`800 26px ${GO}`;if(t%1000<650){c.beginPath();c.arc(46,321,7,0,7);c.fill()}c.fillText('LIVE',62,323)};
  const bubble=(c,q,k)=>{if(k<=0)return;c.save();c.font=`400 50px ${HAN}`;const l=wrapK(c,q,400),w=Math.max(...l.map(z=>c.measureText(z).width))+56,h=l.length*60+40,x=Math.min(262,NW-24-w),y=808-h;c.translate(x,y+h);c.scale(k,k);c.translate(-x,-y-h);c.strokeStyle=INK;c.lineWidth=12;c.lineJoin='round';rrect(c,x,y,w,h,24);c.stroke();c.beginPath();c.moveTo(x+14,y+h-60);c.lineTo(x-26,y+h-12);c.lineTo(x+46,y+h-20);c.closePath();c.stroke();c.fillStyle='#fff';c.fill();rrect(c,x,y,w,h,24);c.fill();c.fillStyle=INK;c.textAlign='left';c.textBaseline='middle';l.forEach((z,i)=>c.fillText(z,x+28,y+52+i*60));c.restore()};
  const yap=(t,q)=>{const d=[...q].length*75;return t>0&&t<d?Math.abs(Math.sin(t/48))*(.5+.5*Math.abs(Math.sin(t/131))):0};
- const SHOT=334;
  const DRAWCAM={x:bb.cx+(HOME.x-bb.cx)*.3,y:HOME.y,cy:640,s:Math.min(HOME.s*1.25,620/bb.w)};
  const lerpCam=(a,b,k)=>({x:a.x+(b.x-a.x)*k,y:a.y+(b.y-a.y)*k,s:a.s*(b.s/a.s)**k,cy:a.cy+(b.cy-a.cy)*k});
  function draw(c,t){c.setTransform(1,0,0,1,0,0);
   if(t<P)map(c,DRAWCAM,t>=DRAW?{}:{k:Math.min(.999,.03+.97*t/DRAW)});
-  else if(t<N){const u=t-P,i=Math.min(2,Math.floor(u/SHOT)),v=u-i*SHOT,z=[1.04,1.42,1.16][i]+v*.00012,a=[0,-.07,.05][i];c.save();c.translate(360,640);c.rotate(a);c.scale(z,z);c.translate(-360,-640);c.translate(0,[0,60,-30][i]);map(c,DRAWCAM);c.restore();
-   /* 취재 카메라 뷰파인더 */
-   c.strokeStyle='#fff';c.lineCap='square';c.lineWidth=7;c.beginPath();for(const[x,y,p,q]of[[44,150,1,1],[676,150,-1,1],[44,960,1,-1],[676,960,-1,-1]]){c.moveTo(x+70*p,y);c.lineTo(x,y);c.lineTo(x,y+70*q)}c.stroke();c.lineWidth=4;c.beginPath();c.moveTo(335,555);c.lineTo(385,555);c.moveTo(360,530);c.lineTo(360,580);c.stroke();
-   [[95,1070,1.05],[262,1115,1.2],[455,1075,1.1],[628,1110,1.15]].forEach(([x,y,q],n)=>press(c,x,y+(1-eo((u+120)/260))*260,q,(n+i)%2===0?1.15-v/230:0));
-   const g=c.createRadialGradient([140,560,330][i],1000,20,[140,560,330][i],1000,1100),f=Math.max(0,1-v/230);g.addColorStop(0,`rgba(255,255,255,${.95*f})`);g.addColorStop(1,`rgba(255,255,255,${.62*f})`);c.fillStyle=g;c.fillRect(0,0,NW,NH)}
+  else if(t<N){const u=t-P,i=u<FL[1]?0:1,v=u-FL[i],z=i?1.12:1.05;map(c,{...DRAWCAM,s:DRAWCAM.s*z});flash(c,i?560:170,i?380:760,v)}
   else if(t<B){const u=t-N,sh=u<450?(1-u/450)*16:0,cam={...HOME,s:HOME.s*(1+.16*(1-eo(u/420))+u*.00003),x:HOME.x+Math.sin(u*.09)*sh/60,y:HOME.y+Math.cos(u*.11)*sh/60};map(c,cam);title(c,spring(u/420));bug(c,u);
    plan.star.forEach((w,i)=>{const b=Math.max(0,Math.sin(u*.011+i*1.6));c.save();c.translate(i?600:118,880-b*b*26+(1-spring((u-120)/400))*240);c.rotate((i?-1:1)*.07);critter(c,CAST[w][0],b,false);c.restore()});
-   c.strokeStyle=K.red;c.globalAlpha=.9*Math.max(0,1-u/900);c.lineWidth=36;c.strokeRect(0,0,NW,NH);c.globalAlpha=1;lower(c,t,'속보',plan.hook,plan.sub,u/220)}
+   c.strokeStyle=K.red;c.globalAlpha=.9*Math.max(0,1-u/900);c.lineWidth=36;c.strokeRect(0,0,NW,NH);c.globalAlpha=1;lower(c,t,'속보',plan.hook,plan.sub,u/220);flash(c,360,600,u)}
   else if(t<D){const i=Math.floor((t-B)/CUT),u=(t-B)%CUT,q=plan.cuts[i],w=CAST[q.who],to={x:q.c[0],y:q.c[1],s:q.z,cy:q.wide||q.ghost||q.z<70?545:465},f=i?{x:(plan.cuts[i-1].c[0]+q.c[0])/2,y:(plan.cuts[i-1].c[1]+q.c[1])/2,s:80,cy:520}:HOME,cam=lerpCam(f,to,eo(u/480));cam.s*=1+u*.00003;
    const m=map(c,cam,{out:q.ghost||q.wide?0:eio((u-100)/450),blink:q.bad&&u%360<150?.45:1,ghost:q.ghost?c01((u-450)/200):0});
    if(q.rad&&u>420){c.strokeStyle=q.bad?K.red:'#1f8a5f';c.lineWidth=11;c.save();c.globalAlpha=c01((u-420)/120);const z=1+.6*(1-eo((u-420)/200));ringMark(c,m.X(q.c[0]),m.Y(q.c[1]),q.rad*cam.s*.8*z);c.restore();if(q.isle==='dok'&&q.bad||q.isle==='jeju'){c.font=`400 84px ${PEN}`;c.fillStyle=K.red;c.textAlign='center';c.textBaseline='middle';c.strokeStyle='#fff';c.lineWidth=12;c.strokeText('?',m.X(q.c[0]),m.Y(q.c[1]));c.fillText('?',m.X(q.c[0]),m.Y(q.c[1]))}}
@@ -671,7 +665,7 @@ function newsReel(r,plan,site){
    plan.cuts.forEach((q,i)=>{const v=u-1650-i*110;if(v>0){c.save();c.translate(100+i*175,874+(1-spring(v/420))*220-Math.abs(Math.sin(v*.008+i))*10);c.scale(.72,.72);critter(c,CAST[q.who][0],.5*Math.abs(Math.sin(v*.02+i)),false);c.restore()}});
    lower(c,t,hit?'판정':'채점',hit?r.tier[1]:'실제 지도와 대조 중',hit?u<2550&&r.tier[3]?`“${r.tier[3]}”`:r.duel?`${rival.s.toFixed(1)}% 나온 친구한테 ${r.duel>0?'이김':'짐'}. 너는?`:`${r.rank&&r.rank.n>1?rankWord(r.rank)+'. ':''}너는 몇 % 나와?`:'빨간 선이 진짜 한반도')}}
  const bubbleR=(c,q,k)=>{if(k<=0)return;c.save();c.font=`400 46px ${HAN}`;const l=wrapK(c,q,290),w=Math.max(...l.map(z=>c.measureText(z).width))+48,h=l.length*56+36,x=NW-22-w,y=400;c.translate(x,y+h);c.scale(k,k);c.translate(-x,-y-h);c.strokeStyle=INK;c.lineWidth=12;c.lineJoin='round';const tail=()=>{c.beginPath();c.moveTo(x+30,y+h-14);c.lineTo(x-46,y+h+46);c.lineTo(x+84,y+h-10);c.closePath()};rrect(c,x,y,w,h,24);c.stroke();tail();c.stroke();c.fillStyle='#fff';c.fill();rrect(c,x,y,w,h,24);c.fill();c.fillStyle=INK;c.textAlign='left';c.textBaseline='middle';l.forEach((z,i)=>c.fillText(z,x+24,y+47+i*56));c.restore()};
- return{draw,LEN,at:{DRAW,P,N,B,CUT,D,E,SHOT},text:tick}}
+ return{draw,LEN,at:{DRAW,P,N,B,CUT,D,E,FL},text:tick}}
 
 /* ----- 소리: 뉴스 시그널, 배경음, 웅얼웅얼 인터뷰, 채점. 전부 합성 ----- */
 function newsSound(out,T,r,plan,at){const N=[],o=(f,t,d,g,type='triangle',f2)=>{const s=ac.createOscillator(),q=ac.createGain(),z=T+t/1000;s.type=type;s.frequency.setValueAtTime(f,z);if(f2)s.frequency.exponentialRampToValueAtTime(f2,z+d);q.gain.setValueAtTime(.0001,z);q.gain.exponentialRampToValueAtTime(g,z+.008);q.gain.exponentialRampToValueAtTime(.0001,z+d);s.connect(q).connect(out);s.start(z);s.stop(z+d+.02);N.push(s)},
@@ -681,8 +675,8 @@ function newsSound(out,T,r,plan,at){const N=[],o=(f,t,d,g,type='triangle',f2)=>{
  const Dm=[293.7,349.2,440],Bb=[233.1,293.7,349.2],Cc=[261.6,329.6,392],hi=[587.3,698.5,880];
  /* 그리는 동안은 평화롭게: 연필 소리와 콧노래 */
  for(let t=0;t<at.DRAW-60;t+=95)hiss(t,.085,.08,2600+((t*13)%900));[523.3,659.3,784,659.3,698.5,587.3,523.3,659.3,784,1046.5].forEach((f,i)=>o(f,i*262,.24,.07,'sine'));
- /* 찰칵 */
- for(let i=0;i<3;i++){const z=at.P+i*at.SHOT;hiss(z,.035,.9,5200);hiss(z+75,.06,.7,2600);o(1900,z,.02,.2,'square');for(const d of[150,215])hiss(z+d,.03,.3,4300)}
+ /* 파박: 두 번 터지고 세 번째 플래시와 함께 뉴스가 뜬다 */
+ for(const z of[...at.FL.map(q=>at.P+q),at.N]){hiss(z,.035,.9,5200);hiss(z+55,.06,.7,2600);o(1900,z,.02,.2,'square')}
  const n0=at.N;boom(n0,.8);stab(n0,Dm,.3,.08);stab(n0+300,Dm,.12);stab(n0+450,Dm,.12);stab(n0+600,Bb,.4);stab(n0+1050,Cc,.4);stab(n0+1500,hi,.6,.05);
  /* 긴박한 배경음: 해명 인터뷰에서는 뚝 끊긴다 */
  const bed=(a,b,root)=>{for(let t=a,i=0;t<b;t+=125,i++){if(i%2===0)hiss(t,.03,.1,7000);if(i%4===0)o([root,root,root*.794,root*.891][(i>>4)%4],t,.2,.16,'triangle');o([4,6,8,6,4.76,6,8,9.5][i%8]*root,t,.09,.016,'sawtooth');if(i%8===4)hiss(t,.09,.14,1900)}};

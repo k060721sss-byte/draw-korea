@@ -49,18 +49,27 @@ button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 #start.gone{display:none}#start:not(.gone)~#app :is(#hint,#top){opacity:0}
 #rival{grid-area:rival}
 h1{grid-area:h;font:400 min(21vw,15vh,170px)/1.02 "Black Han Sans","Gothic A1",sans-serif;margin:0;word-break:keep-all}
-h1 span{display:block}
+h1>span{display:block;white-space:nowrap}h1 i{display:inline-block;font-style:normal;transform-origin:50% 90%}
 #tae{grid-area:t;width:min(33vw,21vh);aspect-ratio:3/2;cursor:pointer}#tae svg{width:100%;height:100%;display:block;box-shadow:0 6px 18px #0f25302e}
 #menu{grid-area:m;display:grid;justify-items:center;gap:12px}
 #menu p{margin:0;font-size:17px;font-weight:700;line-height:1.45;word-break:keep-all}
 #bGo{background:light-dark(#0047a0,#fff);color:light-dark(#fff,#0047a0);font-size:21px;min-height:60px;min-width:220px}
+/* 시작 화면 반응: 글자는 튀고, 버튼은 떠올랐다 눌리고, 눈 뜨고/감고는 칸이 미끄러진다 */
+button{transition:transform .15s,box-shadow .15s}button:active{transform:scale(.95)}
+#bGo{box-shadow:0 4px 0 #0f253040}#bGo:active{transform:translateY(4px);box-shadow:0 0 0 #0f253040}
+@media(hover:hover){#bGo:hover:not(:active){transform:translateY(-3px);box-shadow:0 7px 0 #0f253040}#modes [aria-pressed=false]:hover{background:light-dark(#0f25301f,#eaf7fb1f)}}
+#modes{position:relative;display:grid;grid-template-columns:1fr 1fr}#modes::before{content:'';position:absolute;inset:0 50% 0 0;background:var(--ink);transition:transform .25s cubic-bezier(.3,1.3,.5,1)}#modes:has(#mBlind[aria-pressed=true])::before{transform:translateX(100%)}
+#modes button{position:relative;transition:color .2s,background .15s}#modes button:active{transform:none}#modes [aria-pressed=true]{background:none}
+@media(prefers-reduced-motion:no-preference){.hop{animation:hop .5s cubic-bezier(.3,.7,.4,1)}#how.hop,#best.hop{animation-name:nod}}
+@keyframes hop{30%{transform:translateY(-13%) rotate(var(--r,4deg)) scale(1.04)}60%{transform:translateY(0) scale(1.05,.93)}80%{transform:translateY(-3%)}}
+@keyframes nod{30%{transform:translateY(-5px) scale(1.03)}65%{transform:translateY(2px)}}
 /* 펄럭이는 태극기: 캔버스가 대신 그리는 동안 원래 그림은 자리만 지킨다 */
 #flag{position:absolute;inset:0;width:100%;height:100%;z-index:-1;display:none}
 #start.gl #flag{display:block}#start.gl #tae svg{opacity:0}
 #start.go{background:none}#start.go :is(h1,#menu,#rival){opacity:0;transition:opacity .2s}
 #start.go:not(.gl){opacity:0;transition:opacity .45s}
 @media(max-width:480px) and (max-height:690px){#menu p{font-size:16px}#bGo{min-height:52px}}
-@media(min-aspect-ratio:5/4) and (min-width:700px){h1{font-size:min(11.5vw,23vh)}h1 span{display:inline}#tae{width:min(17vw,27vh)}#menu p br{display:none}}
+@media(min-aspect-ratio:5/4) and (min-width:700px){h1{font-size:min(11.5vw,23vh)}h1>span{display:inline}#tae{width:min(17vw,27vh)}#menu p br{display:none}}
 @media(max-height:560px) and (min-aspect-ratio:5/4){#start{grid-template-areas:'rival rival' 't h' 'm m';column-gap:2.4vw;row-gap:16px}h1{font-size:min(9.4vw,22vh)}#tae{width:min(16vw,34vh)}#menu{grid-template-columns:auto auto;align-items:center}#menu p,#best{grid-column:1/-1}}
 #hint{position:absolute;left:0;right:0;top:max(70px,9vh);margin:0;text-align:center;pointer-events:none;font:400 clamp(32px,5vw,46px)/1.15 "Nanum Pen Script","Gothic A1",cursive;color:var(--ink);transition:opacity .2s;word-break:keep-all;padding:0 20px}
 #top{position:absolute;left:8px;right:8px;top:8px;display:flex;gap:2px;pointer-events:none;transition:opacity .15s}#top i{flex:1}#top button{pointer-events:auto}
@@ -149,7 +158,7 @@ dialog textarea{width:100%;font:500 16px/1.5 "Gothic A1",sans-serif;height:150px
 <section id="start">
  <canvas id="flag" aria-hidden="true"></canvas>
  <div id="rival" hidden></div>
- <h1><span>한국인이면</span> <span>그려봐</span></h1>
+ <h1 aria-label="한국인이면 그려봐"><span aria-hidden="true"><i>한</i><i>국</i><i>인</i><i>이</i><i>면</i></span> <span aria-hidden="true"><i>그</i><i>려</i><i>봐</i></span></h1>
  <div id="tae"><svg id="fl" xmlns="http://www.w3.org/2000/svg" viewBox="-36 -24 72 48" role="img" aria-label="태극기"><path fill="#fff" d="M-36-24h72v48h-72z"/><g transform="rotate(-56.31)"><circle r="12" fill="#cd2e3a"/><path fill="#0047a0" d="M0-12A6 6 0 0 0 0 0A6 6 0 0 1 0 12A12 12 0 0 1 0-12Z"/></g><g stroke="#000" stroke-width="2"><path transform="rotate(-56.31)" d="M-6-25H6M-6-22H6M-6-19H6M-6 19H-.5M.5 19H6M-6 22H-.5M.5 22H6M-6 25H-.5M.5 25H6"/><path transform="rotate(56.31)" d="M-6-25H-.5M.5-25H6M-6-22H6M-6-19H-.5M.5-19H6M-6 19H6M-6 22H-.5M.5 22H6M-6 25H6"/></g></svg></div>
  <div id="menu">
   <p id="how"></p>
@@ -311,9 +320,18 @@ const gap=s=>dist(s[0],s[s.length-1]);
 const tol=s=>Math.max(16,box(s).d*.05),isOpen=s=>gap(s)>=tol(s);
 /* 시작점을 지나쳐 더 그었으면 넘친 꼬리만 잘라 닫는다 */
 function tidy(s){if(s.length<8||!isOpen(s))return s;const n=400,q=resample(s,n,false),e=tol(s),m=n*.2;let b=null,c=1e9;for(let i=0;i<m;i++)for(let k=n-1;k>n-m;k--){const v=i+n-1-k;if(v<c&&dist(q[i],q[k])<e*.6){c=v;b=[i,k]}}return b?q.slice(b[0],b[1]+1):s}
+/* 바다 물결. 시작 화면에서만 옆으로 흐르고(flow, 초), 글자 근처에서는 옅어진다 */
+let flow=0;
+function ripples(){cx.strokeStyle=C.grid;cx.lineWidth=2.5;cx.lineCap='round';
+ const no=phase==='start'?['h1>span','#how','#modes'].flatMap(q=>[...document.querySelectorAll(q)].map(e=>e.getBoundingClientRect())):[],n=Math.ceil((W+80)/220),span=n*220;
+ for(let y=70,r=0;y<H;y+=118,r++)for(let i=0;i<n;i++){const x=(r%2?150:40)+i*220,a=(x+(x*7+y*13)%46+flow*(16+r%3*5)+40)%span-40,b=y+(x*3+y*5)%34+Math.sin(flow*1.3+x+r)*3*Math.min(1,flow);
+  let o=1;for(const t of no)o=Math.min(o,Math.hypot(Math.max(t.left-a-36,a-4-t.right,0),Math.max(t.top-b-9,b-9-t.bottom,0))/28);
+  if(o<=0)continue;cx.globalAlpha=o;cx.beginPath();cx.moveTo(a,b);cx.quadraticCurveTo(a+8,b-9,a+16,b);cx.quadraticCurveTo(a+24,b+9,a+32,b);cx.stroke()}
+ cx.globalAlpha=1}
+function drift(){let l=0;requestAnimationFrame(function go(t){if(phase!=='start')return;if(l)flow+=Math.min(.1,(t-l)/1000);l=t;paint();requestAnimationFrame(go)})}
 function paint(){if(!W)return;if(phase==='done'){paintMap(cx,W,H,anim||END(),false);return}
  const dark=blind&&(cur||strokes.length);cx.fillStyle=dark?'#081a23':C.sea;cx.fillRect(0,0,W,H);
- if(!dark){cx.strokeStyle=C.grid;cx.lineWidth=2.5;cx.lineCap='round';cx.beginPath();const no=phase==='start'?['h1 span','#how','#modes'].flatMap(q=>[...document.querySelectorAll(q)].map(e=>e.getBoundingClientRect())):[];for(let y=70,r=0;y<H;y+=118,r++)for(let x=r%2?150:40;x<W;x+=220){const u=(x*7+y*13)%46,v=(x*3+y*5)%34;if(no.some(b=>x+u+36>b.left&&x+u-4<b.right&&y+v+9>b.top&&y+v-9<b.bottom))continue;cx.moveTo(x+u,y+v);cx.quadraticCurveTo(x+u+8,y+v-9,x+u+16,y+v);cx.quadraticCurveTo(x+u+24,y+v+9,x+u+32,y+v)}cx.stroke()}
+ if(!dark)ripples();
  cx.lineJoin=cx.lineCap='round';
  if(dark){cx.fillStyle='#eaf7fb';cx.textAlign='center';cx.textBaseline='middle';cx.font='400 34px "Nanum Pen Script","Gothic A1"';cx.fillText(strokes.length?'눈 감고 그린 상태입니다. 채점하면 보여요.':'선이 안 보입니다. 손만 믿으세요.',W/2,96,W-30);if(cur){const p=cur[cur.length-1];cx.beginPath();cx.arc(p[0],p[1],7,0,7);cx.fill()}}
  else{strokes.forEach((s,i)=>{const close=!isOpen(s);if(close&&s.length>2){smooth(cx,s);cx.closePath();cx.fillStyle=C.land;cx.fill()}smooth(cx,s);if(close&&s.length>2)cx.closePath();cx.strokeStyle=C.coast;cx.lineWidth=i?3.5:4.5;if(s.length<3||box(s).d<6){const b=box(s);cx.beginPath();cx.arc(b.cx,b.cy,5,0,7);cx.fillStyle=C.coast;cx.fill()}else cx.stroke();
@@ -563,7 +581,10 @@ async function put(){if($('dGo').dataset.out){goOut();return}const ty=blob.type,
 
 /* ===== 연결 ===== */
 $('bGrade').onclick=()=>{audio();grade()};$('bUndo').onclick=undo;$('bAgain').onclick=$('bAgain2').onclick=again;$('bShare').onclick=share;$('bCard').onclick=save;$('dGo').onclick=put;$('dX').onclick=()=>$('dlg').close();$('dlg').addEventListener('close',()=>{recStop?.();$('dVid').pause()});$('bVid').onclick=film;if(!VT){$('bVid').hidden=true;$('acts').className='two'}
-$('mOpen').onclick=()=>{blind=false;ui();paint()};$('mBlind').onclick=()=>{blind=true;ui();paint()};
+$('mOpen').onclick=$('mBlind').onclick=e=>{const b=e.currentTarget===$('mBlind');if(b!==blind&&!calm)hop($('how'));blind=b;ui();paint()};
+/* 글자를 스치거나 누르면 튄다. 손가락은 처음 닿은 요소에 붙잡히므로 좌표로 찾는다 */
+function hop(e){if(e.classList.contains('hop'))return;e.style.setProperty('--r',(Math.random()<.5?-1:1)*(3+Math.random()*4)+'deg');e.classList.add('hop')}
+{let on=null;const st=$('start'),at=e=>{const t=document.elementFromPoint(e.clientX,e.clientY)?.closest('h1 i,#how,#best');if(t&&(t!==on||e.type==='pointerdown'))hop(t);on=t};if(!calm){st.addEventListener('pointermove',at);st.addEventListener('pointerdown',at);st.addEventListener('animationend',e=>e.target.classList.remove('hop'))}}
 $('bGo').onclick=begin;let tap=null;$('tae').onpointerdown=e=>tap=[e.clientX,e.clientY];$('tae').onclick=e=>{if(!tap||dist(tap,[e.clientX,e.clientY])<10)begin()};$('bHome').onclick=$('bHome2').onclick=home;
 const FS=document.fullscreenEnabled&&root.requestFullscreen;$('bFull').hidden=!FS;$('bFull').onclick=()=>{document.fullscreenElement?document.exitFullscreen():root.requestFullscreen().catch(()=>toast('여기서는 전체 화면을 쓸 수 없습니다.'))};
 $('bSnd').onclick=()=>{mem.mute=!mem.mute;keep();audio();ui()};
@@ -575,7 +596,7 @@ const recolor=()=>{colors();LY=null;paint();minis()};matchMedia('(prefers-color-
 function mine(){const v=MY.get('my'),d=v&&unpack('#vs-'+v);if(!d)return;const r=judge(d.g,d.ex);if(!(r.b.iou>0))return;const isl=(r.jeju?4:0)+(r.dok?3:0)+(r.ul?1:0);r.score=d.s;r.body=Math.max(0,Math.min(92,d.s-isl));r.tier=verdict(d.s,r.b.iou,r.like[0],r.asp);
  Object.assign(r,{secs:0,blind:d.blind,raw:resample(r.g,400,false),n:1,hist:[d.s]});const q=/^(\d{1,9})-(\d{1,9})$/.exec(MY.get('r')||'');if(q&&+q[1]>0&&+q[1]<=+q[2])r.rank={k:+q[1],n:+q[2],p:q[1]/q[2]*100};
  res=r;blind=d.blind;LY=null;phase='done';$('start').className='gone';report();$('hist').textContent='';$('dist').hidden=true;$('rank').innerHTML=r.rank?`<b>${rankWord(r.rank)}</b>`:'';document.body.className='done'}
-function start(d){if(d?.s?.length){strokes=d.s;W=d.w;H=d.h;blind=!!d.b;phase='draw';$('start').className='gone'}colors();challenge();mine();size();if(phase==='start')flag?.show();fonts().then(()=>{paint();if(phase==='start'&&!going)flag?.weave()})}
+function start(d){if(d?.s?.length){strokes=d.s;W=d.w;H=d.h;blind=!!d.b;phase='draw';$('start').className='gone'}colors();challenge();mine();size();if(phase==='start'){flag?.show();if(!calm)drift()}fonts().then(()=>{paint();if(phase==='start'&&!going)flag?.weave()})}
 self.claude?.hot?.snapshot?.(()=>phase==='draw'?{s:strokes,w:W,h:H,b:blind}:{});
 if(self.claude?.hot?.ready)claude.hot.ready(start);else start(self.claude?.hot?.data);
 </script>

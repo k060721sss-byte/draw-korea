@@ -98,11 +98,6 @@ button{transition:transform .15s,box-shadow .15s}button:active{transform:scale(.
 .done #cv{cursor:default;touch-action:auto}
 .done #bar{display:none}
 .done #rep{display:block;flex:1;padding:18px 18px 40px;transition:opacity .35s}
-#load{position:fixed;inset:0;z-index:6;display:none;place-content:center;justify-items:center;background:var(--paper);font-weight:800;font-size:19px}.wait #load{display:grid}
-#load b{font:400 clamp(84px,24vw,132px)/1 "Black Han Sans","Gothic A1",sans-serif;font-variant-numeric:tabular-nums}
-/* 게이지 끝에서 태극이 굴러간다 */
-#gauge{position:relative;width:min(76vw,420px);height:16px;margin:26px 0 24px;border-radius:8px;background:var(--line)}#gauge i{position:absolute;inset:0 auto 0 0;width:0;border-radius:8px;background:var(--red)}
-#gauge svg{position:absolute;left:0;top:50%;width:44px;height:44px;margin:-22px}
 #rep h2{font:400 clamp(34px,9.6vw,48px)/1.05 "Black Han Sans","Gothic A1",sans-serif;margin:0 0 6px;word-break:keep-all;text-wrap:balance}
 #line{margin:0 0 16px;font-size:17px;font-weight:700;word-break:keep-all}
 #acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:8px}
@@ -208,7 +203,6 @@ dialog textarea{width:100%;font:500 16px/1.5 "Gothic A1",sans-serif;height:150px
   <div id="foot"><button id="bHome2" class="ln">처음 화면으로</button><a href="https://5bunman.kr/">5분만의 다른 게임</a></div>
  </section>
 </div>
-<div id="load" role="status" aria-label="채점 중"><b aria-hidden="true"></b><div id="gauge" aria-hidden="true"><i></i><svg viewBox="-13 -13 26 26"><use href="#tg"/></svg></div><span aria-hidden="true"></span></div>
 <dialog id="dlg"><img id="dImg" alt="채점 결과 그림"><video id="dVid" controls playsinline loop hidden></video><p id="dP"></p><textarea id="dTxt" readonly hidden></textarea><div><button id="dGo" class="go">저장</button><button id="dX" class="ln">닫기</button></div></dialog>
 
 <script>
@@ -468,7 +462,7 @@ function makeRoom(){if(blind||strokes.length!==1||isOpen(strokes[0]))return;cons
  (function f(){if(id!==shiftId||strokes[0]!==me)return;const t=Math.min(1,(performance.now()-T)/D),e=1-(1-t)**3;me.forEach((p,i)=>{const X=(o[i][0]-b.x)*k+tx,Y=(o[i][1]-b.y)*k+ty;p[0]=o[i][0]+(X-o[i][0])*e;p[1]=o[i][1]+(Y-o[i][1])*e});paint();if(t<1)requestAnimationFrame(f);else shiftId++})()}
 const at=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
 let pid=null;
-cv.addEventListener('pointerdown',e=>{audio();if(phase==='done'){skip();return}if(phase!=='draw')return;if(pid!==null||e.button)return;e.preventDefault();pid=e.pointerId;try{cv.setPointerCapture(pid)}catch{}cur=[at(e)];if(!strokes.length)t0=performance.now();ui();paint()});
+cv.addEventListener('pointerdown',e=>{audio();if(phase!=='draw')return;if(pid!==null||e.button)return;e.preventDefault();pid=e.pointerId;try{cv.setPointerCapture(pid)}catch{}cur=[at(e)];if(!strokes.length)t0=performance.now();ui();paint()});
 cv.addEventListener('pointermove',e=>{if(e.pointerId!==pid||!cur)return;const ev=e.getCoalescedEvents?.()||[],l=ev.length?ev:[e];let v=0;for(const q of l){const p=at(q),d=dist(p,cur[cur.length-1]);if(d>1.5){cur.push(p);v+=d}}scratch(v*.006);paint()});
 function up(e){if(e.pointerId!==pid)return;pid=null;scratch(0);const s=cur;cur=null;if(!s)return;const b=box(s);
  if(!strokes.length){if(b.d<Math.min(W,H)*.22){if(s.length>3)toast('너무 작아요. 본토부터 큼직하게.');ui();paint();return}past.push([]);strokes.push(tidy(s))}
@@ -483,23 +477,15 @@ function up(e){if(e.pointerId!==pid)return;pid=null;scratch(0);const s=cur;cur=n
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 let past=[];
 function undo(){strokes=past.pop()||strokes.slice(0,-1);ui();paint()}
-function reset(){phase='draw';strokes=[];past=[];cur=null;res=LY=ending=null;clearTimeout(wait);document.body.className='';scrollTo(0,0);size();ui()}
+function reset(){phase='draw';strokes=[];past=[];cur=null;res=LY=null;document.body.className='';scrollTo(0,0);size();ui()}
 const again=()=>reset();
 
-/* ===== 채점: 잠깐 채점하는 척하고 결과를 한 번에 보여준다 ===== */
-const LOAD=3000;let wait=0,ending=null;
-/* 게이지: 쭉 차다가 한 번 주춤, 99%에서 애태우고 100% */
-const FILL=[[0,0],[.3,.52],[.42,.58],[.62,.93],[.7,.97],[.76,.99],[.92,.99],[.94,1],[1,1]],STEP=[[.3,'땅 넓이 재는 중'],[.6,'해안선 대보는 중'],[.93,'섬 세는 중'],[1,'점수 매기는 중'],[9,'채점 끝']];
-function load(){const L=$('load'),n=L.querySelector('b'),bar=L.querySelector('i'),tg=L.querySelector('svg'),say=L.querySelector('span'),T=performance.now(),me=ending;let was=-1;
- (function go(){if(ending!==me)return;const t=Math.min(1,(performance.now()-T)/LOAD),k=Math.max(1,FILL.findIndex(f=>f[0]>=t)),[a,p]=FILL[k-1],[b,q]=FILL[k],v=p+(q-p)*(t-a)/(b-a),c=Math.floor(v*100+1e-6);
-  bar.style.width=tg.style.left=v*100+'%';tg.style.transform=`rotate(${v*1080}deg)`;if(c!==was){if(Math.floor(c/4)!==Math.floor(was/4))beep(260+c*6,.05,.04);was=c;n.textContent=c+'%';say.textContent=STEP.find(s=>v<s[0])[1]}requestAnimationFrame(go)})()}
+/* ===== 채점 ===== */
 function grade(){if(!strokes.length||phase!=='draw')return;const g=strokes[0];if(Math.abs(area(resample(g,120)))<box(g).d**2*.05){toast('땅이 안 보여요. 테두리를 한 바퀴 둘러 주세요.');return}
  res=judge(g.slice(),strokes.slice(1));res.open=isOpen(g);res.exo=strokes.slice(1).map(knot);res.secs=secs;res.blind=blind;res.raw=resample(res.g,400,false);LY=null;phase='done';
  const k=blind?'blind':'open',m=mem[k]||{best:0,n:0,h:[]};res.prev=m.h[m.h.length-1];res.rec=m.n>0&&res.score>m.best;m.n++;m.h=[...m.h,res.score].slice(-8);m.best=Math.max(m.best,res.score);mem[k]=m;keep();res.n=m.n;res.hist=m.h;
- report();ev('grade',{score:Math.round(res.score),n:res.n,mode:k});$('dist').hidden=true;rankUp(res);document.body.className='done wait';scrollTo(0,0);size();
- ending=()=>{clearTimeout(wait);ending=null;document.body.classList.remove('wait');paint();beep(150,.2,.5,'sine');try{navigator.vibrate?.(40)}catch{}fonts().then(()=>{if(!res)return;paint();res.png??=card()})};
- load();wait=setTimeout(()=>ending?.(),LOAD)}
-const skip=()=>ending?.();
+ report();ev('grade',{score:Math.round(res.score),n:res.n,mode:k});$('dist').hidden=true;rankUp(res);document.body.className='done';scrollTo(0,0);size();
+ beep(150,.2,.5,'sine');try{navigator.vibrate?.(40)}catch{}fonts().then(()=>{if(!res)return;paint();res.png??=card()})}
 
 /* ===== 성적표 ===== */
 const ICO={x:'<svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></svg>',o:'<svg viewBox="0 0 24 24"><path d="M12 4 21 20H3Z"/></svg>',v:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/></svg>'};
@@ -547,7 +533,7 @@ async function rankUp(r){if(inArt){$('rank').textContent='전국 순위는 공�
  $('rank').textContent='전국 순위 세는 중';if(!mem.pid){mem.pid=uuid();keep()}
  const ab=new AbortController(),to=setTimeout(()=>ab.abort(),8000);
  try{const q=await fetch(API,{method:'POST',signal:ab.signal,headers:{'Content-Type':'application/json',apikey:KEY},body:JSON.stringify({p_pid:mem.pid,p_mode:r.blind?1:0,p_score:Math.round(r.score*10)})});if(!q.ok)throw 0;const d=await q.json(),n=Number(d.n),k=Number(d.above)+1;if(!(n>0))throw 0;
-  r.rank={n,k,p:k/n*100};if(res!==r)return;showRank();if(!ending)r.png=card()}
+  r.rank={n,k,p:k/n*100};if(res!==r)return;showRank();r.png=card()}
  catch{if(res===r){$('rank').innerHTML='순위를 못 불러왔어요.<button id="bRe">다시</button>';$('bRe').onclick=()=>rankUp(r)}}finally{clearTimeout(to)}}
 /* 20명이 모이기 전에는 %가 의미 없으니 등수만 */
 const rankWord=q=>q.n<2?'1호 도전자':q.n<20?`${num(q.n)}명 중 ${num(q.k)}등`:q.k===1?'전국 1등':q.k===q.n?'전국 꼴찌':q.p>50?`전국 하위 ${pct((q.n-q.k+1)/q.n*100)}%`:`전국 상위 ${pct(q.p)}%`;
@@ -616,7 +602,7 @@ function hop(e){if(e.classList.contains('hop'))return;e.style.setProperty('--r',
 $('bGo').onclick=begin;let tap=null;$('tae').onpointerdown=e=>tap=[e.clientX,e.clientY];$('tae').onclick=e=>{if(!tap||dist(tap,[e.clientX,e.clientY])<10)begin()};$('bHome').onclick=$('bHome2').onclick=home;
 const FS=document.fullscreenEnabled&&root.requestFullscreen;$('bFull').hidden=!FS;$('bFull').onclick=()=>{document.fullscreenElement?document.exitFullscreen():root.requestFullscreen().catch(()=>toast('여기서는 전체 화면을 쓸 수 없습니다.'))};
 $('bSnd').onclick=()=>{mem.mute=!mem.mute;keep();audio();ui()};
-addEventListener('keydown',e=>{if($('dlg').open)return;if((e.ctrlKey||e.metaKey)&&e.key==='z'&&phase==='draw'&&strokes.length){e.preventDefault();undo()}else if(e.key==='Enter'&&e.target===document.body)phase==='start'?begin():grade();else if(e.key==='Escape')skip()});
+addEventListener('keydown',e=>{if($('dlg').open)return;if((e.ctrlKey||e.metaKey)&&e.key==='z'&&phase==='draw'&&strokes.length){e.preventDefault();undo()}else if(e.key==='Enter'&&e.target===document.body)phase==='start'?begin():grade();});
 function challenge(){rival=unpack(location.hash);$('rival').hidden=!rival;if(rival){blind=rival.blind;$('rival').innerHTML=`친구 기록 ${rival.s.toFixed(1)}%${blind?' (눈 감고)':''}. 이겨 보세요<small>친구 그림은 채점한 다음 보여 드려요</small>`;ev('challenge_open')}ui();if(phase==='start')flag?.weave()}
 addEventListener('hashchange',()=>{challenge();home()});
 new ResizeObserver(()=>{size();minis()}).observe($('stage'));

@@ -78,6 +78,7 @@ h1 span{display:block}
 #bar{position:absolute;left:50%;top:8px;transform:translateX(-50%);background:var(--paper);border-radius:12px;display:flex;gap:8px;align-items:center;padding:8px 8px 8px 18px;width:max-content;max-width:calc(100% - 20px);transition:opacity .15s}
 #say{font:400 31px/.95 "Nanum Pen Script","Gothic A1",cursive;color:var(--red);flex:1;word-break:keep-all}
 .go{background:var(--red);color:light-dark(#fff,#2a0805)}
+.go.off{opacity:.45}
 .ln{box-shadow:inset 0 0 0 2px var(--ink)}
 .sq{width:48px;padding:0;display:grid;place-items:center;flex:none}
 .sq svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
@@ -86,7 +87,7 @@ h1 span{display:block}
 .seg [aria-pressed=true]{background:var(--ink);color:var(--paper)}
 #best{font-weight:700;color:#555;font-size:15px;line-height:1.3;min-height:20px}
 #best b{color:#111;font-weight:800}
-#toast{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--paper);font-weight:700;padding:10px 16px;border-radius:6px;width:max-content;max-width:86%;text-align:center;pointer-events:none;opacity:0;transition:opacity .2s;word-break:keep-all}
+#toast{text-wrap:balance;position:absolute;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--paper);font-weight:700;padding:10px 16px;border-radius:6px;width:max-content;max-width:86%;text-align:center;pointer-events:none;opacity:0;transition:opacity .2s;word-break:keep-all}
 #toast.on{opacity:1}
 /* 결과 */
 .done #hint,.done #top{display:none}
@@ -318,13 +319,17 @@ const path=(c,p,close=true)=>{c.beginPath();p.forEach((q,i)=>i?c.lineTo(q[0],q[1
 const smooth=(c,p)=>{c.beginPath();c.moveTo(p[0][0],p[0][1]);if(p.length<3){c.lineTo(p[p.length-1][0]+.1,p[p.length-1][1]);return}for(let i=1;i<p.length-1;i++)c.quadraticCurveTo(p[i][0],p[i][1],(p[i][0]+p[i+1][0])/2,(p[i][1]+p[i+1][1])/2);c.lineTo(p[p.length-1][0],p[p.length-1][1])};
 function neat(c,w,h,k=1){const t=7*k,n=Math.round(w/(46*k)),m=Math.round(h/(46*k));c.fillStyle=C.paper;c.fillRect(0,0,w,t);c.fillRect(0,h-t,w,t);c.fillRect(0,0,t,h);c.fillRect(w-t,0,t,h);c.fillStyle=C.ink;for(let i=0;i<n;i+=2){c.fillRect(i*w/n,1.5*k,w/n,t-3*k);c.fillRect((i+1)*w/n,h-t+1.5*k,w/n,t-3*k)}for(let i=0;i<m;i+=2){c.fillRect(1.5*k,(i+1)*h/m,t-3*k,h/m);c.fillRect(w-t+1.5*k,i*h/m,t-3*k,h/m)}}
 const gap=s=>dist(s[0],s[s.length-1]);
+/* 손으로 이은 것만 이어진 것으로 친다. 끝끼리 손가락 한 마디 안이면 닫힘 */
+const tol=s=>Math.max(16,box(s).d*.05),isOpen=s=>gap(s)>=tol(s);
+/* 시작점을 지나쳐 더 그었으면 넘친 꼬리만 잘라 닫는다 */
+function tidy(s){if(s.length<8||!isOpen(s))return s;const n=400,q=resample(s,n,false),e=tol(s),m=n*.2;let b=null,c=1e9;for(let i=0;i<m;i++)for(let k=n-1;k>n-m;k--){const v=i+n-1-k;if(v<c&&dist(q[i],q[k])<e*.6){c=v;b=[i,k]}}return b?q.slice(b[0],b[1]+1):s}
 function paint(){if(!W)return;if(phase==='done'){paintMap(cx,W,H,anim||END(),false);return}
  const dark=blind&&(cur||strokes.length);cx.fillStyle=dark?'#081a23':C.sea;cx.fillRect(0,0,W,H);
  if(!dark){cx.strokeStyle=C.grid;cx.lineWidth=2.5;cx.lineCap='round';cx.beginPath();for(let y=70,r=0;y<H;y+=118,r++)for(let x=r%2?150:40;x<W;x+=220){const u=(x*7+y*13)%46,v=(x*3+y*5)%34;cx.moveTo(x+u,y+v);cx.quadraticCurveTo(x+u+8,y+v-9,x+u+16,y+v);cx.quadraticCurveTo(x+u+24,y+v+9,x+u+32,y+v)}cx.stroke()}
  cx.lineJoin=cx.lineCap='round';
  if(dark){cx.fillStyle='#eaf7fb';cx.textAlign='center';cx.textBaseline='middle';cx.font='400 34px "Nanum Pen Script","Gothic A1"';cx.fillText(strokes.length?'눈 감고 그린 상태입니다. 채점하면 보여요.':'선이 안 보입니다. 손만 믿으세요.',W/2,96,W-30);if(cur){const p=cur[cur.length-1];cx.beginPath();cx.arc(p[0],p[1],7,0,7);cx.fill()}}
- else{strokes.forEach((s,i)=>{const close=i||gap(s)<box(s).d*.3;if(s.length>2){smooth(cx,s);cx.closePath();cx.fillStyle=C.land;cx.fill()}smooth(cx,s);if(close&&s.length>2)cx.closePath();cx.strokeStyle=C.coast;cx.lineWidth=i?3.5:4.5;if(s.length<3||box(s).d<6){const b=box(s);cx.beginPath();cx.arc(b.cx,b.cy,5,0,7);cx.fillStyle=C.coast;cx.fill()}else cx.stroke();
-   if(!close){cx.setLineDash([3,10]);path(cx,[s[0],s[s.length-1]],false);cx.stroke();cx.setLineDash([]);const e=s[s.length-1];cx.beginPath();cx.arc(e[0],e[1],9,0,7);cx.fillStyle=C.red;cx.fill()}});
+ else{strokes.forEach((s,i)=>{const close=!isOpen(s);if(close&&s.length>2){smooth(cx,s);cx.closePath();cx.fillStyle=C.land;cx.fill()}smooth(cx,s);if(close&&s.length>2)cx.closePath();cx.strokeStyle=C.coast;cx.lineWidth=i?3.5:4.5;if(s.length<3||box(s).d<6){const b=box(s);cx.beginPath();cx.arc(b.cx,b.cy,5,0,7);cx.fillStyle=C.coast;cx.fill()}else cx.stroke();
+   if(!close&&!i&&!cur)for(const e of[s[0],s[s.length-1]]){cx.beginPath();cx.arc(e[0],e[1],9,0,7);cx.fillStyle=C.red;cx.fill()}});
   if(cur){smooth(cx,cur);cx.strokeStyle=C.coast;cx.lineWidth=strokes.length?3.5:4.5;cx.stroke()}}}
 
 /* ===== 채점 지도 ===== */
@@ -336,10 +341,11 @@ function mapLayers(w,h,d,v){const S=p=>p.map(q=>[q[0]*v.s+v.x,q[1]*v.s+v.y]),ref
  return{miss:layer(w,h,d,c=>{path(c,ref);c.save();c.clip();c.globalAlpha=.22;c.fillStyle=C.red;c.fillRect(0,0,w,h);c.globalAlpha=1;c.strokeStyle=C.red;c.lineWidth=v.s*.035;c.beginPath();for(let x=-h;x<w;x+=v.s*.17){c.moveTo(x,h);c.lineTo(x+h,0)}c.stroke();c.restore();c.globalCompositeOperation='destination-out';path(c,g);c.fill()}),
  over:layer(w,h,d,c=>{path(c,g);c.fillStyle='#f0932b';c.fill();c.globalCompositeOperation='destination-out';path(c,ref);c.fill()})}}
 let LY=null;
+function edge(c,g,w){c.strokeStyle=C.coast;c.lineWidth=w;smooth(c,g);if(!res.open)c.closePath();c.stroke();if(res.open){c.save();c.setLineDash([w*.4,w*2.2]);path(c,[g[0],g[g.length-1]],false);c.stroke();c.restore()}}
 function pen(c,t,x,y,sz,al='left',col=C.red){c.font=`400 ${sz}px "Nanum Pen Script","Gothic A1",cursive`;c.textAlign=al;c.textBaseline='middle';c.lineJoin='round';c.lineWidth=sz*.2;c.strokeStyle=C.sea;c.strokeText(t,x,y);c.fillStyle=col;c.fillText(t,x,y)}
 function ringMark(c,x,y,r){c.beginPath();for(let i=0;i<=76;i++){const a=-1.9+i*.0873,q=r*(1+.05*Math.sin(a*2+1)+i*.0018);c[i?'lineTo':'moveTo'](x+Math.cos(a)*q*1.1,y+Math.sin(a)*q)}c.stroke()}
 const tags=()=>{const l=res.bad.map(b=>({...b,L:[...b.r.L]})).sort((a,b)=>a.L[1]-b.L[1]);let y=-9;for(const t of l)if(t.L[0]<-3){t.L[1]=Math.max(t.L[1]-.25,y+1.25);y=t.L[1]}return l};
-function paintDraw(c,w,h,k,v){const S=p=>p.map(q=>[q[0]*v.s+v.x,q[1]*v.s+v.y]),n=res.ex.length,m=Math.min(1,k/(n?.86:1));c.lineJoin=c.lineCap='round';const g=S(res.raw),i=Math.max(2,Math.round(g.length*m));smooth(c,g.slice(0,i));if(m>=1){c.closePath();c.fillStyle=C.land;c.fill()}c.strokeStyle=C.coast;c.lineWidth=v.s*.085;c.stroke();let p=g[i-1];if(n&&m>=1){const t=Math.floor((k-.86)/.14*n+.001);res.ex.forEach((e,j)=>{if(j>=t)return;const q=S(e),b=box(q);p=[b.cx,b.cy];if(b.d<v.s*.14){c.beginPath();c.arc(p[0],p[1],v.s*.1,0,7);c.fillStyle=C.coast;c.fill()}else{smooth(c,q);c.closePath();c.fillStyle=C.land;c.fill();c.stroke()}})}
+function paintDraw(c,w,h,k,v){const S=p=>p.map(q=>[q[0]*v.s+v.x,q[1]*v.s+v.y]),n=res.ex.length,m=Math.min(1,k/(n?.86:1));c.lineJoin=c.lineCap='round';const g=S(res.raw),i=Math.max(2,Math.round(g.length*m));smooth(c,g.slice(0,i));if(m>=1){c.closePath();c.fillStyle=C.land;c.fill();edge(c,g,v.s*.085)}else{c.strokeStyle=C.coast;c.lineWidth=v.s*.085;c.stroke()}let p=g[i-1];if(n&&m>=1){const t=Math.floor((k-.86)/.14*n+.001);res.ex.forEach((e,j)=>{if(j>=t)return;const q=S(e),b=box(q);p=[b.cx,b.cy];if(b.d<v.s*.14){c.beginPath();c.arc(p[0],p[1],v.s*.1,0,7);c.fillStyle=C.coast;c.fill()}else{smooth(c,q);if(!res.exo?.[j]){c.closePath();c.fillStyle=C.land;c.fill()}c.stroke()}})}
  if(k<1){c.beginPath();c.arc(p[0],p[1],v.s*.16,0,7);c.fillStyle=C.red;c.fill()}}
 function paintMap(c,w,h,a,frame=true,d){const v=view(w,h),s=v.s,X=x=>x*s+v.x,Y=y=>y*s+v.y,S=p=>p.map(q=>[X(q[0]),Y(q[1])]);
  c.fillStyle=C.sea;c.fillRect(0,0,w,h);c.lineJoin=c.lineCap='round';
@@ -350,8 +356,8 @@ function paintMap(c,w,h,a,frame=true,d){const v=view(w,h),s=v.s,X=x=>x*s+v.x,Y=y
  const m0=res.from,k=a.mv,mix=(p)=>p.map(q=>{const ux=(q[0]-res.b.m[1])/res.b.m[0],uy=(q[1]-res.b.m[2])/res.b.m[0];return[ux*(1-k)+X(q[0])*k,uy*(1-k)+Y(q[1])*k]});
  const g=k<1?mix(res.g):S(res.g);smooth(c,g);c.closePath();c.fillStyle=C.land;c.fill();
  if(k>=1&&a.out>0){if(!LY||LY.w!==w||LY.h!==h||LY.t!==C.sea){const q=d||Math.min(2,devicePixelRatio||1);LY={w,h,t:C.sea,...mapLayers(w,h,q,v)}}c.save();c.globalAlpha=a.out*.75;c.drawImage(LY.over,0,0,w,h);c.globalAlpha=a.out;c.drawImage(LY.miss,0,0,w,h);c.restore()}
- smooth(c,g);c.closePath();c.strokeStyle=C.coast;c.lineWidth=s*.075;c.stroke();
- for(const e of res.ex){const q=k<1?mix(e):S(e),b=box(q);if(b.d<s*.14){c.beginPath();c.arc(b.cx,b.cy,s*.1,0,7);c.fillStyle=C.coast;c.fill()}else{smooth(c,q);c.closePath();c.fillStyle=C.land;c.fill();c.lineWidth=s*.06;c.stroke()}}
+ edge(c,g,s*.075);
+ res.ex.forEach((e,i)=>{const q=k<1?mix(e):S(e),b=box(q),o=res.exo?.[i];if(b.d<s*.14){c.beginPath();c.arc(b.cx,b.cy,s*.1,0,7);c.fillStyle=C.coast;c.fill()}else{smooth(c,q);if(!o){c.closePath();c.fillStyle=C.land;c.fill()}c.lineWidth=s*.06;c.stroke()}});
  // 정답 해안선
  if(a.out>0){const r=S(REF),n=Math.max(2,Math.round(r.length*a.out));path(c,r.slice(0,n),a.out>=1);c.strokeStyle=C.red;c.lineWidth=s*.05;c.stroke();if(a.out<1){const p=r[n-1];c.beginPath();c.arc(p[0],p[1],s*.13,0,7);c.fillStyle=C.red;c.fill()}}
  // 섬 채점
@@ -377,7 +383,7 @@ let tt;function toast(m){$('toast').textContent=m;$('toast').classList.add('on')
 const ASK1=['이게 다예요? 진짜로?','정말 이게 끝이에요?','뭐 빠진 거 없어요?','제출하실 거예요?','한국인 자존심 걸 수 있어요?'],ASK2=['빠진 거 없죠?','이제 진짜 끝?','하나 더 있지 않나?','채점 들어갑니다?'];
 let asked=[0,''];
 function ui(){const has=strokes.length>0;document.body.classList.toggle('drawing',!!cur);$('bar').hidden=!has||phase!=='draw';$('hint').hidden=has||blind&&!!cur;$('hint').textContent=blind?'손을 떼지 말고 한 붓에. 선은 안 보입니다.':'한 붓으로 한반도를 그리세요';
- if(has){const open=gap(strokes[0])>=box(strokes[0]).d*.3;if(asked[0]!==strokes.length)asked=[strokes.length,pick(strokes.length===1?ASK1:ASK2)];$('say').textContent=open&&!blind?'빨간 점에서 이어 그려도 돼요':asked[1]}else asked=[0,''];
+ if(has){const open=isOpen(strokes[0]);$('bGrade').classList.toggle('off',open&&!blind);if(asked[0]!==strokes.length)asked=[strokes.length,pick(strokes.length===1?ASK1:ASK2)];$('say').textContent=open&&!blind?'빨간 점끼리 이어 주세요':asked[1]}else asked=[0,''];
  const b=mem[blind?'blind':'open'];$('best').innerHTML=b?`내 최고 <b>${b.best.toFixed(1)}%</b>`:'';
  $('mOpen').setAttribute('aria-pressed',!blind);$('mBlind').setAttribute('aria-pressed',blind);$('how').innerHTML=blind?'그리는 동안 선이 안 보입니다.<br> 채점할 때 눈을 뜨세요.':'한반도, 기억만으로 그릴 수 있어요?<br> 몇 % 맞는지 채점해 드립니다.';$('tc').content=phase==='start'?'#ffffff':C.sea||'#8ed3e8';$('sndOn').toggleAttribute('hidden',!snd());$('sndOff').toggleAttribute('hidden',snd());$('bSnd').setAttribute('aria-label',snd()?'소리 끄기':'소리 켜기')}
 /* 태극의 파란색이 번져 바다가 된다 */
@@ -387,7 +393,7 @@ function begin(){if(phase!=='start'||going)return;going=true;audio();ev('start',
 function home(){if(going)return;reset();phase='start';$('start').className='';ui()}
 /* 한 붓을 뗀 뒤, 섬 찍을 자리가 없으면 그림을 살짝 줄여 옮긴다 */
 let shiftId=0;
-function makeRoom(){if(blind||strokes.length!==1||gap(strokes[0])>=box(strokes[0]).d*.3)return;const b=box(strokes[0]),rx=W-b.x-b.w,by=H-b.y-b.h,nr=Math.min(b.w*.42,W*.26),nb=Math.max(20+b.h*.12,H*.14),TOP=84;if(rx>=nr&&by>=nb&&b.y>=TOP)return;
+function makeRoom(){if(blind||strokes.length!==1||isOpen(strokes[0]))return;const b=box(strokes[0]),rx=W-b.x-b.w,by=H-b.y-b.h,nr=Math.min(b.w*.42,W*.26),nb=Math.max(20+b.h*.12,H*.14),TOP=84;if(rx>=nr&&by>=nb&&b.y>=TOP)return;
  const k=Math.min(1,(W-20-nr)/b.w,(H-TOP-nb)/b.h),tx=Math.min(Math.max(b.x,14),W-nr-b.w*k),ty=Math.max(Math.min(b.y,H-nb-b.h*k),TOP),o=strokes[0].map(p=>[...p]),me=strokes[0],id=++shiftId,T=performance.now(),D=calm?1:320;
  (function f(){if(id!==shiftId||strokes[0]!==me)return;const t=Math.min(1,(performance.now()-T)/D),e=1-(1-t)**3;me.forEach((p,i)=>{const X=(o[i][0]-b.x)*k+tx,Y=(o[i][1]-b.y)*k+ty;p[0]=o[i][0]+(X-o[i][0])*e;p[1]=o[i][1]+(Y-o[i][1])*e});paint();if(t<1)requestAnimationFrame(f);else shiftId++})()}
 const at=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
@@ -395,21 +401,25 @@ let pid=null;
 cv.addEventListener('pointerdown',e=>{audio();if(phase==='done'){skip();return}if(phase!=='draw')return;if(pid!==null||e.button)return;e.preventDefault();pid=e.pointerId;try{cv.setPointerCapture(pid)}catch{}cur=[at(e)];if(!strokes.length)t0=performance.now();ui();paint()});
 cv.addEventListener('pointermove',e=>{if(e.pointerId!==pid||!cur)return;const ev=e.getCoalescedEvents?.()||[],l=ev.length?ev:[e];let v=0;for(const q of l){const p=at(q),d=dist(p,cur[cur.length-1]);if(d>1.5){cur.push(p);v+=d}}scratch(v*.006);paint()});
 function up(e){if(e.pointerId!==pid)return;pid=null;scratch(0);const s=cur;cur=null;if(!s)return;const b=box(s);
- if(!strokes.length){if(b.d<Math.min(W,H)*.22){if(s.length>3)toast('너무 작아요. 본토부터 큼직하게.');ui();paint();return}strokes.push(s)}
- else{const m=strokes[0],M=box(m),open=gap(m)>=M.d*.3,e1=m[m.length-1],r=M.d*.13;
-  if(open&&strokes.length===1&&b.d>M.d*.08&&dist(s[0],e1)<r)m.push(...s);
-  else if(open&&strokes.length===1&&b.d>M.d*.08&&dist(s[0],m[0])<r)m.unshift(...s.reverse());
-  else strokes.push(s)}
+ if(!strokes.length){if(b.d<Math.min(W,H)*.22){if(s.length>3)toast('너무 작아요. 본토부터 큼직하게.');ui();paint();return}past.push([]);strokes.push(tidy(s))}
+ else{const m=strokes[0],M=box(m),open=isOpen(m),e1=m[m.length-1],r=blind?M.d*.13:Math.max(30,M.d*.07),long=b.d>M.d*.25;
+   if(open&&!blind&&long&&Math.min(dist(s[0],e1),dist(s[0],m[0]))>=r){toast('빨간 점에서 시작해서 이어 주세요.');ui();paint();return}
+   past.push(strokes.map(q=>q.slice()));
+  if(open&&b.d>M.d*.03&&dist(s[0],e1)<r)m.push(...s);
+  else if(open&&b.d>M.d*.03&&dist(s[0],m[0])<r)m.unshift(...s.reverse());
+  else strokes.push(s);
+   if(open)strokes[0]=tidy(m)}
  secs=(performance.now()-t0)/1000;ui();paint();makeRoom()}
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
-function undo(){strokes.pop();ui();paint()}
-function reset(){phase='draw';strokes=[];cur=null;res=anim=LY=null;cancelAnimationFrame(raf);document.body.className='';scrollTo(0,0);size();ui()}
+let past=[];
+function undo(){strokes=past.pop()||strokes.slice(0,-1);ui();paint()}
+function reset(){phase='draw';strokes=[];past=[];cur=null;res=anim=LY=null;cancelAnimationFrame(raf);document.body.className='';scrollTo(0,0);size();ui()}
 const again=()=>reset();
 
 /* ===== 채점 연출 ===== */
 let raf=0,ending=null;
-function grade(){if(!strokes.length||phase!=='draw')return;const g=strokes[0];if(Math.abs(area(resample(g,120)))<box(g).d**2*.05){toast('땅이 안 보여요. 테두리를 한 바퀴 둘러 주세요.');return}
- res=judge(g.slice(),strokes.slice(1));res.secs=secs;res.blind=blind;res.raw=resample(res.g,400,false);LY=null;phase='done';
+function grade(){if(!strokes.length||phase!=='draw')return;const g=strokes[0];if(!blind&&isOpen(g)){toast('아직 안 이어졌어요. 빨간 점끼리 이어 주세요.');return}if(Math.abs(area(resample(g,120)))<box(g).d**2*.05){toast('땅이 안 보여요. 테두리를 한 바퀴 둘러 주세요.');return}
+ res=judge(g.slice(),strokes.slice(1));res.open=isOpen(g);res.exo=strokes.slice(1).map(isOpen);res.secs=secs;res.blind=blind;res.raw=resample(res.g,400,false);LY=null;phase='done';
  const k=blind?'blind':'open',m=mem[k]||{best:0,n:0,h:[]};res.prev=m.h[m.h.length-1];res.rec=m.n>0&&res.score>m.best;m.n++;m.h=[...m.h,res.score].slice(-8);m.best=Math.max(m.best,res.score);mem[k]=m;keep();res.n=m.n;res.hist=m.h;
  report();ev('grade',{score:Math.round(res.score),n:res.n,mode:k});$('dist').hidden=true;rankUp(res);document.body.className='done wait';scrollTo(0,0);anim={mv:0,out:0,isl:0,lab:0,stamp:0,num:0};size();
  const T=performance.now(),sp=m.n>2?1.7:1,ez=x=>1-(1-x)**3,cl=x=>Math.max(0,Math.min(1,x));let last=0,isN=0;

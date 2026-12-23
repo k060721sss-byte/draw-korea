@@ -93,6 +93,9 @@ button{transition:transform .15s,box-shadow .15s}button:active{transform:scale(.
 /* 결과 */
 .done #hint,.done #top{display:none}
 #rep{background:var(--paper);display:none}
+#load{position:fixed;inset:0;z-index:6;display:grid;place-items:center}#load svg{width:104px;height:104px;overflow:visible}
+#load circle{fill:var(--paper);stroke:var(--line);stroke-width:8}#load circle+circle{fill:none;stroke:var(--red);stroke-linecap:round;stroke-dasharray:0 100}
+#load text{font:400 26px "Black Han Sans","Gothic A1",sans-serif;fill:var(--ink);text-anchor:middle}
 .done #app{height:auto;min-height:100%}
 .done #stage{flex:none;height:min(118vw,68vh);height:min(118vw,68svh)}
 .done #cv{cursor:default;touch-action:auto}
@@ -203,6 +206,7 @@ dialog textarea{width:100%;font:500 16px/1.5 "Gothic A1",sans-serif;height:150px
   <div id="foot"><button id="bHome2" class="ln">처음 화면으로</button><a href="https://5bunman.kr/">5분만의 다른 게임</a></div>
  </section>
 </div>
+<div id="load" role="status" aria-label="채점 중" hidden><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="42"/><circle cx="50" cy="50" r="42" pathLength="100" transform="rotate(-90 50 50)"/><text x="50" y="59"></text></svg></div>
 <dialog id="dlg"><img id="dImg" alt="채점 결과 그림"><video id="dVid" controls playsinline loop hidden></video><p id="dP"></p><textarea id="dTxt" readonly hidden></textarea><div><button id="dGo" class="go">저장</button><button id="dX" class="ln">닫기</button></div></dialog>
 
 <script>
@@ -481,7 +485,13 @@ function reset(){phase='draw';strokes=[];past=[];cur=null;res=LY=null;document.b
 const again=()=>reset();
 
 /* ===== 채점 ===== */
-function grade(){if(!strokes.length||phase!=='draw')return;const g=strokes[0];if(Math.abs(area(resample(g,120)))<box(g).d**2*.05){toast('땅이 안 보여요. 테두리를 한 바퀴 둘러 주세요.');return}
+/* 그림 위에 작은 동그라미가 0.7초 동안 100%까지 찬 다음 결과로 넘어간다 */
+const LOAD=700;
+function grade(){if(!strokes.length||phase!=='draw'||going||cur)return;const g=strokes[0];if(Math.abs(area(resample(g,120)))<box(g).d**2*.05){toast('땅이 안 보여요. 테두리를 한 바퀴 둘러 주세요.');return}
+ going=true;const L=$('load'),ring=L.querySelectorAll('circle')[1],n=L.querySelector('text'),T=performance.now();L.hidden=false;
+ (function go(){const v=Math.min(1,(performance.now()-T)/LOAD);ring.style.strokeDasharray=v*100+' 100';n.textContent=Math.round(v*100)+'%';if(!L.hidden)requestAnimationFrame(go)})();
+ setTimeout(()=>{L.hidden=true;going=false;result(g)},LOAD+60)}
+function result(g){
  res=judge(g.slice(),strokes.slice(1));res.open=isOpen(g);res.exo=strokes.slice(1).map(knot);res.secs=secs;res.blind=blind;res.raw=resample(res.g,400,false);LY=null;phase='done';
  const k=blind?'blind':'open',m=mem[k]||{best:0,n:0,h:[]};res.prev=m.h[m.h.length-1];res.rec=m.n>0&&res.score>m.best;m.n++;m.h=[...m.h,res.score].slice(-8);m.best=Math.max(m.best,res.score);mem[k]=m;keep();res.n=m.n;res.hist=m.h;
  report();ev('grade',{score:Math.round(res.score),n:res.n,mode:k});$('dist').hidden=true;rankUp(res);document.body.className='done';scrollTo(0,0);size();
@@ -602,7 +612,7 @@ function hop(e){if(e.classList.contains('hop'))return;e.style.setProperty('--r',
 $('bGo').onclick=begin;let tap=null;$('tae').onpointerdown=e=>tap=[e.clientX,e.clientY];$('tae').onclick=e=>{if(!tap||dist(tap,[e.clientX,e.clientY])<10)begin()};$('bHome').onclick=$('bHome2').onclick=home;
 const FS=document.fullscreenEnabled&&root.requestFullscreen;$('bFull').hidden=!FS;$('bFull').onclick=()=>{document.fullscreenElement?document.exitFullscreen():root.requestFullscreen().catch(()=>toast('여기서는 전체 화면을 쓸 수 없습니다.'))};
 $('bSnd').onclick=()=>{mem.mute=!mem.mute;keep();audio();ui()};
-addEventListener('keydown',e=>{if($('dlg').open)return;if((e.ctrlKey||e.metaKey)&&e.key==='z'&&phase==='draw'&&strokes.length){e.preventDefault();undo()}else if(e.key==='Enter'&&e.target===document.body)phase==='start'?begin():grade();});
+addEventListener('keydown',e=>{if($('dlg').open)return;if((e.ctrlKey||e.metaKey)&&e.key==='z'&&phase==='draw'&&!going&&strokes.length){e.preventDefault();undo()}else if(e.key==='Enter'&&e.target===document.body)phase==='start'?begin():grade();});
 function challenge(){rival=unpack(location.hash);$('rival').hidden=!rival;if(rival){blind=rival.blind;$('rival').innerHTML=`친구 기록 ${rival.s.toFixed(1)}%${blind?' (눈 감고)':''}. 이겨 보세요<small>친구 그림은 채점한 다음 보여 드려요</small>`;ev('challenge_open')}ui();if(phase==='start')flag?.weave()}
 addEventListener('hashchange',()=>{challenge();home()});
 new ResizeObserver(()=>{size();minis()}).observe($('stage'));

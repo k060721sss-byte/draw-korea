@@ -2,15 +2,28 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
+<script>
+/* 인앱 브라우저에서 넘어온 내 그림(?my=)은 꺼내 두고 주소에서 지운다 */
+var MY=new URLSearchParams(location.search);if(MY.has('my'))try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}
+/* 방문자 집계: 5분만의 다른 게임과 같은 것. 공개 주소에서만 켜진다 */
+window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}
+if(/(^|\.)5bunman\.kr$/.test(location.hostname)){gtag('js',new Date());setInterval(function(){if(!document.hidden)gtag('event','still_here')},15000);var g=document.createElement('script');g.async=true;g.src='https://www.googletagmanager.com/gtm.js?id=GTM-NMXTZ56Z';document.head.append(g)}
+</script>
 <title>한국인이면 그려봐</title>
 <meta name="claude:search" content="한반도를 기억만으로 한 붓에 그리면 실제 지도와 얼마나 일치하는지 퍼센트로 채점해 주는 브라우저 게임. 전국 상위 몇 %인지 나오고 빨간펜 첨삭, 닮은 나라, 눈 감고 모드, 친구 도전장, 그림과 세로 영상 저장이 있다. 흰 바탕의 태극과 4괘 시작 화면에서 파란 바다로 바뀐다. Draw Korea from memory, like the perfect circle drawing game.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="지도에서 한반도가 사라졌습니다. 한 붓으로 그려 넣으면 몇 % 일치하는지 채점해 드립니다.">
-<meta name="theme-color" content="#ffffff">
+<meta id="tc" name="theme-color" content="#ffffff">
 <meta property="og:type" content="website">
 <meta property="og:title" content="한국인이면 그려봐">
-<meta property="og:description" content="한반도, 한 붓으로 그리면 몇 %? 독도 빠뜨리면 감점.">
-<!-- 배포할 때 실제 주소로: <meta property="og:image" content="https://주소/og.png"> -->
+<meta property="og:description" content="한반도, 기억만으로 그리면 몇 %? 독도 빠뜨리면 감점.">
+<meta property="og:url" content="https://5bunman.kr/draw-korea/">
+<meta property="og:image" content="https://5bunman.kr/draw-korea/og.png?v=2">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="기억만으로 그린 한반도를 빨간펜으로 채점한 그림">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://5bunman.kr/draw-korea/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-13 -13 26 26'%3E%3Cg transform='rotate(-56.31)'%3E%3Ccircle r='12' fill='%23cd2e3a'/%3E%3Cpath fill='%230047a0' d='M0-12A6 6 0 0 0 0 0A6 6 0 0 1 0 12A12 12 0 0 1 0-12Z'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Gothic+A1:wght@500;700;800&family=Nanum+Pen+Script&display=swap">
@@ -29,7 +42,9 @@ button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 #app{height:100%;display:flex;flex-direction:column}
 #stage{position:relative;flex:1;min-height:0;overflow:hidden}
 #cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;user-select:none;-webkit-user-select:none;cursor:crosshair}
-#rival{background:#cd2e3a;color:#fff;padding:7px 14px;font-weight:800;border-radius:4px;transform:rotate(-2deg);z-index:1}
+#rival{background:#cd2e3a;color:#fff;padding:8px 16px;font-weight:800;font-size:18px;line-height:1.35;border-radius:4px;transform:rotate(-2deg);z-index:1}@media(max-width:700px){#rival{font-size:16px;padding:7px 12px}#start:has(#rival:not([hidden])) :is(.q1,.q2){width:46px}}
+#rival small{display:block;font-weight:700;font-size:13px}
+#duel{margin:0 0 14px;padding:10px 14px;border-radius:6px;background:var(--ink);color:var(--paper);font-weight:800;font-size:18px;line-height:1.35;word-break:keep-all}#duel b{font:400 26px/1.2 "Black Han Sans","Gothic A1",sans-serif;display:block}
 #start{position:fixed;inset:0;z-index:5;overflow:hidden;background:#fff;color:#111;display:grid;grid-template-areas:'rival' 'h' 't' 'm';place-content:center;justify-items:center;align-items:center;gap:clamp(12px,2.6vh,30px);padding:20px;text-align:center}
 #start.gone{display:none}
 #rival{grid-area:rival}
@@ -82,7 +97,7 @@ h1 span{display:block}
 .done #bar{display:none}
 .done #rep{display:block;flex:1;padding:18px 18px 40px;transition:opacity .35s}
 .wait #rep>*{visibility:hidden}#live{display:none}.wait #live{display:block;visibility:visible;height:0;margin:0;font:400 clamp(42px,11vw,58px)/1 "Nanum Pen Script","Gothic A1",cursive;color:var(--red);word-break:keep-all}
-#rep h2{font:400 clamp(34px,9.6vw,48px)/1.05 "Black Han Sans","Gothic A1",sans-serif;margin:0 0 6px;word-break:keep-all}
+#rep h2{font:400 clamp(34px,9.6vw,48px)/1.05 "Black Han Sans","Gothic A1",sans-serif;margin:0 0 6px;word-break:keep-all;text-wrap:balance}
 #line{margin:0 0 16px;font-size:17px;font-weight:700;word-break:keep-all}
 #acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:22px}
 #acts .ln{padding:0 4px;font-size:16px}
@@ -92,6 +107,7 @@ h1 span{display:block}
 #rank b{font:400 30px/34px "Black Han Sans","Gothic A1",sans-serif;color:var(--red);margin-inline-end:8px;white-space:nowrap}
 #rank span{white-space:nowrap}
 #rank button{min-height:34px;padding:0 10px;font-size:15px;text-decoration:underline}
+#next{text-wrap:balance;margin:-8px 0 22px;font-weight:700;line-height:1.45;word-break:keep-all}#next b{color:var(--red);font-weight:800}
 #dist{margin:0 0 22px;border-top:2px solid var(--ink);padding-top:14px}
 #distT{margin:0 0 30px;font-weight:800;font-size:19px;line-height:1.35;word-break:keep-all}
 #bars{display:flex;align-items:flex-end;gap:2px;height:96px;border-bottom:2px solid var(--ink)}
@@ -116,13 +132,14 @@ h3{font:800 18px/1.3 "Gothic A1",sans-serif;margin:0 0 6px;border-top:2px solid 
 .duo p{grid-column:1/-1;margin:0;font-weight:800;font-size:19px;line-height:1.35;word-break:keep-all}
 .duo figure{margin:0;text-align:center;font-weight:700;font-size:15px}
 .duo canvas{width:100%;height:150px;display:block}
+#foot{display:flex;flex-wrap:wrap;gap:8px;align-items:center}#foot button{flex:1 1 130px}#foot a{flex:1 1 100%;text-align:center;padding:14px;color:var(--soft);font-weight:700}
 #hist{color:var(--soft);font-weight:700;margin:0 0 16px;font-size:15px}
 dialog{border:0;padding:16px;background:var(--paper);color:var(--ink);border-radius:10px;width:min(420px,92vw);max-height:94vh}
 dialog::backdrop{background:#06202bcc}
 dialog video{width:100%;max-height:66vh;display:block;margin-bottom:10px;background:#06202b}
 dialog img{width:100%;max-height:66vh;object-fit:contain;display:block;margin-bottom:10px}
 dialog p{word-break:keep-all;margin:0 0 10px;font-weight:700;text-align:center;font-size:15px}
-dialog div{display:flex;gap:8px;flex-wrap:wrap}dialog div button{flex:1}
+dialog div{display:flex;gap:8px;flex-wrap:wrap}dialog div button{flex:1;white-space:nowrap}
 dialog textarea{width:100%;font:500 16px/1.5 "Gothic A1",sans-serif;height:150px;padding:10px;border:2px solid var(--line);border-radius:6px;background:transparent;color:inherit;margin-bottom:10px}
 @media(min-width:820px){
  .done,.done #app{height:100%}.done #app{flex-direction:row;min-height:0}
@@ -166,11 +183,12 @@ dialog textarea{width:100%;font:500 16px/1.5 "Gothic A1",sans-serif;height:150px
  </main>
  <section id="rep" aria-live="polite">
   <p id="live"></p>
-  <h2 id="ver"></h2><p id="line"></p>
+  <h2 id="ver"></h2><p id="line"></p><p id="duel" hidden></p>
   <p id="rank"></p>
   <div id="acts"><button id="bShare" class="go">친구한테 도전장 보내기</button><button id="bAgain" class="ln">다시 그리기</button><button id="bCard" class="ln">그림 저장</button><button id="bVid" class="ln">영상 저장</button></div>
-  <div id="dist" hidden><p id="distT"></p><div id="bars" role="img"></div><div id="axis"><span>0%</span><span>50%</span><span>100%</span></div></div>
+  <p id="next" hidden></p>
   <div class="duo" id="vs" hidden><p id="vsT"></p><figure><canvas id="vsA"></canvas>나</figure><figure><canvas id="vsB"></canvas>친구</figure></div>
+  <div id="dist" hidden><p id="distT"></p><div id="bars" role="img"></div><div id="axis"><span>0%</span><span>50%</span><span>100%</span></div></div>
   <h3>선생님 말씀</h3>
   <p id="sum"></p>
   <ul id="pen"></ul>
@@ -179,7 +197,7 @@ dialog textarea{width:100%;font:500 16px/1.5 "Gothic A1",sans-serif;height:150px
   <div id="pts"></div>
   <div class="duo" id="like"><p id="likeT"></p><figure><canvas id="lkA"></canvas>내가 그린 것</figure><figure><canvas id="lkB"></canvas><span id="lkN"></span></figure></div>
   <p id="hist"></p>
-  <button id="bHome2" class="ln">처음 화면으로</button>
+  <div id="foot"><button id="bAgain2" class="go">다시 그리기</button><button id="bHome2" class="ln">처음 화면으로</button><a href="https://5bunman.kr/">5분만의 다른 게임</a></div>
  </section>
 </div>
 <dialog id="dlg"><img id="dImg" alt="채점 결과 그림"><video id="dVid" controls playsinline loop hidden></video><p id="dP"></p><textarea id="dTxt" readonly hidden></textarea><div><button id="dGo" class="go">저장</button><button id="dX" class="ln">닫기</button></div></dialog>
@@ -228,10 +246,10 @@ const REG=[
  {n:'신의주',at:[124.9,40.1],r:.6,L:[-3.15,-2.75],miss:['신의주 실종','신의주가 없습니다. 왼쪽 위가 더 나와야 해요.','왼쪽 위 모서리를 너무 깎았습니다. 거기 신의주예요.','경의선 종점이 사라졌습니다. 신의주요.'],over:['압록강 범람','신의주 옆 바다까지 땅으로 만들었습니다.','신의주가 중국 쪽으로 이사 갔습니다.','왼쪽 위가 너무 뚱뚱합니다.'],good:['신의주 모서리를 살렸습니다.','왼쪽 위 꺾이는 데, 정확합니다.']},
  {n:'평양 앞바다',at:[124.8,39.05],r:.55,L:[-3.15,-1.2],miss:['평양 침수','평양 앞이 너무 파였습니다.','대동강이 넘쳤나요? 평안도 해안이 쑥 들어갔습니다.'],over:['서한만 매립','평안도 앞바다(서한만)를 메웠습니다. 여긴 쏙 들어가야 해요.','서한만을 매립하셨습니다. 공사비가 어마어마했겠는데요.','평양 앞바다에 신도시를 지으셨네요.'],good:['서한만 들어간 걸 아시네요. 보통 모릅니다.','평안도 해안 들어간 정도가 딱입니다.']},
  {n:'황해도',at:[125.15,38.05],r:.55,L:[-3.15,-.45],miss:['장산곶 잘림','황해도 장산곶이 잘렸습니다. 백령도 쪽으로 불쑥 나와야 해요.','심청이가 뛰어들 장산곶이 없어졌습니다.','왼쪽 가운데가 밋밋합니다. 황해도는 코처럼 튀어나와야 해요.'],over:['백령도 합체','황해도가 백령도까지 삼켰습니다.','황해도 코가 너무 큽니다. 피노키오예요?'],good:['황해도 튀어나온 걸 챙겼습니다.','황해도 코, 예쁘게 세웠습니다.','장산곶까지 살린 건 진짜 실력입니다.']},
- {n:'인천',at:[126.1,37.3],r:.5,L:[-3.15,.75],miss:['인천 침수','인천이 바다에 잠겼습니다.','인천공항이 물에 잠겨 전편 결항입니다.','경기도 해안이 너무 파였습니다. 서울까지 배로 가겠어요.'],over:['경기만 매립','인천 앞바다를 메웠습니다. 서해안은 일자가 아니에요.','월미도 앞바다가 육지가 됐습니다.','경기만을 자로 대고 그으셨네요. 쏙 들어가야 합니다.'],good:['경기만 굴곡까지 그렸습니다.','인천 쪽 쏙 들어간 거, 아는 사람만 압니다.']},
+ {n:'인천',at:[126.1,37.3],r:.5,L:[-3.15,.75],miss:['인천 침수','인천이 바다에 잠겼습니다.','인천이 사라졌습니다. 짜장면의 고향인데요.','경기도 해안이 너무 파였습니다. 서울까지 배로 가겠어요.'],over:['경기만 매립','인천 앞바다를 메웠습니다. 서해안은 일자가 아니에요.','월미도 앞바다가 육지가 됐습니다.','경기만을 자로 대고 그으셨네요. 쏙 들어가야 합니다.'],good:['경기만 굴곡까지 그렸습니다.','인천 쪽 쏙 들어간 거, 아는 사람만 압니다.']},
  {n:'태안',at:[126.35,36.75],r:.45,L:[-3.15,1.5],miss:['태안 실종','태안반도를 까먹었습니다. 충남에서 톡 튀어나온 거요.','꽃게 먹으러 갈 태안이 없어졌습니다.','안면도까지 싹 사라졌습니다. 충남이 밋밋해요.'],over:['서해 간척','충남 앞바다를 간척하셨습니다.','대천해수욕장이 내륙이 됐습니다.','서산 간척지를 너무 크게 만드셨어요.'],good:['태안반도를 챙긴 사람은 드뭅니다.','태안 톡 튀어나온 것까지, 꼼꼼하시네요.']},
- {n:'목포',at:[126.4,34.75],r:.6,L:[-3.15,3],miss:['땅끝 실종','해남 땅끝마을이 사라졌습니다.','목포가 바다에 빠졌습니다. 목포의 눈물이네요.','왼쪽 아래 모서리가 닳았습니다. 전남이 억울해합니다.'],over:['목포 확장','전남이 서해로 너무 나갔습니다.','신안 앞바다 섬을 다 이어 붙이셨네요.','흑산도까지 걸어가겠습니다.'],good:['전남 모서리가 좋습니다.','땅끝마을 위치, 합격입니다.','목포 쪽 각이 살아 있습니다.']},
- {n:'여수',at:[127.9,34.75],r:.55,L:[-.1,4.1],miss:['남해안 침수','여수와 남해가 물에 잠겼습니다.','여수 밤바다가 아니라 여수가 밤바다입니다.','아래쪽을 너무 짧게 끊었습니다. 남해안이 더 있어요.'],over:['남해 매립','남해를 메웠습니다. 여수 밤바다가 없어졌어요.','남해안이 제주도 쪽으로 너무 내려왔습니다.','아래로 너무 길어요. 제주도 가는 배가 필요 없겠습니다.'],good:['남해안 높이가 딱 맞습니다.','여수 밤바다, 무사합니다.']},
+ {n:'목포',at:[126.4,34.75],r:.6,L:[-3.15,3],miss:['땅끝 실종','해남 땅끝마을이 사라졌습니다.','목포가 통째로 없어졌습니다. 세발낙지는 어디서 먹죠?','왼쪽 아래 모서리가 닳았습니다. 전남이 억울해합니다.'],over:['목포 확장','전남이 서해로 너무 나갔습니다.','신안 앞바다 섬을 다 이어 붙이셨네요.','흑산도까지 걸어가겠습니다.'],good:['전남 모서리가 좋습니다.','땅끝마을 위치, 합격입니다.','목포 쪽 각이 살아 있습니다.']},
+ {n:'여수',at:[127.9,34.75],r:.55,L:[-.1,4.1],miss:['남해안 침수','여수와 남해가 물에 잠겼습니다.','여수 밤바다가 아니라 여수가 밤바다입니다.','아래쪽을 너무 짧게 끊었습니다. 남해안이 더 있어요.'],over:['남해 매립','남해를 메웠습니다. 여수 밤바다가 없어졌어요.','남해안이 제주도 쪽으로 너무 내려왔습니다.','아래로 너무 길어요. 제주도가 코앞입니다.'],good:['남해안 높이가 딱 맞습니다.','여수 밤바다, 무사합니다.']},
  {n:'부산',at:[129.05,35.25],r:.55,L:[.75,3.5],miss:['부산 침수','부산이 바다에 잠겼습니다.','해운대가 아니라 부산 전체가 바다입니다.','오른쪽 아래가 깎였습니다. 부산 갈매기가 앉을 데가 없어요.'],over:['대마도행','부산이 대한해협을 건너는 중입니다.','부산에서 대마도까지 걸어가겠습니다.','광안대교를 너무 길게 놓으셨어요.'],good:['부산 위치가 정확합니다.','부산, 제자리에 잘 있습니다.','오른쪽 아래 각도, 부산 사람이 좋아하겠네요.']},
  {n:'포항',at:[129.45,36.05],r:.5,L:[1.95,2.35],miss:['포항 꼬리 잘림','포항 호미곶, 그 꼬리가 잘렸습니다.','호랑이 꼬리 어디 갔죠? 포항이요.','해돋이 볼 호미곶이 없습니다.'],over:['포항 비대','포항 쪽이 동해로 너무 나갔습니다.','호랑이 꼬리가 너무 두껍습니다. 포항이요.','과메기를 많이 드셨나, 포항이 부었습니다.'],good:['포항 호미곶 꼬리를 살렸습니다.','호랑이 꼬리까지 챙기다니, 디테일이 좋습니다.']},
  {n:'강릉',at:[129,37.6],r:.6,L:[1.6,-.3],miss:['강릉 침수','강릉이 물에 잠겼습니다. 허리가 너무 잘록해요.','강릉 커피거리가 바다 밑에 있습니다.','설악산이 해수욕장이 됐습니다.'],over:['동해 매립','강원도 앞바다를 메웠습니다.','정동진에서 바다가 안 보이겠어요.','동해안이 배가 나왔습니다. 여긴 매끈해야 해요.'],good:['동해안 곡선이 매끈합니다.','강원도 해안선, 드라이브하고 싶은 곡선입니다.']},
@@ -242,7 +260,7 @@ const TIER=[
  [92,'김정호의 환생',['참 잘','했어요'],['대동여지도 그리던 손맛이 남아 있습니다.','전생에 전국을 걸어 다니셨군요.','김정호 선생님도 고개를 끄덕이십니다.']],
  [86,'걸어 다니는 사회과부도',['참 잘','했어요'],['지리 선생님이 보고 우셨습니다.','교과서 삽화 의뢰가 들어올 실력입니다.','이 정도면 칠판에 그려도 됩니다.']],
  [80,'지리 1등급',['1등급','인정'],['수능 한국지리 고르셨죠?','선이 좀 흔들렸을 뿐, 머릿속 지도는 정확합니다.','앞자리 친구가 베끼고 싶어 합니다.']],
- [75,'토종 한국인',['한국인','인증'],['이 정도면 의심할 여지가 없습니다.','김치 냄새가 나는 지도입니다. 칭찬이에요.','동사무소에서도 통과입니다.']],
+ [75,'토종 한국인',['한국인','인증'],['이 정도면 의심할 여지가 없습니다.','애국가 4절까지 부르실 분입니다.','동사무소에서도 통과입니다.']],
  [70,'신분증 이상 없음',['본인','확인'],['지나가셔도 됩니다.','한국인 맞네요. 확인됐습니다.','눈 가늘게 뜨고 보면 완벽합니다.']],
  [64,'한국인 맞음, 아마도',['조건부','인정'],['멀리서 보면 확실히 한반도입니다.','외국인한테 보여주면 믿을 거예요.','어디서 많이 본 땅이긴 합니다.']],
  [58,'해외 오래 사셨어요?',['귀국','환영'],['고국이 기억에서 흐려지고 있습니다.','그래도 큰 틀은 기억하시네요.','김치찌개 한 그릇 드시고 다시 그려 보세요.']],
@@ -252,7 +270,7 @@ const TIER=[
  [30,'한국 여행 이틀째',['관광객','환영'],['공항에서 받은 지도라도 다시 보세요.','명동까지는 가 보신 것 같습니다.','한국 처음이시죠? 환영합니다.']],
  [22,'처음 보는 나라',['입국','심사'],['이 나라 수도가 어디인가요?','신대륙을 발견하셨습니다.','유엔 가입 신청은 하셨나요?']],
  [-1,'',['강원도','특산물'],[]]];
-const SPUD=[['이건 감자입니다','특산물',['그래도 강원도 감자니까 반은 한국입니다.','휴게소에서 설탕 찍어 먹으면 맛있겠습니다.','싹이 나기 전에 다시 그려 보세요.']],['이건 고구마입니다','특산물',['해남 고구마라면 국산은 맞습니다.','보고 있으니 목이 멥니다. 동치미 주세요.','군고구마로는 만점입니다.']]];
+const SPUD=[['이건 감자입니다','특산물',['그래도 강원도 감자라 맛은 보장합니다.','휴게소에서 설탕 찍어 먹으면 맛있겠습니다.','싹이 나기 전에 다시 그려 보세요.']],['이건 고구마입니다','특산물',['해남 고구마라면 국산은 맞습니다.','보고 있으니 목이 멥니다. 동치미 주세요.','군고구마로는 만점입니다.']]];
 const BLIND=[[70,['눈 감고 이 점수면 뜨고 그린 사람들이 부끄럽습니다.','실눈 뜬 거 아니죠?','손이 한반도를 기억하고 있습니다.']],[40,['눈 감은 것치고 꽤 합니다.','뜨고 그린 줄 알았어요. 잠깐은요.']],[0,['눈 감았으니까 봐드립니다.','손이 길을 잃었습니다. 눈 감으면 다 그래요.','이래서 운전할 땐 눈을 뜹니다.']]];
 let lastPick={};
 const pick=(a,k='')=>{let i=Math.floor(Math.random()*a.length);if(a.length>1&&lastPick[k+a[0]]===i)i=(i+1)%a.length;lastPick[k+a[0]]=i;return a[i]};
@@ -282,7 +300,7 @@ function judge(poly,extra){
  const rate=Object.fromEntries(rs.map(q=>[q.r.n,q.m+q.o])),prov=DO.map(([n,l])=>{const e=l.reduce((t,k)=>t+rate[k],0)/l.length;return{n,e,g:mark(e)}});
  return{b,g,ex,tilt,rate,prov,jeju,ul,dok,junk,eggs,body,score,bad,ok,asp,like,tier:verdict(score,b.iou,like[0],asp)}}
 /* 다른 나라에 더 가까우면 그 나라 이름으로 판정 */
-function verdict(s,iou,l,asp){if(s<52&&l.v>iou){if(l.n==='남한')return[0,'절반만 그리셨는데요',['절반만','인정'],pick(['이건 남한입니다. 한반도는 위로 더 있어요.','남한만 그리셨네요. 위에 반이 더 남았습니다.'])];if(l.v>.77)return[0,`이건 ${l.n}입니다`,['입국','심사'],`한반도 그리랬더니 ${l.n}를 그리셨어요.`.replace(/(.)를 그/,(m,c)=>((c.charCodeAt(0)-44032)%28>0?c+'을 그':m))]}const t=TIER.find(t=>s>=t[0]);if(!t[1]){const p=SPUD[asp>1.05?0:1];return[t[0],p[0],asp>1.05?['강원도','특산물']:['해남','특산물'],pick(p[2])]}return[t[0],t[1],t[2],pick(t[3])]}
+function verdict(s,iou,l,asp){if(s<52&&l.v>iou){if(l.n==='남한'&&l.v>.78)return[0,'절반만 그리셨는데요',['절반만','인정'],pick(['이건 남한입니다. 한반도는 위로 더 있어요.','남한만 그리셨네요. 위에 반이 더 남았습니다.'])];if(l.n!=='남한'&&l.v>.77)return[0,`이건 ${l.n}입니다`,['입국','심사'],`한반도 그리랬더니 ${l.n}를 그리셨어요.`.replace(/(.)를 그/,(m,c)=>((c.charCodeAt(0)-44032)%28>0?c+'을 그':m))]}const t=TIER.find(t=>s>=t[0]);if(!t[1]){const p=SPUD[asp>1.05?0:1];return[t[0],p[0],asp>1.05?['강원도','특산물']:['해남','특산물'],pick(p[2])]}return[t[0],t[1],t[2],pick(t[3])]}
 
 /* ===== 화면 상태 ===== */
 const $=i=>document.getElementById(i),cv=$('cv'),cx=cv.getContext('2d'),root=document.documentElement;
@@ -291,6 +309,7 @@ const inArt=!!self.claude;
 const PAGE='';
 let W=0,H=0,C={},strokes=[],cur=null,phase='start',blind=false,res=null,anim=null,rival=null,t0=0,secs=0;
 let mem={};try{mem=JSON.parse(localStorage.getItem('drawkorea')||'{}')}catch{}
+const ev=(n,p)=>{try{gtag('event','korea_'+n,p||{})}catch{}};
 const keep=()=>{try{localStorage.setItem('drawkorea',JSON.stringify(mem))}catch{}};
 function colors(){const s=document.createElement('i');document.body.append(s);for(const k of['sea','grid','land','ink','coast','red','paper','line','name']){s.style.color=`var(--${k})`;C[k]=getComputedStyle(s).color}s.remove()}
 function size(){const r=$('stage').getBoundingClientRect();if(r.width<2||r.height<2)return;const d=Math.min(3,devicePixelRatio||1),ow=W,oh=H;W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0);
@@ -309,7 +328,7 @@ function paint(){if(!W)return;if(phase==='done'){paintMap(cx,W,H,anim||END(),fal
   if(cur){smooth(cx,cur);cx.strokeStyle=C.coast;cx.lineWidth=strokes.length?3.5:4.5;cx.stroke()}}}
 
 /* ===== 채점 지도 ===== */
-const VW=8.7,VH=11.1,view=(w,h)=>{const s=Math.min(w/VW,h/VH);return{s,x:w/2-1.05*s,y:h/2}};
+const VW=8.7,VH=11.1,view=(w,h)=>{const b=res.vb??=box(res.g),l=Math.min(1.05-VW/2,b.x-.25),r=Math.max(1.05+VW/2,b.x+b.w+.25),t=Math.min(-VH/2,b.y-.25),u=Math.max(VH/2,b.y+b.h+.25),s=Math.max(Math.min(w/(r-l),h/(u-t)),Math.min(w/VW,h/VH)/1.35);return{s,x:w/2-(l+r)/2*s,y:h/2-(t+u)/2*s}};
 const END=()=>({mv:1,out:1,isl:3,lab:1,stamp:1,num:res.score});
 let hatchC;
 function layer(w,h,d,fn){const o=document.createElement('canvas');o.width=Math.max(1,Math.ceil(w*d));o.height=Math.max(1,Math.ceil(h*d));const c=o.getContext('2d');c.scale(d,d);fn(c);return o}
@@ -360,10 +379,10 @@ let asked=[0,''];
 function ui(){const has=strokes.length>0;document.body.classList.toggle('drawing',!!cur);$('bar').hidden=!has||phase!=='draw';$('hint').hidden=has||blind&&!!cur;$('hint').textContent=blind?'손을 떼지 말고 한 붓에. 선은 안 보입니다.':'한 붓으로 한반도를 그리세요';
  if(has){const open=gap(strokes[0])>=box(strokes[0]).d*.3;if(asked[0]!==strokes.length)asked=[strokes.length,pick(strokes.length===1?ASK1:ASK2)];$('say').textContent=open&&!blind?'빨간 점에서 이어 그려도 돼요':asked[1]}else asked=[0,''];
  const b=mem[blind?'blind':'open'];$('best').innerHTML=b?`내 최고 <b>${b.best.toFixed(1)}%</b>`:'';
- $('mOpen').setAttribute('aria-pressed',!blind);$('mBlind').setAttribute('aria-pressed',blind);$('how').innerHTML=blind?'그리는 동안 선이 안 보입니다.<br> 채점할 때 눈을 뜨세요.':'한반도, 기억만으로 그릴 수 있어요?<br> 몇 % 맞는지 채점해 드립니다.';$('sndOn').toggleAttribute('hidden',!snd());$('sndOff').toggleAttribute('hidden',snd());$('bSnd').setAttribute('aria-label',snd()?'소리 끄기':'소리 켜기')}
+ $('mOpen').setAttribute('aria-pressed',!blind);$('mBlind').setAttribute('aria-pressed',blind);$('how').innerHTML=blind?'그리는 동안 선이 안 보입니다.<br> 채점할 때 눈을 뜨세요.':'한반도, 기억만으로 그릴 수 있어요?<br> 몇 % 맞는지 채점해 드립니다.';$('tc').content=phase==='start'?'#ffffff':C.sea||'#8ed3e8';$('sndOn').toggleAttribute('hidden',!snd());$('sndOff').toggleAttribute('hidden',snd());$('bSnd').setAttribute('aria-label',snd()?'소리 끄기':'소리 켜기')}
 /* 태극의 파란색이 번져 바다가 된다 */
 let going=false;
-function begin(){if(phase!=='start'||going)return;going=true;audio();const st=$('start'),end=()=>{going=false;st.className='gone';phase='draw';strokes=[];cur=null;ui();paint()};if(calm){end();return}
+function begin(){if(phase!=='start'||going)return;going=true;audio();ev('start',{mode:blind?'blind':'open',duel:rival?1:0});const st=$('start'),end=()=>{going=false;st.className='gone';phase='draw';strokes=[];cur=null;ui();paint()};if(calm){end();return}
  const r=$('tae').getBoundingClientRect(),x=r.left+r.width*.56,y=r.top+r.height*.72,f=$('flood');f.style.left=x+'px';f.style.top=y+'px';f.style.setProperty('--k',Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y))/20*1.05);void f.offsetWidth;st.className='go';beep(220,.5,.05,'sine');setTimeout(()=>{phase='draw';strokes=[];cur=null;ui();paint();st.classList.add('out')},920);setTimeout(end2,1190);function end2(){going=false;st.className='gone'}}
 function home(){if(going)return;reset();phase='start';$('start').className='';ui()}
 /* 한 붓을 뗀 뒤, 섬 찍을 자리가 없으면 그림을 살짝 줄여 옮긴다 */
@@ -392,11 +411,11 @@ let raf=0,ending=null;
 function grade(){if(!strokes.length||phase!=='draw')return;const g=strokes[0];if(Math.abs(area(resample(g,120)))<box(g).d**2*.05){toast('땅이 안 보여요. 테두리를 한 바퀴 둘러 주세요.');return}
  res=judge(g.slice(),strokes.slice(1));res.secs=secs;res.blind=blind;res.raw=resample(res.g,400,false);LY=null;phase='done';
  const k=blind?'blind':'open',m=mem[k]||{best:0,n:0,h:[]};res.prev=m.h[m.h.length-1];res.rec=m.n>0&&res.score>m.best;m.n++;m.h=[...m.h,res.score].slice(-8);m.best=Math.max(m.best,res.score);mem[k]=m;keep();res.n=m.n;res.hist=m.h;
- report();$('dist').hidden=true;rankUp(res);document.body.className='done wait';scrollTo(0,0);anim={mv:0,out:0,isl:0,lab:0,stamp:0,num:0};size();
- const T=performance.now(),ez=x=>1-(1-x)**3,cl=x=>Math.max(0,Math.min(1,x));let last=0,isN=0;
+ report();ev('grade',{score:Math.round(res.score),n:res.n,mode:k});$('dist').hidden=true;rankUp(res);document.body.className='done wait';scrollTo(0,0);anim={mv:0,out:0,isl:0,lab:0,stamp:0,num:0};size();
+ const T=performance.now(),sp=m.n>2?1.7:1,ez=x=>1-(1-x)**3,cl=x=>Math.max(0,Math.min(1,x));let last=0,isN=0;
  ending=()=>{cancelAnimationFrame(raf);ending=null;anim=null;document.body.classList.remove('wait');paint();fonts().then(()=>{if(!res)return;paint();res.png??=card()})};
  if(calm){ending();return}
- const tick=()=>{const t=performance.now()-T;anim.mv=ez(cl(t/550));anim.out=cl((t-650)/3300);anim.isl=t>4100?Math.min(3,1+Math.floor((t-4100)/520)):0;talk(t);
+ const tick=()=>{const t=(performance.now()-T)*sp;anim.mv=ez(cl(t/550));anim.out=cl((t-650)/3300);anim.isl=t>4100?Math.min(3,1+Math.floor((t-4100)/520)):0;talk(t);
   anim.num=res.body*ez(anim.out)+(anim.isl>0&&res.jeju?4:0)+(anim.isl>1&&res.ul?1:0)+(anim.isl>2&&res.dok?3:0);
   if(anim.out>0&&anim.out<1&&t-last>70){last=t;beep(300+anim.num*9,.05,.035)}
   if(anim.isl>isN){isN=anim.isl;beep([res.jeju,res.ul,res.dok][isN-1]?1050:170,.16,.08)}
@@ -416,9 +435,9 @@ const j=(w,a,b)=>{const c=(w.charCodeAt(w.length-1)-44032)%28;return w+(c>0?a:b)
 function report(){const r=res,l=r.like[0],out=[];
  $('ver').textContent=r.tier[1];$('line').textContent=r.blind&&r.tier[0]?pick(BLIND.find(b=>r.score>=b[0])[1]):r.tier[3];
  if(!r.dok)out.push(['x',pick(['독도를 빠뜨렸습니다. 3점 감점. 노래도 있는데요.','독도는 우리 땅이라면서요. 어디 있죠?','울릉도 동남쪽 뱃길 따라, 그 섬이 없습니다.','독도 없음. 이건 좀 서운합니다.'])]);
- if(!r.jeju)out.push(['x',pick(['제주도가 없습니다. 수학여행 안 가셨어요?','제주도 가는 비행기가 착륙할 데가 없습니다.','감귤은 이제 어디서 나오나요? 제주도 실종.','흑돼지 먹을 섬이 사라졌습니다.'])]);
+ if(!r.jeju)out.push(['x',pick(['제주도가 없습니다. 한라봉이 서운해합니다.','제주도가 없습니다. 이번 휴가는 취소입니다.','감귤은 이제 어디서 나오나요? 제주도 실종.','흑돼지 먹을 섬이 사라졌습니다.'])]);
  if(r.dok&&!r.ul)out.push(['x',pick(['독도는 챙겼는데 울릉도가 서운해합니다.','울릉도 호박엿은 이제 못 먹습니다.','독도 옆에 울릉도도 있어요. 1점짜리입니다.'])]);
- if(r.dok&&r.jeju&&r.ul)out.push(['v',pick(['제주, 울릉, 독도까지 다 챙겼습니다.','섬 세 개 전부 정답. 해경이 박수 칩니다.','섬까지 완벽합니다. 이 게임 몇 번째세요?'])]);else if(r.dok)out.push(['v',pick(['독도를 잊지 않으셨네요. 한국인 맞습니다.','독도 확인. 가산점 드립니다.'])]);
+ if(r.dok&&r.jeju&&r.ul)out.push(['v',pick(['제주, 울릉, 독도까지 다 챙겼습니다.','섬 세 개 전부 정답. 독도 갈매기가 박수 칩니다.','섬까지 완벽합니다. 이 게임 몇 번째세요?'])]);else if(r.dok)out.push(['v',pick(['독도를 잊지 않으셨네요. 한국인 맞습니다.','독도 확인. 가산점 드립니다.'])]);
  if(r.eggs.includes('dong'))out.push(['v','독도를 동도, 서도로 나눠 찍었네요. 진심이시군요.']);
  if(r.eggs.includes('baekdu'))out.push(['v','백두산 천지까지 찍었습니다.']);
  if(r.eggs.includes('dmz'))out.push(['o','가운데 선은 못 본 걸로 하겠습니다.']);
@@ -428,9 +447,12 @@ function report(){const r=res,l=r.like[0],out=[];
  for(const b of r.bad)out.push(['x',b.t[1]]);
  if(r.asp>1.17)out.push(['o',`실제보다 ${Math.round((r.asp-1)*100)}% 뚱뚱합니다. ${pick(['야식 드셨나요?','한반도도 다이어트가 필요합니다.','옆으로 누르신 것 같아요.'])}`]);else if(r.asp<.85)out.push(['o',`실제보다 ${Math.round((1-r.asp)*100)}% 홀쭉합니다. ${pick(['밥은 먹이셨어요?','위아래로 잡아당기셨네요.','한반도 살 좀 찌워 주세요.'])}`]);
  if(r.ok&&r.score>=24)out.push(['v',pick(r.ok.r.good)]);
+  // 다음 판정까지 얼마나
+  const ni=TIER.findIndex(t=>r.score>=t[0])-1,nx=TIER[ni],isl=[['제주도',r.jeju,4],['독도',r.dok,3],['울릉도',r.ul,1]].filter(q=>!q[1]),one=nx&&isl.filter(q=>r.score+q[2]>=nx[0]).pop();$('next').hidden=!nx;
+  if(nx)$('next').innerHTML=one?`${one[0]}만 찍었어도 <b>‘${nx[1]}’</b>였습니다.`:`<b>‘${nx[1]}’</b>까지 ${(nx[0]-r.score).toFixed(1)}%p 남았습니다.`;
  // 총평
- const ps=[...r.prov].sort((a,b)=>a.e-b.e),hi=ps[0],lo=ps[7],W_='수우'.includes(hi.g),L_='양가'.includes(lo.g);
- const T1=W_&&L_?pick([`${j(hi.n,'은','는')} 잘 그렸는데 ${lo.n}에서 무너졌습니다.`,`${hi.n} 사람은 웃고 ${lo.n} 사람은 웁니다.`,`${hi.n} 출신이시죠? ${j(lo.n,'은','는')} 안 가 보셨고요.`]):W_?pick(['팔도 어디 하나 빠지는 데가 없습니다.','전국이 고르게 잘 나왔습니다.','트집 잡으려고 했는데 잡을 데가 별로 없습니다.']):L_?pick(['팔도가 다 같이 울고 있습니다.',`그나마 ${hi.n}가 제일 낫습니다.`,'전국에 재난 문자가 갔습니다.']):pick(['전부 무난합니다. 무난한 게 제일 어렵죠.','크게 틀린 데도, 크게 맞은 데도 없습니다.']);
+ const ps=[...r.prov].sort((a,b)=>a.e-b.e),hi=ps[0],lo=ps[7],W_='수우'.includes(hi.g),L_='양가'.includes(lo.g),A_='수우'.includes(lo.g)&&!r.bad.length;
+ const T1=W_&&L_?pick([`${j(hi.n,'은','는')} 잘 그렸는데 ${lo.n}에서 무너졌습니다.`,`${hi.n} 사람은 웃고 ${lo.n} 사람은 웁니다.`,`${hi.n} 출신이시죠? ${j(lo.n,'은','는')} 안 가 보셨고요.`]):W_&&!A_?pick([`${j(hi.n,'은','는')} 합격, ${j(lo.n,'은','는')} 보충 수업입니다.`,`${hi.n}에서 번 점수를 ${lo.n}에서 까먹었습니다.`,`다 좋은데 ${j(lo.n,'이','가')} 살짝 아쉽습니다.`]):W_?pick(['팔도 어디 하나 빠지는 데가 없습니다.','전국이 고르게 잘 나왔습니다.','트집 잡으려고 했는데 잡을 데가 별로 없습니다.']):L_?pick(['팔도가 다 같이 울고 있습니다.',`그나마 ${hi.n}가 제일 낫습니다.`,'전국 지리 선생님이 긴급회의 중입니다.']):pick(['전부 무난합니다. 무난한 게 제일 어렵죠.','크게 틀린 데도, 크게 맞은 데도 없습니다.']);
  const df=r.n>1?r.score-r.prev:0,T2=r.n<2?pick(['첫 장치고 용감했습니다.','한 번 더 그리면 무조건 오릅니다.','답을 봤으니 다음엔 핑계가 없습니다.']):r.rec?pick(['최고 기록입니다. 몰래 연습하셨죠?','최고 기록 경신. 지금 자랑하세요.']):df>=8?pick(['지난번보다 확 늘었습니다. 지도 보고 왔죠?','성장이 눈에 보입니다.']):df<=-8?pick(['지난번이 더 나았습니다. 손목 풀고 다시.','그릴수록 어려운 게 한반도입니다.']):pick(['실력이 비슷비슷합니다. 꾸준하시네요.','딱 이만큼이 본인 실력인가 봅니다.']);
  $('sum').textContent=T1+' '+T2;
  $('prov').innerHTML=r.prov.map(p=>`<div class="${'양가'.includes(p.g)?'low':''}"><span>${p.n}</span><b>${p.g}</b></div>`).join('');
@@ -440,7 +462,7 @@ function report(){const r=res,l=r.like[0],out=[];
  const c=r.like.find(q=>q.n!=='남한'),w=l.v>r.b.iou;r.look=w?l:c;const n=r.look.n,pc=Math.round(r.look.v*100);
  $('likeT').textContent=w?`한반도보다 ${n}에 더 가깝습니다. ${pc}% 겹쳐요.`:`한반도 다음으로 ${j(n,'과','와')} 닮았습니다. ${pc}% 겹쳐요.`;$('lkN').textContent=n;$('like').hidden=!w&&r.b.iou>.8;
  const m=r.blind?'눈 감고 ':'';$('hist').textContent=r.n>1?`${m}${r.n}번째 도전, ${r.secs.toFixed(1)}초. ${r.rec?'최고 기록 갱신. ':''}지난번보다 ${r.score>=r.prev?'+':'−'}${Math.abs(r.score-r.prev).toFixed(1)}%p`:`${m}첫 도전, ${r.secs.toFixed(1)}초 만에 그렸습니다.`;
- $('vs').hidden=!rival;if(rival){const q=Math.round((r.score-rival.s)*10)/10;$('vsT').textContent=q>0?`${rival.s.toFixed(1)}% 나온 친구를 ${q.toFixed(1)}%p 차로 이겼습니다.`:q<0?`${rival.s.toFixed(1)}% 나온 친구한테 ${(-q).toFixed(1)}%p 차로 졌습니다.`:`친구랑 똑같이 ${rival.s.toFixed(1)}%. 짰어요?`}
+ $('vs').hidden=!rival;if(rival){const q=Math.round((r.score-rival.s)*10)/10;r.duel=Math.sign(q);$('duel').innerHTML=(q>0?`<b>${pick(['친구를 이겼습니다','승리. 친구는 지금 모릅니다'])}</b>`:q<0?`<b>${pick(['친구한테 졌습니다','패배. 친구가 웃고 있습니다'])}</b>`:'<b>무승부. 짰어요?</b>')+`나 ${r.score.toFixed(1)}% 대 친구 ${rival.s.toFixed(1)}%`;$('vsT').textContent='친구가 그린 한반도, 공개합니다.'}$('duel').hidden=!rival;$('line').hidden=!!rival;$('bShare').textContent=shareLabel()
  requestAnimationFrame(minis)}
 function mini(id,p,isl=[]){const e=$(id),w=e.clientWidth,h=e.clientHeight,d=2;if(!w)return;e.width=w*d;e.height=h*d;const c=e.getContext('2d');c.scale(d,d);const b=box([...p,...isl.flat()]),s=Math.min((w-10)/b.w,(h-10)/b.h),S=q=>q.map(k=>[(k[0]-b.cx)*s+w/2,(k[1]-b.cy)*s+h/2]);c.lineJoin='round';c.lineWidth=2.5;c.strokeStyle=C.coast;c.fillStyle=C.land;path(c,S(p));c.fill();c.stroke();for(const q of isl){const k=box(S(q));c.beginPath();c.arc(k.cx,k.cy,Math.max(2.5,k.d/3),0,7);c.fillStyle=C.coast;c.fill()}}
 function minis(){if(!res)return;mini('lkA',res.g);mini('lkB',res.look.p);if(rival){mini('vsA',res.g,res.ex);mini('vsB',rival.g,rival.ex)}}
@@ -456,7 +478,7 @@ async function rankUp(r){if(inArt){$('rank').textContent='전국 순위는 공�
   r.rank={n,k,p:k/n*100,avg:Number(d.sum)/n/10,bins:d.bins.map(Number)};if(res!==r)return;showRank();if(!ending)r.png=card()}
  catch{if(res===r){$('rank').innerHTML='순위를 못 불러왔어요.<button id="bRe">다시</button>';$('bRe').onclick=()=>rankUp(r)}}finally{clearTimeout(to)}}
 /* 20명이 모이기 전에는 %가 의미 없으니 등수만 */
-const rankWord=q=>q.n<2?'1호 도전자':q.n<20?`${num(q.n)}명 중 ${num(q.k)}등`:q.k===1?'전국 1등':`전국 상위 ${pct(q.p)}%`;
+const rankWord=q=>q.n<2?'1호 도전자':q.n<20?`${num(q.n)}명 중 ${num(q.k)}등`:q.k===1?'전국 1등':q.k===q.n?'전국 꼴찌':q.p>50?`전국 하위 ${pct((q.n-q.k+1)/q.n*100)}%`:`전국 상위 ${pct(q.p)}%`;
 function showRank(){const q=res.rank;$('rank').innerHTML=`<b>${rankWord(q)}</b> `+(q.n<2?'<span>전국에서 처음입니다</span>':q.n<20?'':`<span>${num(q.n)}명 중 ${num(q.k)}등</span>`);
  $('dist').hidden=q.n<20;if(q.n<20)return;
  const g=Array.from({length:20},(_,i)=>q.bins.slice(i*5,i*5+5).reduce((a,b)=>a+b,0)),M=Math.max(...g),me=Math.min(19,Math.floor(res.score/5));
@@ -470,54 +492,62 @@ const A62='0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz',e62=(
 const qp=([x,y])=>{const f=(v,o)=>Math.max(0,Math.min(487,Math.round((v+o)/13*487)));return e62(f(x,6)*488+f(y,7),3)},uq=s=>{const n=d62(s);return[Math.floor(n/488)/487*13-6,n%488/487*13-7]};
 const pack=r=>{const i=r.ex.slice(0,8).map(e=>{const b=box(e);return[b.cx,b.cy]});return'vs-'+(r.blind?'b':'a')+e62(Math.round(r.score*10),2)+e62(i.length,1)+i.map(qp).join('')+thin(resample(r.g,220),44).map(qp).join('')};
 function unpack(h){const m=/^#vs-([ab])([0-9A-Za-z]{3,400})$/.exec(h);if(!m)return null;const s=d62(m[2].slice(0,2))/10,n=d62(m[2][2]),q=(m[2].slice(3).match(/.{3}/g)||[]).map(uq);if(s>100||n>8||q.length-n<3)return null;return{blind:m[1]==='b',s,ex:q.slice(0,n).map(p=>[p]),g:q.slice(n)}}
-function link(){const b=inArt?PAGE:/^https?:/.test(location.protocol)?location.href.split('#')[0]:'';return b?b+'#'+pack(res):''}
-function words(){const r=res,o=x=>x?'O':'X';return`한국인이면 그려봐${r.blind?' (눈 감고)':''} ${r.score.toFixed(1)}%\n판정: ${$('ver').textContent}\n${r.rank&&r.rank.n>1?rankWord(r.rank)+'\n':''}제주 ${o(r.jeju)} 울릉 ${o(r.ul)} 독도 ${o(r.dok)}\n너는 몇 % 나오나 보자`}
-async function share(){const u=link(),t=words();if(!inArt&&navigator.share&&matchMedia('(pointer:coarse)').matches){try{await navigator.share(u?{text:t,url:u}:{text:t});return}catch(e){if(e.name==='AbortError')return}}
+function link(){const b=inArt?PAGE:/^https?:/.test(location.protocol)?location.href.split(/[?#]/)[0]:'';return b?b.replace(/[^/]*$/,'vs.html')+'#'+pack(res):''}
+function words(){const r=res,o=x=>x?'⭕':'❌',sq={수:'🟩',우:'🟩',미:'🟨',양:'🟧',가:'🟥'};return`한국인이면 그려봐${r.blind?' (눈 감고)':''} ${r.score.toFixed(1)}%\n판정: ${$('ver').textContent}\n${r.duel?`${rival.s.toFixed(1)}% 나온 친구한테 ${r.duel>0?'이김':'짐'}\n`:''}${r.rank&&r.rank.n>1?rankWord(r.rank)+'\n':''}팔도 ${r.prov.map(p=>sq[p.g]).join('')}\n제주${o(r.jeju)} 울릉${o(r.ul)} 독도${o(r.dok)}\n너는 몇 % 나오나 보자`}
+async function share(){ev('share',{score:Math.round(res.score),duel:rival?1:0});const u=link(),t=words();if(!inArt&&navigator.share&&matchMedia('(pointer:coarse)').matches){try{await navigator.share(u?{text:t,url:u}:{text:t});return}catch(e){if(e.name==='AbortError')return}}
  const all=u?t+'\n'+u:t;try{await navigator.clipboard.writeText(all);toastTop('복사했습니다. 단톡방에 붙여 넣으세요.')}catch{open_('txt',all)}}
-function toastTop(m){const b=$('bShare');b.textContent=m;clearTimeout(b.t);b.t=setTimeout(()=>b.textContent='친구한테 도전장 보내기',2400)}
+function toastTop(m){const b=$('bShare');b.textContent=m;clearTimeout(b.t);b.t=setTimeout(()=>b.textContent=shareLabel(),2400)}
+function shareLabel(){return res?.duel>0?'이겼다고 자랑하기':res?.duel<0?'다른 친구한테 도전장 보내기':'친구한테 도전장 보내기'}
 
 /* ===== 저장 카드 1080×1350 ===== */
-const fonts=()=>{const t='0123456789.%?한국인이면그려봐너는몇나올까'+(res?res.bad.map(b=>b.t[0]).join('')+res.tier[2].join('')+$('ver').textContent+'그리는중채점전국상위명등호도전자':'')+'독도제주어디울릉도?동서남해눈감고';return Promise.race([Promise.all(['Nanum Pen Script','Black Han Sans','800 Gothic A1'].map(f=>{const w=f.startsWith('800 ')?'800 ':'';return document.fonts.load(`${w}40px "${f.replace('800 ','')}"`,t)})),new Promise(r=>setTimeout(r,2500))]).catch(()=>{})};
+const fonts=()=>{const t='0123456789.%?한국인이면그려봐너는몇나올까하위꼴찌이거한반도맞아요기억만으로그렸습니다는중채점나온'+(res?res.bad.map(b=>b.t[0]).join('')+res.tier[2].join('')+$('ver').textContent+'그리는중채점전국상위명등호도전자':'')+'독도제주어디울릉도?동서남해눈감고';return Promise.race([Promise.all(['Nanum Pen Script','Black Han Sans','800 Gothic A1'].map(f=>{const w=f.startsWith('800 ')?'800 ':'';return document.fonts.load(`${w}40px "${f.replace('800 ','')}"`,t)})),new Promise(r=>setTimeout(r,2500))]).catch(()=>{})};
 async function card(){await fonts();const w=1080,h=1350,o=document.createElement('canvas');o.width=w;o.height=h;const c=o.getContext('2d'),sv=LY;LY=null;c.fillStyle=C.paper;c.fillRect(0,0,w,h);
  c.save();c.translate(0,150);c.beginPath();c.rect(0,0,w,1030);c.clip();paintMap(c,w,1030,END(),true,1);c.restore();LY=sv;
  c.fillStyle=C.ink;c.textBaseline='middle';c.textAlign='left';c.font='400 88px "Black Han Sans","Gothic A1",sans-serif';c.fillText('한국인이면 그려봐',44,80);if(res.blind){c.fillStyle=C.red;c.textAlign='right';c.font='400 68px "Nanum Pen Script","Gothic A1",cursive';c.fillText('눈 감고 그림',1036,80)}
  c.fillStyle=C.ink;c.textAlign='left';c.font='400 70px "Black Han Sans","Gothic A1",sans-serif';const rk=res.rank&&res.rank.n>1?rankWord(res.rank)+(res.rank.n<20?'':` (${num(res.rank.n)}명 중)`):'';c.fillText($('ver').textContent,44,rk?1240:1266,700);if(rk){c.font='800 36px "Gothic A1",sans-serif';c.fillText(rk,46,1308,600)}c.fillStyle=C.red;c.textAlign='right';c.font='400 74px "Nanum Pen Script","Gothic A1",cursive';const site=!inArt&&/^https?:/.test(location.protocol)?decodeURI(location.host+location.pathname).replace(/index\.html$|\/$/g,''):'';c.fillText('너는 몇 %?',1036,site?1244:1268);if(site){c.fillStyle=C.ink;c.font='800 30px "Gothic A1",sans-serif';c.fillText(site,1036,1312,560)}
  return new Promise(r=>o.toBlob(r,'image/png'))}
-/* 세로 영상 720×1280: 그리는 과정 → 채점 → 도장. 약 10초를 실시간으로 녹화 */
+/* 세로 영상 720×1280: 그리는 과정 → 채점 → 도장. 약 11초를 실시간으로 녹화 */
 const VT=self.MediaRecorder&&HTMLCanvasElement.prototype.captureStream?['video/mp4;codecs=avc1.42E01F,mp4a.40.2','video/mp4','video/webm;codecs=vp8,opus','video/webm'].find(t=>MediaRecorder.isTypeSupported(t)):null;
 let recStop=null;
-async function film(){const r=res;audio();blob=null;open_('vid');$('dGo').hidden=true;$('dVid').hidden=true;$('dImg').hidden=true;$('dP').textContent='영상 만드는 중 0%';await fonts();if(res!==r||!$('dlg').open)return;
- const w=720,h=1280,mh=790,o=document.createElement('canvas');o.width=w;o.height=h;const c=o.getContext('2d'),st=o.captureStream(30);if(ac&&snd()){recD=ac.createMediaStreamDestination();ng.connect(recD);st.addTrack(recD.stream.getAudioTracks()[0])}
+async function film(){ev('save_video');const r=res;audio();blob=null;open_('vid');if($('dGo').dataset.out){$('dVid').hidden=true;$('dP').textContent='이 앱 안에서는 영상을 저장할 수 없습니다. 브라우저로 열면 그림 그대로 이어집니다.';return}$('dGo').hidden=true;$('dVid').hidden=true;$('dImg').hidden=true;$('dP').textContent='영상 만드는 중 0%';await fonts();if(res!==r||!$('dlg').open)return;
+ const w=720,h=1280,mh=646,TZ=1100,o=document.createElement('canvas');o.width=w;o.height=h;const c=o.getContext('2d'),st=o.captureStream(30);if(ac&&snd()){recD=ac.createMediaStreamDestination();ng.connect(recD);st.addTrack(recD.stream.getAudioTracks()[0])}
  const rec=new MediaRecorder(st,{mimeType:VT,videoBitsPerSecond:5e6}),ch=[];rec.ondataavailable=e=>e.data.size&&ch.push(e.data);
  const cl=x=>Math.max(0,Math.min(1,x)),ez=x=>1-(1-x)**3,keepLY=LY;LY=null;let live=true,lastB=0,isN=0,hit=false;
- const frame=t=>{const a={mv:1,draw:cl(t/3200),out:cl((t-3700)/1800),isl:t>5700?Math.min(3,1+Math.floor((t-5700)/330)):0,lab:cl((t-6700)/250),stamp:cl((t-7000)/140)};a.num=t<3700?null:a.stamp>=1?r.score:r.body*ez(a.out)+(a.isl>0&&r.jeju?4:0)+(a.isl>1&&r.ul?1:0)+(a.isl>2&&r.dok?3:0);
+ const frame=t=>{const tease=t<TZ;t=tease?0:t-TZ;const a={mv:1,draw:cl(t/3200),out:cl((t-3700)/1800),isl:t>5700?Math.min(3,1+Math.floor((t-5700)/330)):0,lab:cl((t-6700)/250),stamp:cl((t-7000)/140)};if(tease)a.draw=1;a.num=t<3700?null:a.stamp>=1?r.score:r.body*ez(a.out)+(a.isl>0&&r.jeju?4:0)+(a.isl>1&&r.ul?1:0)+(a.isl>2&&r.dok?3:0);
   if(ng&&recD)ng.gain.setTargetAtTime(a.draw<1?.03:0,ac.currentTime,.03);if(a.out>0&&a.out<1&&t-lastB>70){lastB=t;beep(300+a.num*9,.05,.035)}if(a.isl>isN){isN=a.isl;beep([r.jeju,r.ul,r.dok][isN-1]?1050:170,.16,.08)}if(a.stamp>=1&&!hit){hit=true;beep(150,.2,.5,'sine')}
-  c.fillStyle=C.paper;c.fillRect(0,0,w,h);c.save();c.translate(0,186);c.beginPath();c.rect(0,0,w,mh);c.clip();paintMap(c,w,mh,a,true,1);c.restore();
-  c.textBaseline='middle';c.textAlign='center';c.fillStyle=C.ink;c.font='400 76px "Black Han Sans","Gothic A1",sans-serif';c.fillText('한국인이면 그려봐',w/2,126,w-60);
-  if(a.stamp>=1){c.font='400 58px "Black Han Sans","Gothic A1",sans-serif';c.fillText($('ver').textContent,w/2,1034,w-60);c.fillStyle=C.red;c.font='400 58px "Nanum Pen Script","Gothic A1",cursive';c.fillText(r.rank&&r.rank.n>1?rankWord(r.rank)+'. 너는?':'너는 몇 %?',w/2,1106,w-60)}else{c.fillStyle=C.red;c.font='400 58px "Nanum Pen Script","Gothic A1",cursive';c.fillText(t<3700?(r.blind?'눈 감고 그리는 중':'기억만으로 그리는 중'):'채점 중',w/2,1060)}const site=/^https?:/.test(location.protocol)&&!inArt?decodeURI(location.host+location.pathname).replace(/index\.html$|\/$/g,''):'';if(site){c.fillStyle=C.ink;c.font='800 28px "Gothic A1",sans-serif';c.fillText(site,w/2,1172,w-60)}};
+  c.fillStyle=C.paper;c.fillRect(0,0,w,h);c.save();c.translate(0,232);c.beginPath();c.rect(0,0,w,mh);c.clip();paintMap(c,w,mh,a,true,1);c.restore();
+  c.textBaseline='middle';c.textAlign='center';c.fillStyle=C.ink;c.font='400 76px "Black Han Sans","Gothic A1",sans-serif';if(tease)c.fillStyle=C.red;c.fillText(tease?'이거 한반도 맞아요?':'한국인이면 그려봐',w/2,178,w-60);
+  if(a.stamp>=1){c.font='400 58px "Black Han Sans","Gothic A1",sans-serif';c.fillText($('ver').textContent,w/2,936,w-60);c.fillStyle=C.red;c.font='400 58px "Nanum Pen Script","Gothic A1",cursive';c.fillText(r.rank&&r.rank.n>1?rankWord(r.rank)+'. 너는?':'너는 몇 %?',w/2,1000,w-60)}else{c.fillStyle=C.red;c.font='400 58px "Nanum Pen Script","Gothic A1",cursive';c.fillText(tease?'기억만으로 그렸습니다':t<3700?(r.blind?'눈 감고 그리는 중':'기억만으로 그리는 중'):'채점 중',w/2,950)}const site=/^https?:/.test(location.protocol)&&!inArt?decodeURI(location.host+location.pathname).replace(/index\.html$|\/$/g,''):'';if(site){c.fillStyle=C.ink;c.font='800 28px "Gothic A1",sans-serif';c.fillText(site,w/2,1056,w-60)}};
  const done=()=>{live=false;recStop=null;if(ng)ng.gain.value=0;if(recD){try{ng.disconnect(recD)}catch{}recD=null}st.getTracks().forEach(t=>t.stop());LY=null;paint()};
  recStop=()=>{if(live){live=false;rec.onstop=done;rec.stop()}};
  rec.onstop=()=>{done();if(res!==r||!$('dlg').open)return;blob=new Blob(ch,{type:VT.split(';')[0]});if($('dVid').src)URL.revokeObjectURL($('dVid').src);$('dVid').src=URL.createObjectURL(blob);$('dVid').hidden=false;$('dGo').hidden=false;$('dP').textContent='세로 영상입니다. 릴스, 숏츠, 스토리에 바로 올리세요.';$('dVid').play().catch(()=>{})};
- frame(0);rec.start();const T=performance.now();(function go(){if(!live)return;const t=performance.now()-T;frame(t);$('dP').textContent=`영상 만드는 중 ${Math.min(99,Math.floor(t/95))}%`;if(t>9500){live=false;rec.stop()}else requestAnimationFrame(go)})()}
+ frame(0);rec.start();const T=performance.now();(function go(){if(!live)return;const t=performance.now()-T;frame(t);$('dP').textContent=`영상 만드는 중 ${Math.min(99,Math.floor(t/106))}%`;if(t>10600){live=false;rec.stop()}else requestAnimationFrame(go)})()}
 let blob=null,mode='img';
-function open_(m,t){mode=m;$('dImg').hidden=m!=='img';$('dVid').hidden=m!=='vid';$('dTxt').hidden=m!=='txt';if(m==='txt'){$('dTxt').value=t;$('dP').textContent='아래 글을 복사해서 보내세요.';$('dGo').hidden=true}else $('dGo').hidden=false;$('dlg').showModal();if(m==='txt')$('dTxt').select()}
-async function save(){const r=res;blob=null;if(!r.png)r.png=card();blob=await r.png;if(res!==r)return;if($('dImg').src)URL.revokeObjectURL($('dImg').src);$('dImg').src=URL.createObjectURL(blob);$('dP').textContent=matchMedia('(pointer:coarse)').matches?'저장이 안 되면 그림을 길게 누르세요.':'1080×1350, 인스타 피드에 딱 맞습니다.';open_('img')}
-async function put(){const ty=blob.type,n=`한국인이면그려봐_${res.score.toFixed(1)}.${ty.split('/')[1]}`;if(inArt){try{const d=await claude.use('downloads');if(d){await d.save({filename:n,data:blob});return}}catch{}$('dP').textContent='길게 누르거나 오른쪽 클릭해서 저장하세요.';return}
+function open_(m,t){mode=m;const o=m!=='txt'&&!canFile(m==='vid'?VT.split(';')[0]:'image/png')&&outUrl();$('dGo').dataset.out=o?1:'';$('dGo').textContent=o?'브라우저로 열기':'저장';$('dImg').hidden=m!=='img';$('dVid').hidden=m!=='vid';$('dTxt').hidden=m!=='txt';if(m==='txt'){$('dTxt').value=t;$('dP').textContent='아래 글을 복사해서 보내세요.';$('dGo').hidden=true}else $('dGo').hidden=false;$('dlg').showModal();if(m==='txt')$('dTxt').select()}
+async function save(){ev('save_image');const r=res;blob=null;if(!r.png)r.png=card();blob=await r.png;if(res!==r)return;if($('dImg').src)URL.revokeObjectURL($('dImg').src);$('dImg').src=INAPP?await new Promise(k=>{const f=new FileReader();f.onload=()=>k(f.result);f.readAsDataURL(blob)}):URL.createObjectURL(blob);$('dP').textContent=matchMedia('(pointer:coarse)').matches?INAPP?'그림을 길게 누르면 저장됩니다.':'저장이 안 되면 그림을 길게 누르세요.':'1080×1350, 인스타 피드에 딱 맞습니다.';open_('img')}
+const UA=navigator.userAgent,KKO=/KAKAOTALK/i.test(UA),INAPP=KKO||/Instagram|FBAN|FBAV|Barcelona|NAVER\(inapp|Line\/|; wv\)/i.test(UA),AND=/Android/i.test(UA);
+const canFile=t=>{try{return!!navigator.canShare?.({files:[new File(['x'],'a.'+t.split('/')[1],{type:t})]})}catch{return false}};
+function outUrl(){if(inArt||!INAPP||!(KKO||AND)||!/^https?:/.test(location.protocol))return'';const q=res.rank,u=location.origin+location.pathname+'?my='+pack(res).slice(3)+(q?`&r=${q.k}-${q.n}`:'');return KKO?'kakaotalk://web/openExternal?url='+encodeURIComponent(u):`intent://${u.replace(/^https?:\/\//,'')}#Intent;scheme=${location.protocol.slice(0,-1)};end`}
+function goOut(){ev('open_browser');location.href=outUrl()}
+async function put(){if($('dGo').dataset.out){goOut();return}const ty=blob.type,n=`한국인이면그려봐_${res.score.toFixed(1)}.${ty.split('/')[1]}`;if(inArt){try{const d=await claude.use('downloads');if(d){await d.save({filename:n,data:blob});return}}catch{}$('dP').textContent='길게 누르거나 오른쪽 클릭해서 저장하세요.';return}
  const f=new File([blob],n,{type:ty});if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e.name==='AbortError')return}}
  const a=document.createElement('a');a.href=$(mode==='vid'?'dVid':'dImg').src;a.download=n;a.click()}
 
 /* ===== 연결 ===== */
-$('bGrade').onclick=()=>{audio();grade()};$('bUndo').onclick=undo;$('bAgain').onclick=again;$('bShare').onclick=share;$('bCard').onclick=save;$('dGo').onclick=put;$('dX').onclick=()=>$('dlg').close();$('dlg').addEventListener('close',()=>{recStop?.();$('dVid').pause()});$('bVid').onclick=film;if(!VT){$('bVid').hidden=true;$('acts').className='two'}
+$('bGrade').onclick=()=>{audio();grade()};$('bUndo').onclick=undo;$('bAgain').onclick=$('bAgain2').onclick=again;$('bShare').onclick=share;$('bCard').onclick=save;$('dGo').onclick=put;$('dX').onclick=()=>$('dlg').close();$('dlg').addEventListener('close',()=>{recStop?.();$('dVid').pause()});$('bVid').onclick=film;if(!VT){$('bVid').hidden=true;$('acts').className='two'}
 $('mOpen').onclick=()=>{blind=false;ui();paint()};$('mBlind').onclick=()=>{blind=true;ui();paint()};
 $('bGo').onclick=begin;$('tae').onclick=begin;$('bHome').onclick=$('bHome2').onclick=home;
 const FS=document.fullscreenEnabled&&root.requestFullscreen;$('bFull').hidden=!FS;$('bFull').onclick=()=>{document.fullscreenElement?document.exitFullscreen():root.requestFullscreen().catch(()=>toast('여기서는 전체 화면을 쓸 수 없습니다.'))};
 $('bSnd').onclick=()=>{mem.mute=!mem.mute;keep();audio();ui()};
 addEventListener('keydown',e=>{if($('dlg').open)return;if((e.ctrlKey||e.metaKey)&&e.key==='z'&&phase==='draw'&&strokes.length){e.preventDefault();undo()}else if(e.key==='Enter'&&e.target===document.body)phase==='start'?begin():grade();else if(e.key==='Escape')skip()});
-function challenge(){rival=unpack(location.hash);$('rival').hidden=!rival;if(rival){blind=rival.blind;$('rival').textContent=`친구 기록 ${rival.s.toFixed(1)}%${blind?' (눈 감고)':''}. 이겨 보세요`}ui()}
+function challenge(){rival=unpack(location.hash);$('rival').hidden=!rival;if(rival){blind=rival.blind;$('rival').innerHTML=`친구 기록 ${rival.s.toFixed(1)}%${blind?' (눈 감고)':''}. 이겨 보세요<small>친구 그림은 채점한 다음 보여 드려요</small>`;ev('challenge_open')}ui()}
 addEventListener('hashchange',()=>{challenge();home()});
 new ResizeObserver(()=>{size();minis()}).observe($('stage'));
 const recolor=()=>{colors();LY=null;paint();minis()};matchMedia('(prefers-color-scheme:dark)').addEventListener('change',recolor);new MutationObserver(recolor).observe(root,{attributes:true,attributeFilter:['data-theme']});
-function start(d){if(d?.s?.length){strokes=d.s;W=d.w;H=d.h;blind=!!d.b;phase='draw';$('start').className='gone'}colors();challenge();size();fonts().then(paint)}
+function mine(){const v=MY.get('my'),d=v&&unpack('#vs-'+v);if(!d)return;const r=judge(d.g,d.ex);if(!(r.b.iou>0))return;const isl=(r.jeju?4:0)+(r.dok?3:0)+(r.ul?1:0);r.score=d.s;r.body=Math.max(0,Math.min(92,d.s-isl));r.tier=verdict(d.s,r.b.iou,r.like[0],r.asp);
+ Object.assign(r,{secs:0,blind:d.blind,raw:resample(r.g,400,false),n:1,hist:[d.s]});const q=/^(\d{1,9})-(\d{1,9})$/.exec(MY.get('r')||'');if(q&&+q[1]>0&&+q[1]<=+q[2])r.rank={k:+q[1],n:+q[2],p:q[1]/q[2]*100};
+ res=r;blind=d.blind;LY=null;phase='done';$('start').className='gone';report();$('hist').textContent='';$('dist').hidden=true;$('rank').innerHTML=r.rank?`<b>${rankWord(r.rank)}</b>`:'';document.body.className='done'}
+function start(d){if(d?.s?.length){strokes=d.s;W=d.w;H=d.h;blind=!!d.b;phase='draw';$('start').className='gone'}colors();challenge();mine();size();fonts().then(paint)}
 self.claude?.hot?.snapshot?.(()=>phase==='draw'?{s:strokes,w:W,h:H,b:blind}:{});
 if(self.claude?.hot?.ready)claude.hot.ready(start);else start(self.claude?.hot?.data);
 </script>

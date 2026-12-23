@@ -112,15 +112,18 @@ button{transition:transform .15s,box-shadow .15s}button:active{transform:scale(.
 #rank button{min-height:34px;padding:0 10px;font-size:15px;text-decoration:underline}
 #next{text-wrap:balance;margin:-8px 0 22px;font-weight:700;line-height:1.45;word-break:keep-all}#next b{color:var(--red);font-weight:800}
 #dist{margin:0 0 22px;border-top:2px solid var(--ink);padding-top:14px}
-#distT{margin:0 0 16px;font-weight:800;font-size:19px;line-height:1.35;word-break:keep-all}
-#distT b{display:block;font:400 clamp(28px,7.6vw,36px)/1.2 "Black Han Sans","Gothic A1",sans-serif;margin:2px 0 4px}#distT em{font-style:normal;color:var(--red)}
-#distT small{font-size:15px;font-weight:700;color:var(--soft)}
-/* 100명 줄 세우기: 왼쪽 위가 1등, 오른쪽 아래가 꼴찌 */
-#bars{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:7px 2px}
-#bars svg{width:100%;display:block;fill:var(--sea);overflow:visible}
-#bars .me{fill:var(--red);position:relative;z-index:1;transform:scale(1.55);transform-origin:50% 80%;animation:me .7s ease-in-out 6}
-@keyframes me{50%{transform:translateY(-22%) scale(1.55)}}
-#axis{display:flex;justify-content:space-between;font-size:14px;font-weight:700;color:var(--soft);margin-top:8px}
+#distT{margin:0 0 18px;font-weight:700;color:var(--soft);line-height:1.35;word-break:keep-all}
+#distT b{display:block;font:400 clamp(38px,11vw,54px)/1.1 "Black Han Sans","Gothic A1",sans-serif;color:var(--red);margin-top:4px}
+/* 급식 줄: 왼쪽이 배식대, 열 명 중 내 자리 하나만 빨갛다 */
+#bars{display:flex;align-items:flex-end;gap:3px;border-bottom:2px solid var(--ink);padding-top:26px}
+#bars>*{flex:1;min-width:0;position:relative}#bars svg{width:100%;display:block;fill:var(--sea);overflow:visible}
+#bars svg path.f{fill:none;stroke:var(--ink);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}#bars svg .e{fill:var(--ink)}
+#bars .pot{flex:1.5;margin-right:4px}#bars .pot svg{fill:var(--ink)}
+#bars .me{flex:1.9}#bars .me svg{fill:var(--red);animation:me .7s ease-in-out 6}#bars .me svg path.f{stroke:#fff}#bars .me svg .e{fill:#fff}#bars .me svg .t{fill:light-dark(#0047a0,#fff)}
+#bars .me span{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);font-weight:800;font-size:16px;line-height:26px;color:var(--red);white-space:nowrap}
+#bars .me .r{left:auto;right:0;transform:none}#bars .me .l{left:0;transform:none}
+@keyframes me{50%{transform:translateY(-8%)}}
+#axis{display:flex;justify-content:space-between;font-size:14px;font-weight:700;color:var(--soft);margin-top:6px}
 #pen{list-style:none;margin:0 0 20px;padding:0;font:400 30px/1.08 "Nanum Pen Script","Gothic A1",cursive;color:var(--red);word-break:keep-all}
 #pen li{padding:7px 0 7px 30px;position:relative}
 #pen svg{position:absolute;left:0;top:10px;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
@@ -190,7 +193,7 @@ dialog textarea{width:100%;font:500 16px/1.5 "Gothic A1",sans-serif;height:150px
   <p id="rank"></p>
   <p id="next" hidden></p>
   <div class="duo" id="vs" hidden><p id="vsT"></p><figure><canvas id="vsA"></canvas>나</figure><figure><canvas id="vsB"></canvas>친구</figure></div>
-  <div id="dist" hidden><p id="distT"></p><div id="bars" role="img"></div><div id="axis"><span>↖ 1등</span><span id="avg"></span><span>꼴찌 ↘</span></div></div>
+  <div id="dist" hidden><p id="distT"></p><div id="bars" role="img"></div><div id="axis"><span>1등</span><span>꼴찌</span></div></div>
   <h3>선생님 말씀</h3>
   <p id="sum"></p>
   <ul id="pen"></ul>
@@ -549,17 +552,19 @@ async function rankUp(r){if(inArt){$('rank').textContent='전국 순위는 공�
  $('rank').textContent='전국 순위 세는 중';if(!mem.pid){mem.pid=uuid();keep()}
  const ab=new AbortController(),to=setTimeout(()=>ab.abort(),8000);
  try{const q=await fetch(API,{method:'POST',signal:ab.signal,headers:{'Content-Type':'application/json',apikey:KEY},body:JSON.stringify({p_pid:mem.pid,p_mode:r.blind?1:0,p_score:Math.round(r.score*10)})});if(!q.ok)throw 0;const d=await q.json(),n=Number(d.n),k=Number(d.above)+1;if(!(n>0))throw 0;
-  r.rank={n,k,p:k/n*100,avg:Number(d.sum)/n/10};if(res!==r)return;showRank();if(!ending)r.png=card()}
+  r.rank={n,k,p:k/n*100};if(res!==r)return;showRank();if(!ending)r.png=card()}
  catch{if(res===r){$('rank').innerHTML='순위를 못 불러왔어요.<button id="bRe">다시</button>';$('bRe').onclick=()=>rankUp(r)}}finally{clearTimeout(to)}}
 /* 20명이 모이기 전에는 %가 의미 없으니 등수만 */
 const rankWord=q=>q.n<2?'1호 도전자':q.n<20?`${num(q.n)}명 중 ${num(q.k)}등`:q.k===1?'전국 1등':q.k===q.n?'전국 꼴찌':q.p>50?`전국 하위 ${pct((q.n-q.k+1)/q.n*100)}%`:`전국 상위 ${pct(q.p)}%`;
-const LINEUP=[[1,['다들 뒤통수만 보고 있습니다.','뒤에서 99명이 째려봅니다.']],[10,['앞자리라 칠판이 잘 보입니다.','선생님이 이름을 외운 자리입니다.']],[30,['반에서 지리 좀 하는 애 자리입니다.','급식 줄이면 돈가스 두 개도 됩니다.']],[50,['허리쯤입니다. 딱 휴전선 자리네요.','급식 줄이면 돈가스는 안전합니다.']],[70,['급식 줄이면 돈가스가 간당간당합니다.','까치발 들면 앞이 보입니다.']],[90,['급식 줄이면 돈가스는 끝났습니다.','앞사람 뒤통수만 보입니다.']],[99,['급식 줄이면 국물만 남았습니다.','뒷사람 손 꼭 잡고 계세요.']],[100,['뒤돌아보지 마세요. 아무도 없습니다.','급식 줄이면 설거지 담당입니다.']]];
+/* 등수를 급식 줄로 바꾼 한마디. 100명 중 몇 번째인지로 고른다 */
+const MEAL=[[1,'돈가스 세 장'],[10,'돈가스 두 장'],[30,'돈가스 한 장'],[50,'돈가스 반 장'],[70,'돈가스 소스만'],[90,'김치만'],[99,'국물만'],[100,'설거지 담당']];
+const spot=q=>q.k===1?1:q.k===q.n?100:Math.max(1,Math.min(99,Math.ceil(q.p))),meal=q=>MEAL.find(m=>spot(q)<=m[0])[1];
 function showRank(){const q=res.rank;$('rank').innerHTML=`<b>${rankWord(q)}</b> `+(q.n<2?'<span>전국에서 처음입니다</span>':q.n<20?'':`<span>${num(q.n)}명 중 ${num(q.k)}등</span>`);
  $('dist').hidden=q.n<20;if(q.n<20)return;
- const at=q.k===1?1:q.k===q.n?100:Math.max(1,Math.min(99,Math.ceil(q.p))),back=100-at,T=LINEUP.find(l=>at<=l[0])[1];
- $('distT').innerHTML=`<small>100명이 점수순으로 줄 서면</small><b>${at===1?'맨 앞입니다':at===100?'맨 뒤입니다':`앞에 ${at-1}명, 뒤에 <em>${back}명</em>`}</b>${pick(T)}`;
- $('bars').innerHTML=Array.from({length:100},(_,i)=>`<svg viewBox="0 0 20 24"${i+1===at?' class="me"':''}><circle cx="10" cy="6" r="5.4"/><path d="M1 24v-3a9 8.5 0 0 1 18 0v3z"/></svg>`).join('');$('bars').setAttribute('aria-label',`100명 중 ${at}번째`);
- $('avg').textContent=`전국 평균 ${q.avg.toFixed(1)}% · 나 ${res.score.toFixed(1)}%`}
+ const at=spot(q),me=Math.ceil(at/10),w=meal(q),F=['M6.5 8.5q3.5 3.5 7 0','M7 9.5h6','M6.5 10.5q3.5-3.5 7 0'];
+ $('distT').innerHTML=`전국 급식 줄로 치면<b>${w}${at===100?'':' 받음'}</b>`;
+ const kid=i=>{const m=i===me,f=m?(me<4?0:me<8?1:2):i<me?0:1;return`<div${m?' class="me"':''}>${m?`<span${me>7?' class="r"':me<4?' class="l"':''}>나, 100명 중 ${at}번째</span>`:''}<svg viewBox="0 0 20 28"><circle cx="10" cy="7.5" r="7"/><path d="M1.5 28v-5a8.5 7.5 0 0 1 17 0v5z"/><circle class="e" cx="7.3" cy="6" r="1"/><circle class="e" cx="12.7" cy="6" r="1"/><path class="f" d="${F[f]}"/>${m&&f===2?'<path class="t" d="M5.5 8q-1.5 2.2 0 3 1.5-.8 0-3zM14.5 8q-1.5 2.2 0 3 1.5-.8 0-3z"/>':''}</svg></div>`};
+ $('bars').innerHTML='<div class="pot"><svg viewBox="0 0 30 28"><path d="M3 12h24v11a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5zM1 8.5h28v2.5H1zM13 5h4v3h-4z"/></svg></div>'+Array.from({length:10},(_,i)=>kid(i+1)).join('');$('bars').setAttribute('aria-label',`100명 중 ${at}번째`)}
 
 /* ===== 도전장: 그림까지 주소에 담는다 (서버 없음) ===== */
 const A62='0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz',e62=(n,k)=>{let s='';while(k--){s=A62[n%62]+s;n=Math.floor(n/62)}return s},d62=s=>[...s].reduce((a,c)=>a*62+A62.indexOf(c),0);
@@ -567,7 +572,7 @@ const qp=([x,y])=>{const f=(v,o)=>Math.max(0,Math.min(487,Math.round((v+o)/13*48
 const pack=r=>{const i=r.ex.slice(0,8).map(e=>{const b=box(e);return[b.cx,b.cy]});return'vs-'+(r.blind?'b':'a')+e62(Math.round(r.score*10),2)+e62(i.length,1)+i.map(qp).join('')+thin(resample(r.g,220),44).map(qp).join('')};
 function unpack(h){const m=/^#vs-([ab])([0-9A-Za-z]{3,400})$/.exec(h);if(!m)return null;const s=d62(m[2].slice(0,2))/10,n=d62(m[2][2]),q=(m[2].slice(3).match(/.{3}/g)||[]).map(uq);if(s>100||n>8||q.length-n<3)return null;return{blind:m[1]==='b',s,ex:q.slice(0,n).map(p=>[p]),g:q.slice(n)}}
 function link(){const b=inArt?PAGE:/^https?:/.test(location.protocol)?location.href.split(/[?#]/)[0]:'';return b?b.replace(/[^/]*$/,'vs.html')+'#'+pack(res):''}
-function words(){const r=res,o=x=>x?'⭕':'❌',sq={수:'🟩',우:'🟩',미:'🟨',양:'🟧',가:'🟥'};return`한국인이면 그려봐${r.blind?' (눈 감고)':''} ${r.score.toFixed(1)}%\n판정: ${$('ver').textContent}\n${r.duel?`${rival.s.toFixed(1)}% 나온 친구한테 ${r.duel>0?'이김':'짐'}\n`:''}${r.rank&&r.rank.n>1?rankWord(r.rank)+'\n':''}팔도 ${r.prov.map(p=>sq[p.g]).join('')}\n제주${o(r.jeju)} 울릉${o(r.ul)} 독도${o(r.dok)}\n너는 몇 % 나오나 보자`}
+function words(){const r=res,o=x=>x?'⭕':'❌',sq={수:'🟩',우:'🟩',미:'🟨',양:'🟧',가:'🟥'};return`한국인이면 그려봐${r.blind?' (눈 감고)':''} ${r.score.toFixed(1)}%\n판정: ${$('ver').textContent}\n${r.duel?`${rival.s.toFixed(1)}% 나온 친구한테 ${r.duel>0?'이김':'짐'}\n`:''}${r.rank&&r.rank.n>1?rankWord(r.rank)+(r.rank.n<20?'':`, 급식 줄이면 ${meal(r.rank)}`)+'\n':''}팔도 ${r.prov.map(p=>sq[p.g]).join('')}\n제주${o(r.jeju)} 울릉${o(r.ul)} 독도${o(r.dok)}\n너는 몇 % 나오나 보자`}
 async function share(){ev('share',{score:Math.round(res.score),duel:rival?1:0});const u=link(),t=words();if(!inArt&&navigator.share&&matchMedia('(pointer:coarse)').matches){try{await navigator.share(u?{text:t,url:u}:{text:t});return}catch(e){if(e.name==='AbortError')return}}
  const all=u?t+'\n'+u:t;try{await navigator.clipboard.writeText(all);toastTop('복사했습니다.')}catch{open_('txt',all)}}
 function toastTop(m){const b=$('bShare');b.textContent=m;clearTimeout(b.t);b.t=setTimeout(()=>b.textContent=shareLabel(),2400)}
@@ -578,7 +583,7 @@ const fonts=()=>{const t='0123456789.%?한국인이면그려봐너는몇나올�
 async function card(){await fonts();const w=1080,h=1350,o=document.createElement('canvas');o.width=w;o.height=h;const c=o.getContext('2d'),sv=LY;LY=null;c.fillStyle=C.paper;c.fillRect(0,0,w,h);
  c.save();c.translate(0,150);c.beginPath();c.rect(0,0,w,1030);c.clip();paintMap(c,w,1030,END(),true,1);c.restore();LY=sv;
  c.fillStyle=C.ink;c.textBaseline='middle';c.textAlign='left';c.font='400 88px "Black Han Sans","Gothic A1",sans-serif';c.fillText('한국인이면 그려봐',44,80);if(res.blind){c.fillStyle=C.red;c.textAlign='right';c.font='400 68px "Nanum Pen Script","Gothic A1",cursive';c.fillText('눈 감고 그림',1036,80)}
- c.fillStyle=C.ink;c.textAlign='left';c.font='400 70px "Black Han Sans","Gothic A1",sans-serif';const rk=res.rank&&res.rank.n>1?rankWord(res.rank)+(res.rank.n<20?'':` (${num(res.rank.n)}명 중)`):'';c.fillText($('ver').textContent,44,rk?1240:1266,700);if(rk){c.font='800 36px "Gothic A1",sans-serif';c.fillText(rk,46,1308,600)}c.fillStyle=C.red;c.textAlign='right';c.font='400 74px "Nanum Pen Script","Gothic A1",cursive';const site=!inArt&&/^https?:/.test(location.protocol)?decodeURI(location.host+location.pathname).replace(/index\.html$|\/$/g,''):'';c.fillText('너는 몇 %?',1036,site?1244:1268);if(site){c.fillStyle=C.ink;c.font='800 30px "Gothic A1",sans-serif';c.fillText(site,1036,1312,560)}
+ c.fillStyle=C.ink;c.textAlign='left';c.font='400 70px "Black Han Sans","Gothic A1",sans-serif';const rk=res.rank&&res.rank.n>1?rankWord(res.rank)+(res.rank.n<20?'':`, 급식 줄이면 ${meal(res.rank)}`):'';c.fillText($('ver').textContent,44,rk?1240:1266,700);if(rk){c.font='800 36px "Gothic A1",sans-serif';c.fillText(rk,46,1308,600)}c.fillStyle=C.red;c.textAlign='right';c.font='400 74px "Nanum Pen Script","Gothic A1",cursive';const site=!inArt&&/^https?:/.test(location.protocol)?decodeURI(location.host+location.pathname).replace(/index\.html$|\/$/g,''):'';c.fillText('너는 몇 %?',1036,site?1244:1268);if(site){c.fillStyle=C.ink;c.font='800 30px "Gothic A1",sans-serif';c.fillText(site,1036,1312,560)}
  return new Promise(r=>o.toBlob(r,'image/png'))}
 /* 세로 영상 720×1280: 그리는 과정 → 채점 → 도장. 약 11초를 실시간으로 녹화 */
 const VT=self.MediaRecorder&&HTMLCanvasElement.prototype.captureStream?['video/mp4;codecs=avc1.42E01F,mp4a.40.2','video/mp4','video/webm;codecs=vp8,opus','video/webm'].find(t=>MediaRecorder.isTypeSupported(t)):null;

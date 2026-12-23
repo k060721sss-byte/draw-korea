@@ -58,6 +58,7 @@ h1>span{display:block;white-space:nowrap}h1 i{display:inline-block;font-style:no
 button{transition:transform .15s,box-shadow .15s}button:active{transform:scale(.95)}
 #bGo{box-shadow:0 4px 0 #0f253040}#bGo:active{transform:translateY(4px);box-shadow:0 0 0 #0f253040}
 @media(hover:hover){#bGo:hover:not(:active){transform:translateY(-3px);box-shadow:0 7px 0 #0f253040}#modes [aria-pressed=false]:hover{background:light-dark(#0f25301f,#eaf7fb1f)}}
+#how b{display:inline-block;background:#cd2e3a;color:#fff;font-weight:800;line-height:1.3;padding:1px 8px;border-radius:4px;transform:rotate(-2deg);margin-right:4px}@media(max-width:385px){#menu #how:has(b){font-size:15px}#how b{padding:1px 6px;margin-right:2px}}
 #modes{position:relative;display:grid;grid-template-columns:1fr 1fr}#modes::before{content:'';position:absolute;inset:0 50% 0 0;background:var(--ink);transition:transform .25s cubic-bezier(.3,1.3,.5,1)}#modes:has(#mBlind[aria-pressed=true])::before{transform:translateX(100%)}
 #modes button{position:relative;transition:color .2s,background .15s}#modes button:active{transform:none}#modes [aria-pressed=true]{background:none}
 .hop{animation:hop .5s cubic-bezier(.3,.7,.4,1)}#how.hop,#best.hop{animation-name:nod}
@@ -325,7 +326,7 @@ function tidy(s){if(s.length<8||!isOpen(s))return s;const n=400,q=resample(s,n,f
 let flow=0;
 function ripples(){cx.strokeStyle=C.grid;cx.lineWidth=2.5;cx.lineCap='round';
  const no=phase==='start'?['h1>span','#how','#modes'].flatMap(q=>[...document.querySelectorAll(q)].map(e=>e.getBoundingClientRect())):[],n=Math.ceil((W+80)/220),span=n*220;
- for(let y=70,r=0;y<H;y+=118,r++)for(let i=0;i<n;i++){const x=(r%2?150:40)+i*220,a=(x+(x*7+y*13)%46+flow*(16+r%3*5)+40)%span-40,b=y+(x*3+y*5)%34+Math.sin(flow*1.3+x+r)*3*Math.min(1,flow);
+ for(let y=70,r=0;y<H;y+=118,r++)for(let i=0;i<n;i++){const x=(r%2?150:40)+i*220,a=(x+(x*7+y*13)%46+flow*(22+r%3*6)+40)%span-40,b=y+(x*3+y*5)%34+Math.sin(flow*1.3+x+r)*3*Math.min(1,flow);
   let o=1;for(const t of no)o=Math.min(o,Math.hypot(Math.max(t.left-a-36,a-4-t.right,0),Math.max(t.top-b-9,b-9-t.bottom,0))/28);
   if(o<=0)continue;cx.globalAlpha=o;cx.beginPath();cx.moveTo(a,b);cx.quadraticCurveTo(a+8,b-9,a+16,b);cx.quadraticCurveTo(a+24,b+9,a+32,b);cx.stroke()}
  cx.globalAlpha=1}
@@ -392,7 +393,7 @@ let asked=[0,''];
 function ui(){const has=strokes.length>0;document.body.classList.toggle('drawing',!!cur);$('bar').hidden=!has||phase!=='draw';$('hint').hidden=has||blind&&!!cur;$('hint').textContent=blind?'손을 떼지 말고 한 붓에. 선은 안 보입니다.':'한 붓으로 한반도를 그리세요';
  if(has){const open=isOpen(strokes[0]);$('bGrade').classList.toggle('off',open&&!blind);if(asked[0]!==strokes.length)asked=[strokes.length,pick(strokes.length===1?ASK1:ASK2)];$('say').textContent=open&&!blind?'빨간 점끼리 이어 주세요':asked[1]}else asked=[0,''];
  const b=mem[blind?'blind':'open'];$('best').innerHTML=b?`내 최고 <b>${b.best.toFixed(1)}%</b>`:'';
- $('mOpen').setAttribute('aria-pressed',!blind);$('mBlind').setAttribute('aria-pressed',blind);$('how').innerHTML=blind?'그리는 동안 선이 안 보입니다.<br> 채점할 때 눈을 뜨세요.':'한반도, 기억만으로 그릴 수 있어요?<br> 몇 % 맞는지 채점해 드립니다.';$('tc').content=C.sea||'#8ed3e8';$('sndOn').toggleAttribute('hidden',!snd());$('sndOff').toggleAttribute('hidden',snd());$('bSnd').setAttribute('aria-label',snd()?'소리 끄기':'소리 켜기')}
+ $('mOpen').setAttribute('aria-pressed',!blind);$('mBlind').setAttribute('aria-pressed',blind);$('how').innerHTML=blind?'<b>난이도 MAX</b> 그리는 동안 선이 안 보입니다.<br> 채점할 때 눈을 뜨세요.':'한반도, 기억만으로 그릴 수 있어요?<br> 몇 % 맞는지 채점해 드립니다.';$('tc').content=C.sea||'#8ed3e8';$('sndOn').toggleAttribute('hidden',!snd());$('sndOff').toggleAttribute('hidden',snd());$('bSnd').setAttribute('aria-label',snd()?'소리 끄기':'소리 켜기')}
 /* ===== 펄럭이는 태극기 (WebGL). 안 되는 기기에서는 멈춘 태극기가 그대로 보인다 ===== */
 const flag=(()=>{const st=$('start'),c=$('flag');if(calm)return null;const gl=c.getContext('webgl',{alpha:true,antialias:false});if(!gl)return null;
  const VS='attribute vec2 a;varying vec2 v;void main(){v=a*vec2(.5,-.5)+.5;gl_Position=vec4(a,0.,1.);}';

@@ -10,7 +10,7 @@ window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}
 if(/(^|\.)5bunman\.kr$/.test(location.hostname)){gtag('js',new Date());setInterval(function(){if(!document.hidden)gtag('event','still_here')},15000);var g=document.createElement('script');g.async=true;g.src='https://www.googletagmanager.com/gtm.js?id=GTM-NMXTZ56Z';document.head.append(g)}
 </script>
 <title>한국인이면 그려봐</title>
-<meta name="claude:search" content="한반도를 기억만으로 한 붓에 그리면 실제 지도와 얼마나 일치하는지 퍼센트로 채점해 주는 브라우저 게임. 전국 상위 몇 %인지 나오고 빨간펜 첨삭, 닮은 나라, 눈 감고 모드, 친구 도전장, 그림과 세로 영상 저장이 있다. 흰 바탕의 태극과 4괘 시작 화면에서 파란 바다로 바뀐다. Draw Korea from memory, like the perfect circle drawing game.">
+<meta name="claude:search" content="한반도를 기억만으로 한 붓에 그리면 실제 지도와 얼마나 일치하는지 퍼센트로 채점해 주는 브라우저 게임. 전국 상위 몇 %인지 나오고 빨간펜 첨삭, 닮은 나라, 눈 감고 모드, 친구 도전장, 그림과 세로 영상 저장이 있다. 시작 화면의 태극기가 천처럼 펄럭이고, 시작하면 바람에 날아가며 파란 바다가 드러난다. Draw Korea from memory, like the perfect circle drawing game.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="지도에서 한반도가 사라졌습니다. 한 붓으로 그려 넣으면 몇 % 일치하는지 채점해 드립니다.">
 <meta id="tc" name="theme-color" content="#ffffff">
@@ -57,10 +57,12 @@ h1 span{display:block}
 #start .seg{box-shadow:inset 0 0 0 2px #111}#start .seg button{color:#111}#start .seg [aria-pressed=true]{background:#111;color:#fff}
 .q{position:absolute;width:clamp(64px,min(17vw,17vh),150px);stroke:#111;stroke-width:2;fill:none}
 .q1{left:3vw;top:3vh}.q2{right:3vw;top:3vh}.q3{left:3vw;bottom:3vh}.q4{right:3vw;bottom:3vh}
-#flood{position:absolute;left:0;top:0;width:40px;height:40px;margin:-20px;border-radius:50%;background:#0047a0;transform:scale(0);pointer-events:none}
-#start.go h1,#start.go #menu,#start.go .q,#start.go #rival{opacity:0;transition:opacity .22s}
-#start.go #tae svg{transform:rotate(200deg) scale(1.12);transition:transform .75s cubic-bezier(.5,0,.7,1)}
-#start.go #flood{transform:scale(var(--k));background:var(--sea);transition:transform .72s cubic-bezier(.6,0,.85,.5) .1s,background .4s linear .5s}
+/* 펄럭이는 태극기: 캔버스가 대신 그리는 동안 원래 요소는 자리만 지킨다 */
+#flag{position:absolute;inset:0;width:100%;height:100%;z-index:-1;display:none}
+#start{touch-action:none;user-select:none;-webkit-user-select:none}
+#start.gl{background:none}#start.gl #flag{display:block}#start.gl :is(.q,#tae svg){opacity:0}#start.gl h1{color:transparent}#tae{cursor:pointer}
+#start.go :is(#menu,#rival){opacity:0;transition:opacity .18s}
+#start.go:not(.gl){opacity:0;transition:opacity .5s}
 #start.out{opacity:0;transition:opacity .25s}
 @media(max-width:480px) and (max-height:690px){h1{font-size:min(13vw,46px)}.q{width:58px}#menu p{font-size:16px}#bGo{min-height:52px}}
 @media(min-aspect-ratio:5/4) and (min-width:700px){
@@ -155,6 +157,7 @@ dialog textarea{width:100%;font:500 16px/1.5 "Gothic A1",sans-serif;height:150px
  <g id="tg" transform="rotate(-56.31)"><circle r="12" fill="#cd2e3a"/><path fill="#0047a0" d="M0-12A6 6 0 0 0 0 0A6 6 0 0 1 0 12A12 12 0 0 1 0-12Z"/></g>
  </defs></svg>
 <section id="start">
+ <canvas id="flag" aria-hidden="true"></canvas>
  <svg class="q q1" viewBox="-9 -8.5 18 17" aria-hidden="true"><g transform="rotate(-56.31)"><path d="M-6-4h12M-6-1h12M-6 2h12"/></g></svg>
  <svg class="q q2" viewBox="-9 -8.5 18 17" aria-hidden="true"><g transform="rotate(56.31)"><path d="M-6-4h5.5M.5-4H6M-6-1h12M-6 2h5.5M.5 2H6"/></g></svg>
  <svg class="q q3" viewBox="-9 -8.5 18 17" aria-hidden="true"><g transform="rotate(56.31)"><path d="M-6-4h12M-6-1h5.5M.5-1H6M-6 2h12"/></g></svg>
@@ -168,7 +171,6 @@ dialog textarea{width:100%;font:500 16px/1.5 "Gothic A1",sans-serif;height:150px
   <div class="seg" id="modes"><button id="mOpen" aria-pressed="true">눈 뜨고</button><button id="mBlind" aria-pressed="false">눈 감고</button></div>
   <span id="best"></span>
  </div>
- <i id="flood"></i>
 </section>
 <div id="app">
  <main id="stage">
@@ -386,11 +388,41 @@ function ui(){const has=strokes.length>0;document.body.classList.toggle('drawing
  if(has){const open=isOpen(strokes[0]);$('bGrade').classList.toggle('off',open&&!blind);if(asked[0]!==strokes.length)asked=[strokes.length,pick(strokes.length===1?ASK1:ASK2)];$('say').textContent=open&&!blind?'빨간 점끼리 이어 주세요':asked[1]}else asked=[0,''];
  const b=mem[blind?'blind':'open'];$('best').innerHTML=b?`내 최고 <b>${b.best.toFixed(1)}%</b>`:'';
  $('mOpen').setAttribute('aria-pressed',!blind);$('mBlind').setAttribute('aria-pressed',blind);$('how').innerHTML=blind?'그리는 동안 선이 안 보입니다.<br> 채점할 때 눈을 뜨세요.':'한반도, 기억만으로 그릴 수 있어요?<br> 몇 % 맞는지 채점해 드립니다.';$('tc').content=phase==='start'?'#ffffff':C.sea||'#8ed3e8';$('sndOn').toggleAttribute('hidden',!snd());$('sndOff').toggleAttribute('hidden',snd());$('bSnd').setAttribute('aria-label',snd()?'소리 끄기':'소리 켜기')}
-/* 태극의 파란색이 번져 바다가 된다 */
+/* ===== 펄럭이는 태극기 (WebGL). 안 되는 기기에서는 멈춘 태극기가 그대로 보인다 ===== */
+const flag=(()=>{const st=$('start'),c=$('flag');if(calm)return null;const gl=c.getContext('webgl',{alpha:true,antialias:false});if(!gl)return null;
+ const VS='attribute vec2 a;varying vec2 v;void main(){v=a*vec2(.5,-.5)+.5;gl_Position=vec4(a,0.,1.);}';
+ const FS=`precision highp float;varying vec2 v;uniform sampler2D x;uniform vec2 S;uniform float t,w,g;uniform vec3 m;
+float H(vec2 p){float a=.4+.6*smoothstep(0.,1.,p.x/S.x),d=distance(p,m.xy);
+ return a*w*(sin(p.x*8.+p.y*2.4-t*2.6)*.5+sin(p.x*13.-p.y*3.2-t*3.9+1.)*.2+sin(p.x*3.6+p.y*4.6-t*1.7)*.3)+m.z*sin(d*20.-t*7.)*exp(-d*4.5)*smoothstep(0.,.12,d)*.45;}
+void main(){vec2 p=v*S;p.x-=g*g*(S.x+.5);p.y+=g*g*.3;float e=.004,h=H(p),gx=(H(p+vec2(e,0.))-h)/e,gy=(H(p+vec2(0.,e))-h)/e;
+ vec2 q=p+vec2(gx,gy)*.0042+vec2(0.,h*.022);
+ vec3 k=texture2D(x,clamp(q/S,.002,.998)).rgb;k*=1.-clamp(gx,0.,8.)*.03;k+=clamp(-gx,0.,8.)*.012*(1.-k);
+ float A=1.;if(g>0.){float l=q.x+.05*g*sin(p.y*9.-t*4.),i=min(min(l,q.y),S.y-q.y);A=smoothstep(-.002,.002,i);float sh=.28*smoothstep(-.09,0.,i)*(1.-A);gl_FragColor=vec4(k*A,A+sh);return;}
+ gl_FragColor=vec4(k,1.);}`;
+ let pr,U,tx;const init=()=>{const mk=(t,z)=>{const o=gl.createShader(t);gl.shaderSource(o,z);gl.compileShader(o);return o};pr=gl.createProgram();gl.attachShader(pr,mk(gl.VERTEX_SHADER,VS));gl.attachShader(pr,mk(gl.FRAGMENT_SHADER,FS));gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS))return false;gl.useProgram(pr);
+  gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);const l=gl.getAttribLocation(pr,'a');gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,2,gl.FLOAT,false,0,0);
+  U=Object.fromEntries(['S','t','w','g','m'].map(n=>[n,gl.getUniformLocation(pr,n)]));tx=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tx);for(const[k,v]of[[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR]])gl.texParameteri(gl.TEXTURE_2D,k,v);return true};
+ if(!init())return null;
+ let w=0,h=0,u=1,T=0,last=0,gust=0,m=[0,0,0],go=0,id=0;
+ /* 화면에 놓인 제목·태극·4괘를 같은 자리에 천 무늬로 옮겨 그린다 */
+ const weave=()=>{w=st.clientWidth;h=st.clientHeight;if(!w||!h)return;u=Math.min(w,h);const d=Math.min(devicePixelRatio||1,2,2600/Math.max(w,h));c.width=w*d;c.height=h*d;const o=document.createElement('canvas');o.width=c.width;o.height=c.height;const x=o.getContext('2d');x.scale(d,d);x.fillStyle='#fff';x.fillRect(0,0,w,h);
+  const on=(e,vb,ro,fn)=>{const r=e.getBoundingClientRect();if(!r.width)return;x.save();x.translate(r.left+r.width/2,r.top+r.height/2);x.scale(r.width/vb,r.width/vb);x.rotate(ro*Math.PI/180);fn();x.restore()};
+  x.strokeStyle='#111';x.lineWidth=2;for(const q of st.querySelectorAll('.q')){const g=q.firstElementChild;on(q,18,parseFloat(g.getAttribute('transform').slice(7)),()=>x.stroke(new Path2D(g.firstElementChild.getAttribute('d'))))}
+  on($('tae'),24,-56.31,()=>{x.fillStyle='#cd2e3a';x.beginPath();x.arc(0,0,12,0,7);x.fill();x.fillStyle='#0047a0';x.fill(new Path2D(document.querySelector('#tg path').getAttribute('d')))});
+  x.fillStyle='#111';x.textAlign='center';for(const e of st.querySelectorAll('h1 span')){const r=e.getBoundingClientRect(),f=getComputedStyle(e);x.font=`400 ${f.fontSize} ${f.fontFamily}`;const b=x.measureText('한');x.fillText(e.textContent,r.left+r.width/2,r.top+r.height/2+(b.fontBoundingBoxAscent-b.fontBoundingBoxDescent)/2)}
+  gl.viewport(0,0,c.width,c.height);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,o)};
+ const frame=n=>{id=0;if(st.classList.contains('gone')||!st.classList.contains('gl'))return;const dt=Math.min(.05,(n-last)/1000||0);last=n;const g=go?Math.min(1,(n-go)/880):0;gust*=Math.exp(-dt*1.3);m[2]*=Math.exp(-dt*2.2);T+=dt*(1+gust*1.1+g*3);
+  gl.uniform2f(U.S,w/u,h/u);gl.uniform1f(U.t,T);gl.uniform1f(U.w,.8+.18*Math.sin(T*.55)+gust*.75+g*1.6);gl.uniform1f(U.g,go?Math.max(.0001,g):0);gl.uniform3f(U.m,m[0],m[1],m[2]);gl.drawArrays(gl.TRIANGLES,0,3);id=requestAnimationFrame(frame)};
+ const run=()=>{if(!id){last=performance.now();id=requestAnimationFrame(frame)}};
+ /* 문지르면 바람이 인다 */
+ let px=null;st.addEventListener('pointermove',e=>{const q=[e.clientX,e.clientY];if(px&&!go){const v=Math.min(1,dist(q,px)/u*5);gust=Math.min(1.5,gust+v*.22);m=[q[0]/u,q[1]/u,Math.min(1,m[2]+v*.5)]}px=q});st.addEventListener('pointerdown',e=>{px=[e.clientX,e.clientY];if(!go)m=[px[0]/u,px[1]/u,Math.max(m[2],.6)]});
+ new ResizeObserver(()=>{if(!go)weave()}).observe(st);document.fonts?.addEventListener?.('loadingdone',()=>{if(phase==='start'&&!go)weave()});
+ c.addEventListener('webglcontextlost',e=>{e.preventDefault();st.classList.remove('gl')});c.addEventListener('webglcontextrestored',()=>{if(init()){st.classList.add('gl');weave();run()}});
+ return{show(){go=0;gust=.5;m[2]=0;st.classList.add('gl');weave();run()},weave,fly(){go=performance.now()}}})();
 let going=false;
-function begin(){if(phase!=='start'||going)return;going=true;audio();ev('start',{mode:blind?'blind':'open',duel:rival?1:0});const st=$('start'),end=()=>{going=false;st.className='gone';phase='draw';strokes=[];cur=null;ui();paint()};if(calm){end();return}
- const r=$('tae').getBoundingClientRect(),x=r.left+r.width*.56,y=r.top+r.height*.72,f=$('flood');f.style.left=x+'px';f.style.top=y+'px';f.style.setProperty('--k',Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y))/20*1.05);void f.offsetWidth;st.className='go';beep(220,.5,.05,'sine');setTimeout(()=>{phase='draw';strokes=[];cur=null;ui();paint();st.classList.add('out')},920);setTimeout(end2,1190);function end2(){going=false;st.className='gone'}}
-function home(){if(going)return;reset();phase='start';$('start').className='';ui()}
+function begin(){if(phase!=='start'||going)return;going=true;audio();ev('start',{mode:blind?'blind':'open',duel:rival?1:0});const st=$('start'),wave=st.classList.contains('gl'),sea=()=>{phase='draw';strokes=[];past=[];cur=null;ui();paint()},end=()=>{going=false;st.className='gone'};if(calm){sea();end();return}
+ st.classList.add('go');if(wave)flag.fly();scratch(.09);setTimeout(()=>scratch(0),520);setTimeout(()=>{sea();end()},wave?900:480)}
+function home(){if(going)return;reset();phase='start';$('start').className='';ui();flag?.show()}
 /* 한 붓을 뗀 뒤, 섬 찍을 자리가 없으면 그림을 살짝 줄여 옮긴다 */
 let shiftId=0;
 function makeRoom(){if(blind||strokes.length!==1||isOpen(strokes[0]))return;const b=box(strokes[0]),rx=W-b.x-b.w,by=H-b.y-b.h,nr=Math.min(b.w*.42,W*.26),nb=Math.max(20+b.h*.12,H*.14),TOP=84;if(rx>=nr&&by>=nb&&b.y>=TOP)return;
@@ -546,18 +578,18 @@ async function put(){if($('dGo').dataset.out){goOut();return}const ty=blob.type,
 /* ===== 연결 ===== */
 $('bGrade').onclick=()=>{audio();grade()};$('bUndo').onclick=undo;$('bAgain').onclick=$('bAgain2').onclick=again;$('bShare').onclick=share;$('bCard').onclick=save;$('dGo').onclick=put;$('dX').onclick=()=>$('dlg').close();$('dlg').addEventListener('close',()=>{recStop?.();$('dVid').pause()});$('bVid').onclick=film;if(!VT){$('bVid').hidden=true;$('acts').className='two'}
 $('mOpen').onclick=()=>{blind=false;ui();paint()};$('mBlind').onclick=()=>{blind=true;ui();paint()};
-$('bGo').onclick=begin;$('tae').onclick=begin;$('bHome').onclick=$('bHome2').onclick=home;
+$('bGo').onclick=begin;let tap=null;$('tae').onpointerdown=e=>tap=[e.clientX,e.clientY];$('tae').onclick=e=>{if(!tap||dist(tap,[e.clientX,e.clientY])<10)begin()};$('bHome').onclick=$('bHome2').onclick=home;
 const FS=document.fullscreenEnabled&&root.requestFullscreen;$('bFull').hidden=!FS;$('bFull').onclick=()=>{document.fullscreenElement?document.exitFullscreen():root.requestFullscreen().catch(()=>toast('여기서는 전체 화면을 쓸 수 없습니다.'))};
 $('bSnd').onclick=()=>{mem.mute=!mem.mute;keep();audio();ui()};
 addEventListener('keydown',e=>{if($('dlg').open)return;if((e.ctrlKey||e.metaKey)&&e.key==='z'&&phase==='draw'&&strokes.length){e.preventDefault();undo()}else if(e.key==='Enter'&&e.target===document.body)phase==='start'?begin():grade();else if(e.key==='Escape')skip()});
-function challenge(){rival=unpack(location.hash);$('rival').hidden=!rival;if(rival){blind=rival.blind;$('rival').innerHTML=`친구 기록 ${rival.s.toFixed(1)}%${blind?' (눈 감고)':''}. 이겨 보세요<small>친구 그림은 채점한 다음 보여 드려요</small>`;ev('challenge_open')}ui()}
+function challenge(){rival=unpack(location.hash);$('rival').hidden=!rival;if(rival){blind=rival.blind;$('rival').innerHTML=`친구 기록 ${rival.s.toFixed(1)}%${blind?' (눈 감고)':''}. 이겨 보세요<small>친구 그림은 채점한 다음 보여 드려요</small>`;ev('challenge_open')}ui();if(phase==='start')flag?.weave()}
 addEventListener('hashchange',()=>{challenge();home()});
 new ResizeObserver(()=>{size();minis()}).observe($('stage'));
 const recolor=()=>{colors();LY=null;paint();minis()};matchMedia('(prefers-color-scheme:dark)').addEventListener('change',recolor);new MutationObserver(recolor).observe(root,{attributes:true,attributeFilter:['data-theme']});
 function mine(){const v=MY.get('my'),d=v&&unpack('#vs-'+v);if(!d)return;const r=judge(d.g,d.ex);if(!(r.b.iou>0))return;const isl=(r.jeju?4:0)+(r.dok?3:0)+(r.ul?1:0);r.score=d.s;r.body=Math.max(0,Math.min(92,d.s-isl));r.tier=verdict(d.s,r.b.iou,r.like[0],r.asp);
  Object.assign(r,{secs:0,blind:d.blind,raw:resample(r.g,400,false),n:1,hist:[d.s]});const q=/^(\d{1,9})-(\d{1,9})$/.exec(MY.get('r')||'');if(q&&+q[1]>0&&+q[1]<=+q[2])r.rank={k:+q[1],n:+q[2],p:q[1]/q[2]*100};
  res=r;blind=d.blind;LY=null;phase='done';$('start').className='gone';report();$('hist').textContent='';$('dist').hidden=true;$('rank').innerHTML=r.rank?`<b>${rankWord(r.rank)}</b>`:'';document.body.className='done'}
-function start(d){if(d?.s?.length){strokes=d.s;W=d.w;H=d.h;blind=!!d.b;phase='draw';$('start').className='gone'}colors();challenge();mine();size();fonts().then(paint)}
+function start(d){if(d?.s?.length){strokes=d.s;W=d.w;H=d.h;blind=!!d.b;phase='draw';$('start').className='gone'}colors();challenge();mine();size();if(phase==='start')flag?.show();fonts().then(()=>{paint();if(phase==='start'&&!going)flag?.weave()})}
 self.claude?.hot?.snapshot?.(()=>phase==='draw'?{s:strokes,w:W,h:H,b:blind}:{});
 if(self.claude?.hot?.ready)claude.hot.ready(start);else start(self.claude?.hot?.data);
 </script>

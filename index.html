@@ -45,12 +45,12 @@ button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 #rival{background:#cd2e3a;color:#fff;padding:8px 16px;font-weight:800;font-size:18px;line-height:1.35;border-radius:4px;transform:rotate(-2deg);z-index:1}@media(max-width:700px){#rival{font-size:16px;padding:7px 12px}}
 #rival small{display:block;font-weight:700;font-size:13px}
 #duel{margin:0 0 14px;padding:10px 14px;border-radius:6px;background:var(--ink);color:var(--paper);font-weight:800;font-size:18px;line-height:1.35;word-break:keep-all}#duel b{font:400 26px/1.2 "Black Han Sans","Gothic A1",sans-serif;display:block}
-#start{position:fixed;inset:0;z-index:5;overflow:hidden;color:var(--ink);display:grid;grid-template-areas:'rival' 'h' 't' 'm';place-content:center;justify-items:center;align-items:center;gap:clamp(14px,3.4vh,38px);padding:20px;text-align:center;touch-action:none;user-select:none;-webkit-user-select:none}
+#start{position:fixed;inset:0;z-index:5;overflow:hidden;color:var(--ink);display:grid;grid-template-areas:'rival' 't' 'h' 'm';place-content:center;justify-items:center;align-items:center;gap:clamp(12px,3vh,34px);padding:20px;text-align:center;touch-action:none;user-select:none;-webkit-user-select:none}
 #start.gone{display:none}#start:not(.gone)~#app :is(#hint,#top){opacity:0}
 #rival{grid-area:rival}
-h1{grid-area:h;font:400 clamp(56px,min(18vw,11vh),120px)/1 "Black Han Sans","Gothic A1",sans-serif;margin:0;word-break:keep-all}
+h1{grid-area:h;font:400 min(21vw,15vh,170px)/1.02 "Black Han Sans","Gothic A1",sans-serif;margin:0;word-break:keep-all}
 h1 span{display:block}
-#tae{grid-area:t;width:min(80vw,48vh);aspect-ratio:3/2;cursor:pointer}#tae svg{width:100%;height:100%;display:block;box-shadow:0 6px 18px #0f25302e}
+#tae{grid-area:t;width:min(33vw,21vh);aspect-ratio:3/2;cursor:pointer}#tae svg{width:100%;height:100%;display:block;box-shadow:0 6px 18px #0f25302e}
 #menu{grid-area:m;display:grid;justify-items:center;gap:12px}
 #menu p{margin:0;font-size:17px;font-weight:700;line-height:1.45;word-break:keep-all}
 #bGo{background:light-dark(#0047a0,#fff);color:light-dark(#fff,#0047a0);font-size:21px;min-height:60px;min-width:220px}
@@ -59,12 +59,9 @@ h1 span{display:block}
 #start.gl #flag{display:block}#start.gl #tae svg{opacity:0}
 #start.go{background:none}#start.go :is(h1,#menu,#rival){opacity:0;transition:opacity .2s}
 #start.go:not(.gl){opacity:0;transition:opacity .45s}
-@media(max-width:480px) and (max-height:690px){h1{font-size:min(15vw,54px)}#menu p{font-size:16px}#bGo{min-height:52px}}
-@media(min-aspect-ratio:5/4) and (min-width:700px){h1{font-size:clamp(50px,min(9vw,14vh),130px)}h1 span{display:inline}#tae{width:min(46vw,60vh)}#menu p br{display:none}}
-@media(max-height:560px) and (min-aspect-ratio:5/4){#start{grid-template-areas:'t rival' 't h' 't m';column-gap:4vw;row-gap:12px}h1{font-size:min(6.4vw,14vh)}#tae{width:min(40vw,100vh)}}
-/* 도전장 띠가 뜨면 그만큼 자리를 내준다 */
-@media(max-height:690px) and (max-aspect-ratio:5/4){#start:has(#rival:not([hidden])){gap:14px;padding:12px 20px}#start:has(#rival:not([hidden])) h1{font-size:min(11vw,8vh)}#start:has(#rival:not([hidden])) h1 span{display:inline}#start:has(#rival:not([hidden])) #tae{width:min(74vw,46vh)}}
-@media(max-height:560px) and (min-aspect-ratio:5/4){#start:has(#rival:not([hidden])) #how{display:none}}
+@media(max-width:480px) and (max-height:690px){#menu p{font-size:16px}#bGo{min-height:52px}}
+@media(min-aspect-ratio:5/4) and (min-width:700px){h1{font-size:min(11.5vw,23vh)}h1 span{display:inline}#tae{width:min(17vw,27vh)}#menu p br{display:none}}
+@media(max-height:560px) and (min-aspect-ratio:5/4){#start{grid-template-areas:'rival rival' 't h' 'm m';column-gap:2.4vw;row-gap:16px}h1{font-size:min(9.4vw,22vh)}#tae{width:min(16vw,34vh)}#menu{grid-template-columns:auto auto;align-items:center}#menu p,#best{grid-column:1/-1}}
 #hint{position:absolute;left:0;right:0;top:max(70px,9vh);margin:0;text-align:center;pointer-events:none;font:400 clamp(32px,5vw,46px)/1.15 "Nanum Pen Script","Gothic A1",cursive;color:var(--ink);transition:opacity .2s;word-break:keep-all;padding:0 20px}
 #top{position:absolute;left:8px;right:8px;top:8px;display:flex;gap:2px;pointer-events:none;transition:opacity .15s}#top i{flex:1}#top button{pointer-events:auto}
 .tg{width:30px!important;height:30px!important;stroke:none!important}
@@ -156,7 +153,7 @@ dialog textarea{width:100%;font:500 16px/1.5 "Gothic A1",sans-serif;height:150px
  <div id="tae"><svg id="fl" xmlns="http://www.w3.org/2000/svg" viewBox="-36 -24 72 48" role="img" aria-label="태극기"><path fill="#fff" d="M-36-24h72v48h-72z"/><g transform="rotate(-56.31)"><circle r="12" fill="#cd2e3a"/><path fill="#0047a0" d="M0-12A6 6 0 0 0 0 0A6 6 0 0 1 0 12A12 12 0 0 1 0-12Z"/></g><g stroke="#000" stroke-width="2"><path transform="rotate(-56.31)" d="M-6-25H6M-6-22H6M-6-19H6M-6 19H-.5M.5 19H6M-6 22H-.5M.5 22H6M-6 25H-.5M.5 25H6"/><path transform="rotate(56.31)" d="M-6-25H-.5M.5-25H6M-6-22H6M-6-19H-.5M.5-19H6M-6 19H6M-6 22H-.5M.5 22H6M-6 25H6"/></g></svg></div>
  <div id="menu">
   <p id="how"></p>
-  <button id="bGo">그리기 시작</button>
+  <button id="bGo">한반도 그리기</button>
   <div class="seg" id="modes"><button id="mOpen" aria-pressed="true">눈 뜨고</button><button id="mBlind" aria-pressed="false">눈 감고</button></div>
   <span id="best"></span>
  </div>

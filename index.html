@@ -614,12 +614,12 @@ const rrect=(c,x,y,w,h,r)=>{c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,
 function fitText(c,t,x,y,sz,max,f,wt=400){c.font=`${wt} ${sz}px ${f}`;const w=c.measureText(t).width;if(w>max)c.font=`${wt} ${Math.floor(sz*max/w)}px ${f}`;c.fillText(t,x,y)}
 /* 대본 하나를 받아 t(ms)의 화면을 그리는 함수를 만든다 */
 function newsReel(r,plan,site){
- const DRAW=2650,WAIT=60,SNAP=520,FL=[0,170],HOOK=2200,CUT=2450,SORRY=2500,END=4100,n=plan.cuts.length,P=DRAW+WAIT,N=P+SNAP,B=N+HOOK,D=B+CUT*n,E=D+SORRY,LEN=E+END;
+ const DRAW=2650,WAIT=0,SNAP=520,FL=[0,130,260],HOOK=2200,CUT=2450,SORRY=2500,END=4100,n=plan.cuts.length,P=DRAW+WAIT,N=P+SNAP,B=N+HOOK,D=B+CUT*n,E=D+SORRY,LEN=E+END;
  const S0=110,X0=-6.5,Y0=-7.5,LW=13.5*S0,LH=15*S0,sv=C;let L;C={...C,...K};L=mapLayers(LW,LH,1,{s:S0,x:-X0*S0,y:-Y0*S0});C=sv;
  const bb=box(r.g),HOME={x:Math.max(-.6,Math.min(1.2,.45)),y:(Math.min(-5,bb.y)+Math.max(5,bb.y+bb.h))/2,s:600/Math.max(10.4,bb.h+1.4),cy:575};
  let ghost=null;const gc=plan.cuts.find(q=>q.ghost);if(gc){const m=fit(resample(gc.ghost,200),target(r.g)).m;ghost=move(gc.ghost,m)}
  const raw=resample(r.raw,400,false);
- const flash=(c,x,y,v)=>{const f=Math.max(0,1-v/240);if(!f)return;const g=c.createRadialGradient(x,y,30,x,y,1200);g.addColorStop(0,`rgba(255,255,255,${f})`);g.addColorStop(1,`rgba(255,255,255,${.7*f})`);c.fillStyle=g;c.fillRect(0,0,NW,NH)};
+ const flash=(c,x,y,v,d)=>{const f=Math.max(0,1-v/d);if(!f)return;const g=c.createRadialGradient(x,y,30,x,y,1200);g.addColorStop(0,`rgba(255,255,255,${f})`);g.addColorStop(1,`rgba(255,255,255,${.7*f})`);c.fillStyle=g;c.fillRect(0,0,NW,NH)};
  const map=(c,cam,o={})=>{const s=cam.s,ox=360-cam.x*s,oy=cam.cy-cam.y*s,S=p=>p.map(q=>[q[0]*s+ox,q[1]*s+oy]),g=S(r.g);
   c.fillStyle=K.sea;c.fillRect(0,0,NW,NH);c.lineJoin=c.lineCap='round';
   if(o.k<1){const z=S(raw),i=Math.max(2,Math.round(z.length*o.k));smooth(c,z.slice(0,i));c.strokeStyle=K.coast;c.lineWidth=Math.max(6,s*.09);c.stroke();return}
@@ -642,10 +642,10 @@ function newsReel(r,plan,site){
  const lerpCam=(a,b,k)=>({x:a.x+(b.x-a.x)*k,y:a.y+(b.y-a.y)*k,s:a.s*(b.s/a.s)**k,cy:a.cy+(b.cy-a.cy)*k});
  function draw(c,t){c.setTransform(1,0,0,1,0,0);
   if(t<P)map(c,DRAWCAM,t>=DRAW?{}:{k:Math.min(.999,.03+.97*t/DRAW)});
-  else if(t<N){const u=t-P,i=u<FL[1]?0:1,v=u-FL[i],z=i?1.12:1.05;map(c,{...DRAWCAM,s:DRAWCAM.s*z});flash(c,i?560:170,i?380:760,v)}
-  else if(t<B){const u=t-N,sh=u<450?(1-u/450)*16:0,cam={...HOME,s:HOME.s*(1+.16*(1-eo(u/420))+u*.00003),x:HOME.x+Math.sin(u*.09)*sh/60,y:HOME.y+Math.cos(u*.11)*sh/60};map(c,cam);title(c,spring(u/420));bug(c,u);
+  else if(t<N){const u=t-P,i=FL.filter(q=>u>=q).length-1;map(c,DRAWCAM);flash(c,[170,560,360][i],[760,380,600][i],u-FL[i],i>1?230:125)}
+  else if(t<B){const u=t-N;map(c,HOME);title(c,spring(u/420));bug(c,u);
    plan.star.forEach((w,i)=>{const b=Math.max(0,Math.sin(u*.011+i*1.6));c.save();c.translate(i?600:118,880-b*b*26+(1-spring((u-120)/400))*240);c.rotate((i?-1:1)*.07);critter(c,CAST[w][0],b,false);c.restore()});
-   c.strokeStyle=K.red;c.globalAlpha=.9*Math.max(0,1-u/900);c.lineWidth=36;c.strokeRect(0,0,NW,NH);c.globalAlpha=1;lower(c,t,'속보',plan.hook,plan.sub,u/220);flash(c,360,600,u)}
+   c.strokeStyle=K.red;c.globalAlpha=.9*Math.max(0,1-u/900);c.lineWidth=36;c.strokeRect(0,0,NW,NH);c.globalAlpha=1;lower(c,t,'속보',plan.hook,plan.sub,u/220)}
   else if(t<D){const i=Math.floor((t-B)/CUT),u=(t-B)%CUT,q=plan.cuts[i],w=CAST[q.who],to={x:q.c[0],y:q.c[1],s:q.z,cy:q.wide||q.ghost||q.z<70?545:465},f=i?{x:(plan.cuts[i-1].c[0]+q.c[0])/2,y:(plan.cuts[i-1].c[1]+q.c[1])/2,s:80,cy:520}:HOME,cam=lerpCam(f,to,eo(u/480));cam.s*=1+u*.00003;
    const m=map(c,cam,{out:q.ghost||q.wide?0:eio((u-100)/450),blink:q.bad&&u%360<150?.45:1,ghost:q.ghost?c01((u-450)/200):0});
    if(q.rad&&u>420){c.strokeStyle=q.bad?K.red:'#1f8a5f';c.lineWidth=11;c.save();c.globalAlpha=c01((u-420)/120);const z=1+.6*(1-eo((u-420)/200));ringMark(c,m.X(q.c[0]),m.Y(q.c[1]),q.rad*cam.s*.8*z);c.restore();if(q.isle==='dok'&&q.bad||q.isle==='jeju'){c.font=`400 84px ${PEN}`;c.fillStyle=K.red;c.textAlign='center';c.textBaseline='middle';c.strokeStyle='#fff';c.lineWidth=12;c.strokeText('?',m.X(q.c[0]),m.Y(q.c[1]));c.fillText('?',m.X(q.c[0]),m.Y(q.c[1]))}}
@@ -675,8 +675,8 @@ function newsSound(out,T,r,plan,at){const N=[],o=(f,t,d,g,type='triangle',f2)=>{
  const Dm=[293.7,349.2,440],Bb=[233.1,293.7,349.2],Cc=[261.6,329.6,392],hi=[587.3,698.5,880];
  /* 그리는 동안은 평화롭게: 연필 소리와 콧노래 */
  for(let t=0;t<at.DRAW-60;t+=95)hiss(t,.085,.08,2600+((t*13)%900));[523.3,659.3,784,659.3,698.5,587.3,523.3,659.3,784,1046.5].forEach((f,i)=>o(f,i*262,.24,.07,'sine'));
- /* 파박: 두 번 터지고 세 번째 플래시와 함께 뉴스가 뜬다 */
- for(const z of[...at.FL.map(q=>at.P+q),at.N]){hiss(z,.035,.9,5200);hiss(z+55,.06,.7,2600);o(1900,z,.02,.2,'square')}
+ /* 파바박 */
+ for(const q of at.FL){const z=at.P+q;hiss(z,.035,.9,5200);hiss(z+50,.05,.7,2600);o(1900,z,.02,.2,'square')}
  const n0=at.N;boom(n0,.8);stab(n0,Dm,.3,.08);stab(n0+300,Dm,.12);stab(n0+450,Dm,.12);stab(n0+600,Bb,.4);stab(n0+1050,Cc,.4);stab(n0+1500,hi,.6,.05);
  /* 긴박한 배경음: 해명 인터뷰에서는 뚝 끊긴다 */
  const bed=(a,b,root)=>{for(let t=a,i=0;t<b;t+=125,i++){if(i%2===0)hiss(t,.03,.1,7000);if(i%4===0)o([root,root,root*.794,root*.891][(i>>4)%4],t,.2,.16,'triangle');o([4,6,8,6,4.76,6,8,9.5][i%8]*root,t,.09,.016,'sawtooth');if(i%8===4)hiss(t,.09,.14,1900)}};

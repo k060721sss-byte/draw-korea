@@ -1,7 +1,7 @@
 /* 퀴즈 숏츠 썸네일: OUT=폴더 node thumb.js. 글자와 그림은 프로필 격자(3:4)에서도 보이는 y 240~1680 안에 둔다 */
 const {chromium}=require('playwright'),fs=require('fs'),{execFileSync}=require('child_process'),D=__dirname,OUT=process.env.OUT||D+'/st';
 const GAME=require('os').tmpdir()+'/draw-korea-f6e6682.html';fs.writeFileSync(GAME,execFileSync('git',['-C',D,'show','f6e6682:index.html'],{maxBuffer:1e8}));
-const TH=[{k:0,t:.5,a:'진짜 한반도는',b:'몇 번일까?'}];
+const TH=[{k:1,t:6,a:'진짜 한반도는',b:'몇 번일까?'}];
 (async()=>{const b=await chromium.launch(),p=await b.newPage();p.on('pageerror',e=>console.log('ERR',e.message));await p.route('**/functions/v1/*',r=>r.abort());await p.goto('file://'+GAME);await p.waitForTimeout(400);
  await p.evaluate(()=>{tide++;document.body.innerHTML+=''}).catch(()=>{});for(const f of['shapes.js','reel.js','quiz.js'])await p.addScriptTag({content:fs.readFileSync(D+'/'+f,'utf8')});
  fs.mkdirSync(OUT,{recursive:true});

@@ -1,5 +1,5 @@
 /* node render.js still 0 1.2 … → st/*.jpg | node render.js all → fr/%04d.jpg, a.pcm */
-const {chromium}=require('playwright');const fs=require('fs'),path=require('path');const D=process.env.OUT||__dirname,mode=process.argv[2],F=60,HOOK=!!process.env.HOOK,END=HOOK?11.7:15;
+const {chromium}=require('playwright');const fs=require('fs'),path=require('path');const D=process.env.OUT||__dirname,mode=process.argv[2],F=60,HOOK=!!process.env.HOOK,END=HOOK?10.9:15;
 const clock=()=>{const P=performance,rn=P.now.bind(P),raf=self.requestAnimationFrame.bind(self),st=self.setTimeout.bind(self),ct=self.clearTimeout.bind(self);let on=false,v=0,id=1e6,R=[],S=[];
  P.now=()=>on?v:rn();self.requestAnimationFrame=f=>{if(!on)return raf(n=>on?R.push(f):f(n));R.push(f);return ++id};
  self.setTimeout=(f,d=0,...a)=>{if(!on)return st(f,d,...a);S.push({i:++id,at:v+d,f:()=>f(...a)});return id};self.clearTimeout=i=>{S=S.filter(s=>s.i!==i);ct(i)};

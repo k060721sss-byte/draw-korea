@@ -3,7 +3,7 @@
 게임 화면을 헤드리스 브라우저로 한 장씩 그려 1080×1920, 60fps mp4로 만든다. 게임 배포와는 상관없다.
 
 - `falling/`: 낙하 영상(23.8초). `quiz/`: 퀴즈 영상(21.2초)
-- `confident/`: 직접 그리는 영상(15초). 게임 화면을 가짜 시계로 돌리면서 포인터 입력으로 그리고, 게임의 `grade()`로 낙하·채점까지 간다. `OUT=작업폴더 sh make.sh`면 `$OUT/confident.mp4`까지 나온다. 앞에 `HOOK=1`을 붙이면 후킹 강화판(11.7초)이다. 아래 합치기는 필요 없다
+- `confident/`: 직접 그리는 영상(15초). 게임 화면을 가짜 시계로 돌리면서 포인터 입력으로 그리고, 게임의 `grade()`로 낙하·채점까지 간다. `OUT=작업폴더 sh make.sh`면 `$OUT/confident.mp4`까지 나온다. 앞에 `HOOK=1`을 붙이면 후킹 강화판(10.9초)이다. 아래 합치기는 필요 없다
 - `node render.js still 0 1 2` → `st/*.jpg`, `node render.js all` → `fr/%04d.jpg`와 소리 `a.pcm`(44100Hz, 16bit, 스테레오), `python3 sheet.py` → 확인용 모음 그림
 - 합치기: `ffmpeg -y -framerate 60 -i fr/%04d.jpg -f s16le -ar 44100 -ac 2 -i a.pcm -af "volume=3dB,alimiter=limit=0.8:level=false:attack=2:release=50" -c:v libx264 -crf 18 -pix_fmt yuv420p -c:a aac -b:a 192k -shortest -movflags +faststart OUT.mp4`
 

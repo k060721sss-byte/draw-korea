@@ -110,7 +110,7 @@ body.drop #bar,body.drop #hint{visibility:hidden}
 #rank b{font:400 30px/34px "Black Han Sans","Gothic A1",sans-serif;color:var(--red);margin-inline-end:8px;white-space:nowrap}
 #rank span{white-space:nowrap}
 #rank button{min-height:34px;padding:0 10px;font-size:15px;text-decoration:underline}
-/* 전국 랭킹: 1위는 금테·왕관·후광, 꼴찌는 삐딱한 종이에 도장 */
+/* 전국 랭킹: 1위는 금테·금관·후광, 꼴찌는 삐딱한 종이에 도장 */
 #hall{width:min(440px,94vw)}#hall h2{font:400 32px/1.1 "Black Han Sans","Gothic A1",sans-serif;margin:0 0 10px;text-align:center}
 #hall .seg{gap:0;flex-wrap:nowrap}#hall .seg button{min-height:46px;padding:0 8px}#hallS{margin:8px 0;color:var(--soft)}
 #hallL{list-style:none;margin:0 0 10px;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:10px;min-height:300px;align-content:start}
@@ -124,7 +124,7 @@ body.drop #bar,body.drop #hint{visibility:hidden}
 #hallL .win{background:light-dark(#ffe9a3,#5a430c)}#hallL .win::before{content:'';position:absolute;left:50%;top:45%;width:900px;height:900px;margin:-450px;background:repeating-conic-gradient(light-dark(#ffd34d,#8a6714) 0 9deg,transparent 9deg 18deg);animation:rays 60s linear infinite}
 #hallL .win .pic{border:8px solid transparent;border-radius:8px;box-shadow:0 5px 16px #0f253055;background:linear-gradient(var(--sea),var(--sea)) padding-box,linear-gradient(135deg,#fff6c2,#d4920b 30%,#ffe88f 52%,#b06f05 75%,#ffdc62) border-box}#hallL .win .no{background:linear-gradient(var(--paper),var(--paper)) padding-box,linear-gradient(135deg,#fff6c2,#d4920b 30%,#ffe88f 52%,#b06f05 75%,#ffdc62) border-box}
 #hallL .win .pic::after{content:'';position:absolute;inset:0;background:linear-gradient(110deg,transparent 40%,#ffffffa0 50%,transparent 60%);transform:translateX(-100%);animation:shine 4s ease-in-out .8s infinite}
-#hallL .crown{display:block;width:78px;margin:0 auto -14px;z-index:1;animation:crown .7s cubic-bezier(.3,1.5,.5,1) both}
+#hallL .crown{display:block;width:120px;margin:0 auto -16px;z-index:1;animation:crown .7s cubic-bezier(.3,1.5,.5,1) both}
 #hallL .sash{display:block;width:max-content;margin:-20px auto 2px;background:#cd2e3a;color:#fff;font:400 20px/1 "Black Han Sans","Gothic A1",sans-serif;padding:7px 26px;clip-path:polygon(0 0,100% 0,calc(100% - 10px) 50%,100% 100%,0 100%,10px 50%)}
 #hallL .win>i{position:absolute;top:-14px;width:8px;height:13px;border-radius:2px;opacity:0;animation:conf 2.6s linear 3}
 #hallL .lose .pic{border:3px dashed var(--ink);transform:rotate(-2.5deg);margin:8px auto 10px}
@@ -606,7 +606,8 @@ function showRank(){const q=res.rank;$('rank').innerHTML=`<b>${place(q)}</b> `+(
  $('bars').innerHTML='<div class="pot"><svg viewBox="0 0 30 28"><path d="M3 12h24v11a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5zM1 8.5h28v2.5H1zM13 5h4v3h-4z"/></svg></div>'+Array.from({length:10},(_,i)=>kid(i+1)).join('');$('bars').setAttribute('aria-label',pos)}
 
 /* 전국 랭킹: 지금 모드만. 여긴 우리 땅(잘 그린 5장)과 거긴 누구 땅(못 그린 5장). 얇은 빨간 선은 실제 해안선, 빨간 테두리는 이 브라우저에서 그린 것 */
-const CROWN='<svg class="crown" viewBox="0 0 78 50" aria-hidden="true"><path d="M7 44 3 14l19 13L39 4l17 23 19-13-4 30Z" fill="#ffd034" stroke="#0f2530" stroke-width="3.5" stroke-linejoin="round"/><path d="M8 37h62" stroke="#0f2530" stroke-width="2.5"/><circle cx="39" cy="27" r="5.5" fill="#cd2e3a"/><circle cx="21" cy="32" r="3.5" fill="#0047a0"/><circle cx="57" cy="32" r="3.5" fill="#0047a0"/></svg>';
+/* 신라 금관: 出자 세움장식 셋, 양옆 사슴뿔, 비취 */
+const CROWN='<svg class="crown" viewBox="-7 0 114 78" aria-hidden="true"><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M50 60V6M41.5 12v11h17V12M41.5 31v11h17V31M25 60V18M18 24v10h14V24M18 41v8h14v-8M75 60V18M68 24v10h14V24M68 41v8h14v-8M10 62C7 50 5 38-1 26M7 48-2 43M90 62C93 50 95 38 101 26M93 48 102 43" stroke="#0f2530" stroke-width="6.4"/><path d="M8 56Q50 66 92 56V68Q50 78 8 68Z" fill="#ffd034" stroke="#0f2530" stroke-width="3"/><path d="M50 60V6M41.5 12v11h17V12M41.5 31v11h17V31M25 60V18M18 24v10h14V24M18 41v8h14v-8M75 60V18M68 24v10h14V24M68 41v8h14v-8M10 62C7 50 5 38-1 26M7 48-2 43M90 62C93 50 95 38 101 26M93 48 102 43" stroke="#ffd034" stroke-width="3.2"/></g><path d="M8 56Q50 66 92 56V68Q50 78 8 68Z" fill="#ffd034" stroke="#0f2530" stroke-width="2.6" stroke-linejoin="round"/><g fill="#1f9d7a" stroke="#0f2530" stroke-width="1.6"><circle cx="50" cy="6" r="3.6"/><circle cx="25" cy="17" r="3.2"/><circle cx="75" cy="17" r="3.2"/><circle cx="-1" cy="25" r="3"/><circle cx="101" cy="25" r="3"/><circle cx="26" cy="66.5" r="2.6"/><circle cx="50" cy="69" r="3"/><circle cx="74" cy="66.5" r="2.6"/></g></svg>';
 let hallN=0,hallB=false;
 async function hall(b,w=false){const id=++hallN,L=$('hallL'),msg=h=>{L.className='';L.innerHTML=`<li class="msg">${h}</li>`};hallB=b;
  $('hallT').textContent=`${b?'눈 감고':'눈 뜨고'} 전국 랭킹`;$('hallS').textContent=w?'어느 나라인지 모르겠는 다섯 장':'누가 봐도 한반도인 다섯 장';$('hBest').setAttribute('aria-pressed',!w);$('hWorst').setAttribute('aria-pressed',w);msg('불러오는 중');if(!$('hall').open){$('hall').showModal();ev('top')}$('hall').scrollTop=0;

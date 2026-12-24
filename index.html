@@ -534,7 +534,7 @@ function report(){const r=res,l=r.like[0],out=[];
  if(r.ok&&r.score>=24)out.push(['v',pick(r.ok.r.good)]);
   // 다음 판정까지 얼마나. 동해에 점 하나는 독도로 치니 울릉도는 독도가 있을 때만 권한다
   const ni=TIER.findIndex(t=>r.score>=t[0])-1,nx=TIER[ni],isl=[['제주도',r.jeju,4-jp(r)],['독도',r.dok,3],['울릉도',r.ul||!r.dok,1]].filter(q=>!q[1]),one=nx&&isl.filter(q=>r.score+q[2]>=nx[0]).pop();$('next').hidden=!nx;
-  if(nx)$('next').innerHTML=one?`${one[0]}만 ${r.big&&one[0]==='제주도'?'제 크기로 그렸어도':'찍었어도'} <b>‘${nx[1]}’</b>${j(nx[1].replace(/[^가-힣]/g,''),'이었','였')}습니다.`:`<b>‘${nx[1]}’</b>까지 ${(nx[0]-r.score).toFixed(1)}%p 남았습니다.`;
+  if(nx)$('next').innerHTML=one?`${one[0]}만 ${r.big&&one[0]==='제주도'?'제 크기로 그렸어도':'찍었어도'} <b>‘${nx[1]}’</b>${j(nx[1].replace(/[^가-힣]/g,'').slice(-1),'이었','였').slice(1)}습니다.`:`<b>‘${nx[1]}’</b>까지 ${(nx[0]-r.score).toFixed(1)}%p 남았습니다.`;
  // 총평
  const ps=[...r.prov].sort((a,b)=>a.e-b.e),hi=ps[0],lo=ps[7],W_='수우'.includes(hi.g),L_='양가'.includes(lo.g),A_='수우'.includes(lo.g)&&!r.bad.length;
  const T1=W_&&L_?pick([`${j(hi.n,'은','는')} 잘 그렸는데 ${lo.n}에서 무너졌습니다.`,`${hi.n} 사람은 웃고 ${lo.n} 사람은 웁니다.`,`${hi.n} 출신이시죠? ${j(lo.n,'은','는')} 안 가 보셨고요.`]):W_&&!A_?pick([`${j(hi.n,'은','는')} 합격, ${j(lo.n,'은','는')} 보충 수업입니다.`,`${hi.n}에서 번 점수를 ${lo.n}에서 까먹었습니다.`,`다 좋은데 ${j(lo.n,'이','가')} 살짝 아쉽습니다.`]):W_?pick(['팔도 어디 하나 빠지는 데가 없습니다.','전국이 고르게 잘 나왔습니다.','트집 잡으려고 했는데 잡을 데가 별로 없습니다.']):L_?pick(['팔도가 다 같이 울고 있습니다.',`그나마 ${hi.n}가 제일 낫습니다.`,'전국 지리 선생님이 긴급회의 중입니다.']):pick(['전부 무난합니다. 무난한 게 제일 어렵죠.','크게 틀린 데도, 크게 맞은 데도 없습니다.']);

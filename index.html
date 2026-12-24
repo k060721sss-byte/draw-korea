@@ -100,21 +100,21 @@ button{transition:transform .15s,box-shadow .15s}button:active{transform:scale(.
 .done #stage{flex:none;height:min(118vw,68vh);height:min(118vw,68svh)}
 .done #cv{cursor:default;touch-action:auto}
 .done #bar{display:none}
-.done #rep{display:block;flex:1;padding:18px 18px 40px;transition:opacity .35s}
+.done #rep{display:block;flex:1;padding:16px 18px 24px;transition:opacity .35s}
 #rep h2{font:400 clamp(34px,9.6vw,48px)/1.05 "Black Han Sans","Gothic A1",sans-serif;margin:0 0 6px;word-break:keep-all;text-wrap:balance}
-#line{margin:0 0 16px;font-size:17px;font-weight:700;word-break:keep-all}
+#line{margin:0 0 8px;font-size:17px;font-weight:700;word-break:keep-all}
 #acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:8px}
-#acts .ln{padding:0 4px;font-size:16px}
+#acts .ln{padding:0 4px;font-size:16px}@media(max-width:340px){#acts .ln{font-size:14px}}
 #acts.two{grid-template-columns:1fr 1fr}
 #acts .go{grid-column:1/-1;min-height:56px;font-size:19px}
-#rank{margin:0 0 16px;min-height:34px;line-height:34px;font-weight:700;color:var(--soft)}
+#rank{margin:0 0 12px;min-height:34px;line-height:34px;font-weight:700;color:var(--soft)}
 #rank b{font:400 30px/34px "Black Han Sans","Gothic A1",sans-serif;color:var(--red);margin-inline-end:8px;white-space:nowrap}
 #rank span{white-space:nowrap}
 #rank button{min-height:34px;padding:0 10px;font-size:15px;text-decoration:underline}
-#next{text-wrap:balance;margin:-8px 0 22px;font-weight:700;line-height:1.45;word-break:keep-all}#next b{color:var(--red);font-weight:800}
-#dist{margin:0 0 22px;border-top:2px solid var(--ink);padding-top:14px}
-#distT{margin:0 0 18px;font-weight:700;color:var(--soft);line-height:1.35;word-break:keep-all}
-#distT b{display:block;font:400 clamp(38px,11vw,54px)/1.1 "Black Han Sans","Gothic A1",sans-serif;color:var(--red);margin-top:4px}
+#next{text-wrap:balance;margin:-8px 0 14px;font-weight:700;line-height:1.45;word-break:keep-all}#next b{color:var(--red);font-weight:800}
+#dist{margin:0 0 14px;border-top:2px solid var(--ink);padding-top:10px}
+#distT{margin:0 0 4px;font-weight:700;color:var(--soft);line-height:1.35;word-break:keep-all}
+#distT b{display:block;font:400 clamp(36px,10.4vw,50px)/1.1 "Black Han Sans","Gothic A1",sans-serif;color:var(--red);margin-top:2px}
 /* 급식 줄: 왼쪽이 배식대, 열 명 중 내 자리 하나만 빨갛다 */
 #bars{display:flex;align-items:flex-end;gap:3px;border-bottom:2px solid var(--ink);padding-top:26px}
 #bars>*{flex:1;min-width:0;position:relative}#bars svg{width:100%;display:block;fill:var(--sea);overflow:visible}
@@ -124,26 +124,26 @@ button{transition:transform .15s,box-shadow .15s}button:active{transform:scale(.
 #bars .me span{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);font-weight:800;font-size:16px;line-height:26px;color:var(--red);white-space:nowrap}
 #bars .me .r{left:auto;right:0;transform:none}#bars .me .l{left:0;transform:none}
 @keyframes me{50%{transform:translateY(-8%)}}
-#axis{display:flex;justify-content:space-between;font-size:14px;font-weight:700;color:var(--soft);margin-top:6px}
-#pen{list-style:none;margin:0 0 20px;padding:0;font:400 30px/1.08 "Nanum Pen Script","Gothic A1",cursive;color:var(--red);word-break:keep-all}
-#pen li{padding:7px 0 7px 30px;position:relative}
-#pen svg{position:absolute;left:0;top:10px;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
-h3{font:800 18px/1.3 "Gothic A1",sans-serif;margin:0 0 6px;border-top:2px solid var(--ink);padding-top:14px}
-#sum{margin:0 0 8px;font-weight:700;font-size:18px;line-height:1.45;word-break:keep-all}
-#prov{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px 0;margin:0 0 24px}
-#prov div{text-align:center;font-weight:700;font-size:15px;color:var(--soft)}#prov span{display:block}
-#prov b{font:400 50px/1 "Nanum Pen Script","Gothic A1",cursive;color:var(--ink)}#prov .low b{color:var(--red)}
-#pts{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px 12px;align-items:center;margin:0 0 22px;font-weight:700}
+#axis{display:flex;justify-content:space-between;font-size:14px;line-height:1.3;font-weight:700;color:var(--soft);margin-top:4px}
+#pen{list-style:none;margin:0 0 12px;padding:0;font:400 27px/1.05 "Nanum Pen Script","Gothic A1",cursive;color:var(--red);word-break:keep-all}
+#pen li{padding:4px 0 4px 28px;position:relative}
+#pen svg{position:absolute;left:0;top:7px;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+h3{font:800 18px/1.3 "Gothic A1",sans-serif;margin:0 0 4px;border-top:2px solid var(--ink);padding-top:10px}
+#sum{margin:0 0 4px;font-weight:700;font-size:17px;line-height:1.4;word-break:keep-all}
+#prov{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px 0;margin:0 0 12px}
+#prov div{text-align:center;font-weight:700;font-size:15px;line-height:1.3;color:var(--soft)}#prov span{display:block}
+#prov b{display:block;font:400 42px/.95 "Nanum Pen Script","Gothic A1",cursive;color:var(--ink)}#prov .low b{color:var(--red)}
+#pts{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 12px;align-items:center;margin:0 0 14px;font-weight:700;font-size:15px}
 #pts i{height:12px;background:var(--line);display:block;border-radius:2px;overflow:hidden}
 #pts i b{display:block;height:100%;background:var(--ink)}
 #pts em{font-style:normal;font-variant-numeric:tabular-nums;text-align:end}
 #pts .no{color:var(--red)}
-.duo{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 22px;border-top:2px solid var(--ink);padding-top:14px}
-.duo p{grid-column:1/-1;margin:0;font-weight:800;font-size:19px;line-height:1.35;word-break:keep-all}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;margin:0 0 12px;border-top:2px solid var(--ink);padding-top:10px}
+.duo p{grid-column:1/-1;margin:0;font-weight:800;font-size:18px;line-height:1.35;word-break:keep-all}
 .duo figure{margin:0;text-align:center;font-weight:700;font-size:15px}
-.duo canvas{width:100%;height:150px;display:block}
-#foot{display:flex;flex-wrap:wrap;gap:8px;align-items:center}#foot button{flex:1 1 130px}#foot a{flex:1 1 100%;text-align:center;padding:14px;color:var(--soft);font-weight:700}
-#hist{color:var(--soft);font-weight:700;margin:0 0 16px;font-size:15px}
+.duo canvas{width:100%;height:118px;display:block}
+#foot{display:flex;flex-wrap:wrap;gap:8px;align-items:center}#foot>*{flex:1 1 0;white-space:nowrap}#foot button{padding:0 4px;font-size:16px}#foot a{text-align:center;padding:12px 0;color:var(--soft);font-weight:700}
+#hist{color:var(--soft);font-weight:700;margin:0 0 10px;font-size:15px}
 dialog{border:0;padding:16px;background:var(--paper);color:var(--ink);border-radius:10px;width:min(420px,92vw);max-height:94vh}
 dialog::backdrop{background:#06202bcc}
 dialog video{width:100%;max-height:66vh;display:block;margin-bottom:10px;background:#06202b}

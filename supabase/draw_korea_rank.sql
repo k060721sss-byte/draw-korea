@@ -9,21 +9,16 @@ revoke all on public.draw_korea_rate, public.draw_korea_sig from public, anon, a
 -- 한도를 넘거나 수상하면 순위는 보여 주되 기록하지 않는다(rec=false).
 create or replace function public.draw_korea_rank(p_pid uuid, p_mode int, p_score int, p_ip text, p_sig text, p_ok boolean)
 returns jsonb language plpgsql security definer set search_path to '' as $$
-declare v_new boolean; v_ok boolean := coalesce(p_ok,false); v_n int; v_day int; v_owner uuid; v_old smallint; r jsonb;
-  v_ten timestamptz := to_timestamp(floor(extract(epoch from now())/600)*600); v_today timestamptz := date_trunc('day',now());
+declare v_new boolean; v_ok boolean := coalesce(p_ok,false); v_n int; v_owner uuid; v_old smallint; r jsonb;
+  v_ten timestamptz := to_timestamp(floor(extract(epoch from now())/600)*600);
 begin
   if p_pid is null or p_mode is null or p_mode not in (0,1) or p_score is null or p_score not between 0 and 1000 or p_ip is null or p_sig is null then
     raise exception 'bad input' using errcode = '22023';
   end if;
   v_new := not exists(select 1 from public.draw_korea_best where mode = p_mode and pid = p_pid);
-  if v_ok then -- 한 사람은 10분에 30번까지
-    insert into public.draw_korea_rate as q(k,t) values ('p:'||p_pid,v_ten) on conflict (k,t) do update set n = q.n+1 returning n into v_n;
-    v_ok := v_n <= 30;
-  end if;
-  if v_ok and v_new then -- 새 참가자는 한 인터넷에서 10분에 40명, 하루 300명까지
+  if v_ok and v_new then -- 기계가 가짜 참가자를 쏟아붓는 것만 막는다: 한 인터넷에서 새 참가자 10분에 1000명까지. 사람은 횟수 제한이 없다
     insert into public.draw_korea_rate as q(k,t) values ('i:'||p_ip,v_ten) on conflict (k,t) do update set n = q.n+1 returning n into v_n;
-    insert into public.draw_korea_rate as q(k,t) values ('d:'||p_ip,v_today) on conflict (k,t) do update set n = q.n+1 returning n into v_day;
-    v_ok := v_n <= 40 and v_day <= 300;
+    v_ok := v_n <= 1000;
   end if;
   if v_ok then -- 남이 이미 낸 그림과 똑같으면 복사한 것
     insert into public.draw_korea_sig(sig,pid) values (p_sig,p_pid) on conflict do nothing;

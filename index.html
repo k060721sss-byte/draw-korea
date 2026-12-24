@@ -237,7 +237,7 @@ dialog textarea{width:100%;font:500 16px/1.5 "Gothic A1",sans-serif;height:150px
 </div>
 <div id="load" role="status" aria-label="채점 중" hidden></div>
 <dialog id="dlg"><img id="dImg" alt="채점 결과 그림"><video id="dVid" controls playsinline loop hidden></video><span id="dBar" role="progressbar" aria-label="영상 만드는 중" hidden><i></i></span><p id="dP"></p><textarea id="dTxt" readonly hidden></textarea><div><button id="dGo" class="go">저장</button><button id="dX" class="ln">닫기</button></div></dialog>
-<dialog id="hall" aria-labelledby="hallT"><h2 id="hallT"></h2><div class="seg"><button id="hBest">토종 한국인</button><button id="hWorst">여권 검사</button></div><p id="hallS"></p><ol id="hallL" aria-live="polite"></ol><p>어느 쪽이든 5등 안에 들면 그림이 이름 없이 걸립니다.</p><div><button id="hX" class="ln">닫기</button></div></dialog>
+<dialog id="hall" aria-labelledby="hallT"><h2 id="hallT"></h2><div class="seg"><button id="hBest">단군 흐뭇</button><button id="hWorst">단군 오열</button></div><p id="hallS"></p><ol id="hallL" aria-live="polite"></ol><p>어느 쪽이든 5등 안에 들면 그림이 이름 없이 걸립니다.</p><div><button id="hX" class="ln">닫기</button></div></dialog>
 
 <script>
 /* ===== 지도 데이터: Natural Earth 1:10m (퍼블릭 도메인). 좌표 = x:(경도-127.5)·cos위도, y:38-위도 ===== */
@@ -605,18 +605,18 @@ function showRank(){const q=res.rank;$('rank').innerHTML=`<b>${place(q)}</b> `+(
  const kid=i=>{const m=i===me,f=m?(me<4?0:me<8?1:2):i<me?0:1;return`<div${m?' class="me"':''}>${m?`<span${me>7?' class="r"':me<4?' class="l"':''}>나, ${pos}</span>`:''}<svg viewBox="0 0 20 28"><circle cx="10" cy="7.5" r="7"/><path d="M1.5 28v-5a8.5 7.5 0 0 1 17 0v5z"/><circle class="e" cx="7.3" cy="6" r="1"/><circle class="e" cx="12.7" cy="6" r="1"/><path class="f" d="${F[f]}"/>${m&&f===2?'<path class="t" d="M5.5 8q-1.5 2.2 0 3 1.5-.8 0-3zM14.5 8q-1.5 2.2 0 3 1.5-.8 0-3z"/>':''}</svg></div>`};
  $('bars').innerHTML='<div class="pot"><svg viewBox="0 0 30 28"><path d="M3 12h24v11a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5zM1 8.5h28v2.5H1zM13 5h4v3h-4z"/></svg></div>'+Array.from({length:10},(_,i)=>kid(i+1)).join('');$('bars').setAttribute('aria-label',pos)}
 
-/* 전국 랭킹: 지금 모드만. 토종 한국인(잘 그린 5장)과 여권 검사(못 그린 5장). 얇은 빨간 선은 실제 해안선, 빨간 테두리는 이 브라우저에서 그린 것 */
+/* 전국 랭킹: 지금 모드만. 단군 흐뭇(잘 그린 5장)과 단군 오열(못 그린 5장). 얇은 빨간 선은 실제 해안선, 빨간 테두리는 이 브라우저에서 그린 것 */
 const CROWN='<svg class="crown" viewBox="0 0 78 50" aria-hidden="true"><path d="M7 44 3 14l19 13L39 4l17 23 19-13-4 30Z" fill="#ffd034" stroke="#0f2530" stroke-width="3.5" stroke-linejoin="round"/><path d="M8 37h62" stroke="#0f2530" stroke-width="2.5"/><circle cx="39" cy="27" r="5.5" fill="#cd2e3a"/><circle cx="21" cy="32" r="3.5" fill="#0047a0"/><circle cx="57" cy="32" r="3.5" fill="#0047a0"/></svg>';
 let hallN=0,hallB=false;
 async function hall(b,w=false){const id=++hallN,L=$('hallL'),msg=h=>{L.className='';L.innerHTML=`<li class="msg">${h}</li>`};hallB=b;
- $('hallT').textContent=`${b?'눈 감고':'눈 뜨고'} 전국 랭킹`;$('hallS').textContent=w?'한반도를 가장 못 그린 다섯 장':'한반도를 가장 잘 그린 다섯 장';$('hBest').setAttribute('aria-pressed',!w);$('hWorst').setAttribute('aria-pressed',w);msg('불러오는 중');if(!$('hall').open){$('hall').showModal();ev('top')}$('hall').scrollTop=0;
+ $('hallT').textContent=`${b?'눈 감고':'눈 뜨고'} 전국 랭킹`;$('hallS').textContent=w?'단군 할아버지가 못 본 척하신 다섯 장':'단군 할아버지가 액자에 걸어 둔 다섯 장';$('hBest').setAttribute('aria-pressed',!w);$('hWorst').setAttribute('aria-pressed',w);msg('불러오는 중');if(!$('hall').open){$('hall').showModal();ev('top')}$('hall').scrollTop=0;
  const ab=new AbortController(),to=setTimeout(()=>ab.abort(),8000);
  try{const q=await fetch(`${API}?mode=${b?1:0}${w?'&worst=1':''}`,{signal:ab.signal});if(!q.ok)throw 0;const{top}=await q.json();if(id!==hallN)return;if(!top.length){msg('아직 아무도 없습니다. 지금 그리면 1위예요.');return}
   const my=new Set(mem.top||[]),tie=k=>top.filter(t=>t.k===k).length>1,name=k=>w?k>1?`뒤에서 ${k}등`:tie(k)?'공동 꼴찌':'꼴찌':`${tie(k)?'공동 ':''}${k}위`;
   const conf=Array.from({length:14},(_,i)=>`<i style="left:${4+i*7}%;background:${['#cd2e3a','#0047a0','#fff','#f0932b'][i%4]};animation-delay:${(i*5%14)*.18}s"></i>`).join('');
   L.className=top.some(t=>t.d)?'':'bare';
   L.innerHTML=top.map((t,i)=>{const k=+t.k,me=t.id&&my.has(t.id),cls=[i?'':w?'big lose':'big win',!w&&i&&k<4&&k>1?'s'+k:'',me?'me':''].join(' ');
-   return`<li class="${cls}">${i||w?'':conf+CROWN}<div class="pic${t.d?'':' no'}">${t.d?`<canvas role="img" aria-label="${name(k)} 그림"></canvas>`:'그림 없음'}${me?'<em>나</em>':''}</div>${i?'':w?'<span class="stamp">입국<br>거부</span>':'<span class="sash">국가대표</span>'}<b>${name(k)}</b><span>${(t.s/10).toFixed(1)}%</span></li>`}).join('');
+   return`<li class="${cls}">${i||w?'':conf+CROWN}<div class="pic${t.d?'':' no'}">${t.d?`<canvas role="img" aria-label="${name(k)} 그림"></canvas>`:'그림 없음'}${me?'<em>나</em>':''}</div>${i?'':w?'<span class="stamp">호적<br>파임</span>':'<span class="sash">단군의 자랑</span>'}<b>${name(k)}</b><span>${(t.s/10).toFixed(1)}%</span></li>`}).join('');
   hallD=top.filter(t=>t.d).map(t=>t.d);hallPaint()}
  catch{if(id===hallN){msg('랭킹을 못 불러왔어요.<button>다시</button>');L.querySelector('button').onclick=()=>hall(b,w)}}finally{clearTimeout(to)}}
 let hallD=[];

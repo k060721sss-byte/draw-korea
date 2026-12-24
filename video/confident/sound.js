@@ -1,5 +1,5 @@
 /* 소리: 전부 합성. 낙하·채점 효과음은 게임의 beep·plop 값을 그대로 쓴다 */
-async function sound(){const SR=44100,L=15,o=new OfflineAudioContext(2,SR*L,SR),out=o.createGain(),lim=o.createDynamicsCompressor();lim.threshold.value=-9;lim.ratio.value=10;out.connect(lim).connect(o.destination);out.gain.value=1.5;
+async function sound(){const SR=44100,L=CUE.end,o=new OfflineAudioContext(2,Math.round(SR*L),SR),out=o.createGain(),lim=o.createDynamicsCompressor();lim.threshold.value=-9;lim.ratio.value=10;out.connect(lim).connect(o.destination);out.gain.value=1.5;
  let sd=7;const rnd=()=>(sd=sd*16807%2147483647)/2147483647,nb=o.createBuffer(1,SR,SR),nd=nb.getChannelData(0);for(let i=0;i<SR;i++)nd[i]=rnd()*2-1;
  const N=(f,t,d,g,ty='triangle',f2,a=.004)=>{const s=o.createOscillator(),q=o.createGain();s.type=ty;s.frequency.setValueAtTime(f,t);if(f2)s.frequency.exponentialRampToValueAtTime(f2,t+d);q.gain.setValueAtTime(.0001,t);q.gain.exponentialRampToValueAtTime(g,t+a);q.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(q).connect(out);s.start(t);s.stop(t+d+.02)};
  const H=(t,d,g,f,f2,Q=.8)=>{const s=o.createBufferSource(),b=o.createBiquadFilter(),q=o.createGain();s.buffer=nb;s.loop=true;b.type='bandpass';b.Q.value=Q;b.frequency.setValueAtTime(f,t);if(f2)b.frequency.exponentialRampToValueAtTime(f2,t+d);q.gain.setValueAtTime(g,t);q.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(b).connect(q).connect(out);s.start(t,rnd()*.5);s.stop(t+d+.02)};
@@ -20,7 +20,7 @@ async function sound(){const SR=44100,L=15,o=new OfflineAudioContext(2,SR*L,SR),
  for(let i=0;i<3;i++)H(CUE.out[1]+i*.15,.09,.24,2600,1500);
  for(let i=0;i<9;i++){const u=1-(1-i/9)**.45;N(700+i*35,CUE.num[0]+u*(CUE.num[1]-CUE.num[0]),.03,.09,'square')}N(392,CUE.num[1],.4,.16,'triangle');N(311.1,CUE.num[1]+.01,.45,.12,'triangle');
  H(CUE.lab,.14,.2,2700,1700);{const t=CUE.stamp[1]-.02;N(120,t,.32,.95,'sine',42);H(t,.1,.5,800,300);H(t,.03,.25,3000)}H(CUE.rise[0]+.05,.28,.09,700,1800);
- for(let i=0;i<4;i++)i<3?N(480,14+i*.13,.07,.13,'sine',430):N(520,14.39,.2,.15,'sine',800);
+ for(let i=0;i<4;i++)i<3?N(480,CUE.ask+i*.13,.07,.13,'sine',430):N(520,CUE.ask+.39,.2,.15,'sine',800);
  const b=await o.startRendering(),n=b.length,v=new Int16Array(n*2);for(let c=0;c<2;c++){const d=b.getChannelData(c);for(let i=0;i<n;i++)v[i*2+c]=Math.max(-1,Math.min(1,d[i]*.9*Math.min(1,(n-i)/800)))*32767}
  let s='';const u=new Uint8Array(v.buffer);for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)}
 /* 소리에 쓸 생존 여부도 같은 그림을 채점해서 얻는다 */

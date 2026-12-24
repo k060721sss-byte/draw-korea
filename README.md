@@ -26,7 +26,7 @@
 - 인앱 브라우저: 카톡이나 안드로이드 인앱에서 저장이 막히면 그림을 주소(`?my=...`)에 담아 바깥 브라우저로 연다
 - 그림(1080×1350) 저장
 - 뉴스 영상(720×1280, 약 23초): 그리는 과정을 보여 주다가 완성되는 순간 플래시가 터지고, 틀린 곳이 속보가 되고 그 동네 캐릭터가 인터뷰하고 그린 사람이 해명한다. 이어서 거짓말 탐지기가 점수를 내고, 점수에 따라 연행, 출국, 두부 석방, 헹가래로 끝난다. 대본은 채점 결과로 만들고(`LOCAL`, `ISLE`, `newsPlan`), 그림(`critter`)과 소리(`newsSound`)도 전부 코드로 그리고 합성한다
-- 전국 순위: Supabase 함수 `draw_korea_submit`. 채점할 때 임의 번호, 모드, 점수만 보낸다
+- 전국 순위: Supabase 함수 `draw-korea-rank`(`supabase/`). 임의 번호, 모드, 그린 선을 보내면 서버가 같은 코드로 다시 채점해 그 점수만 올린다. 정답을 베낀 좌표, 남의 그림 복사, 짧은 시간에 몰아 올리기는 순위만 보여 주고 기록하지 않는다. 그림은 저장하지 않는다. 채점 기준을 바꾸면 `node supabase/build.mjs`를 돌리고 함수를 다시 배포한다
 - 방문자 집계: `5bunman.kr`에서만 켜진다. 이벤트는 `korea_start`, `korea_grade`, `korea_share`, `korea_save_image`, `korea_save_video`, `korea_challenge_open`, `korea_open_browser`
 
 ## 배포할 때

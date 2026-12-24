@@ -352,7 +352,7 @@ function tidy(s){if(s.length<8||!isOpen(s))return s;const n=400,q=resample(s,n,f
 let flow=0;
 function ripples(){cx.strokeStyle=C.grid;cx.lineWidth=2.5;cx.lineCap='round';
  const no=phase==='start'?['h1>span','#how','#modes'].flatMap(q=>[...document.querySelectorAll(q)].map(e=>e.getBoundingClientRect())):[],n=Math.ceil((W+80)/220),span=n*220;
- for(let y=70,r=0;y<H;y+=118,r++)for(let i=0;i<n;i++){const x=(r%2?150:40)+i*220,a=(x+(x*7+y*13)%46+flow*(22+r%3*6)+40)%span-40,b=y+(x*3+y*5)%34+Math.sin(flow*1.3+x+r)*3*Math.min(1,flow);
+ for(let y=70,r=0;y<H;y+=118,r++)for(let i=0;i<n;i++){const x=(r%2?150:40)+i*220,a=(x+(x*7+y*13)%46+flow*(30+r%3*8)+40)%span-40,b=y+(x*3+y*5)%34+Math.sin(flow*1.7+x+r)*3*Math.min(1,flow);
   let o=1;for(const t of no)o=Math.min(o,Math.hypot(Math.max(t.left-a-36,a-4-t.right,0),Math.max(t.top-b-9,b-9-t.bottom,0))/28);
   if(o<=0)continue;cx.globalAlpha=o;cx.beginPath();cx.moveTo(a,b);cx.quadraticCurveTo(a+8,b-9,a+16,b);cx.quadraticCurveTo(a+24,b+9,a+32,b);cx.stroke()}
  cx.globalAlpha=1}

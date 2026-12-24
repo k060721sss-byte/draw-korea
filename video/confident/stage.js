@@ -1,8 +1,8 @@
 /* 게임 화면 위에서 돌아가는 연출: 실제 포인터 입력으로 그리고, 게임의 grade()로 낙하·채점까지 간다. t는 초 */
 (()=>{
-/* HOOK: 후킹 강화판(12.7초). 북쪽 윤곽까지 그려진 데서 시작하고 더 빨리 긋는다 */
-const HK=!!self.HOOK,T=HK?{up:4.6,tap:5.54,grade:5.7,line:1.25,perfect:4.75,res:7.7,ask:11.7,end:12.7}:{up:6.85,tap:7.84,grade:8,line:1,perfect:7,res:10,ask:14,end:15};
-const MAP={x:166,y:350,s:49}; // 그리는 자리(css px, 360×640)
+/* HOOK: 후킹 강화판(12.7초). 위에 고정 제목을 두고, 북쪽 윤곽까지 그려진 데서 시작해 더 빨리 긋는다 */
+const HK=!!self.HOOK,T=HK?{up:4.6,tap:5.54,grade:5.7,line:0,perfect:4.75,res:7.7,ask:11.7,end:12.7}:{up:6.85,tap:7.84,grade:8,line:1,perfect:7,res:10,ask:14,end:15};
+const BAND=HK?80:0,MAP=HK?{x:158,y:357,s:48}:{x:166,y:350,s:49}; // 그리는 자리(css px, 360×640)
 let RND=0;Math.random=()=>RND;
 const kf=(t,a,b)=>c01((t-a)/(b-a));
 /* 손의 속도: 굽은 데서 느려지고 곧은 데서 빨라진다(2/3 법칙) + 약한 손떨림 */
@@ -19,25 +19,25 @@ const steps=t=>({mv:eio(kf(t,R,R+.32)),out:eio(kf(t,...K.out)),isl:t<K.out[1]?0:
 const paint0=paint;paint=function(){if(phase==='done'&&NOW>=0)paintMap(cx,W,H,steps(NOW),false);else paint0()};
 
 /* 낙하: 앱 상단 메뉴에 ‘생존’ 글자가 가리지 않게 화면만 살짝 내리고, 독도에만 이름을 적는다 */
-const drop0=dropPaint,LOW=38;dropPaint=function(r,p,t,rg){const h=H,k=eo(t/230);cx.fillStyle=C.sea;cx.fillRect(0,0,W,h);H=h-LOW;cx.save();cx.translate(0,LOW*k);drop0(r,p,t,rg);cx.restore();H=h;
+const drop0=dropPaint,LOW=HK?0:38;dropPaint=function(r,p,t,rg){const h=H,k=eo(t/230);cx.fillStyle=C.sea;cx.fillRect(0,0,W,h);H=h-LOW;cx.save();cx.translate(0,LOW*k);drop0(r,p,t,rg);cx.restore();H=h;
  const v=t-DOKT;if(v>0){const b=box(r.g),l=Math.min(-3.1,b.x-.2),X=Math.max(4.6,b.x+b.w+.2,DOK[0]+1.1),u=Math.min(-5.1,b.y-.4),d=Math.max(5.3,b.y+b.h+.2),HH=h-LOW,top=Math.min(118,HH*.17),s=Math.min(W/(X-l),(HH-top-14)/(d-u)),x=DOK[0]*s+W/2-(l+X)/2*s,y=DOK[1]*s+top+(HH-top-14)/2-(u+d)/2*s+LOW+s*.72,q=spring(v/220);
   cx.save();cx.translate(x,y);cx.scale(q,q);cx.font='400 21px "Black Han Sans"';cx.textAlign='center';cx.textBaseline='middle';cx.lineJoin='round';cx.lineWidth=5;cx.strokeStyle=INK;cx.strokeText('독도',0,0);cx.fillStyle='#fff';cx.fillText('독도',0,0);cx.restore()}};
 const plan0=dropPlan;
 dropPlan=r=>{RND=0;return plan0(r)};
 
 /* 자막 */
-const CAPS=[[0,T.line,'한국인 22년차',50],[T.line,T.up+.15,'이건 눈 감고도 그리지',36],[T.perfect,T.grade,'완벽',56],[T.ask,99,'...\u2005?',50]];
+const CAPS=[...(HK?[]:[[0,T.line,'한국인 22년차',50]]),[T.line,T.up+(HK?0:.15),'이건 눈 감고도 그리지',36],[T.perfect,T.grade,'완벽',56],[T.ask,99,'...\u2005?',50]];
 const cap=document.createElement('div');cap.style.cssText='position:fixed;left:0;right:0;top:112px;height:0;z-index:9;display:flex;align-items:center;justify-content:center;pointer-events:none;white-space:nowrap;font-family:"Black Han Sans";color:#fff;-webkit-text-stroke:11px #0f2530;paint-order:stroke fill;line-height:1';
 document.body.append(cap);
-const sub=cap.cloneNode();sub.style.top='127px';sub.style.fontSize='30px';sub.style.webkitTextStrokeWidth='8px';sub.textContent='한반도 그리기';sub.hidden=true;document.body.append(sub);
-const css=document.createElement('style');css.textContent='#rank{display:none}#stage.full{height:100vh!important}#next{margin-top:0!important}';document.head.append(css);
+if(HK){const b=document.createElement('div');b.style.cssText=`position:fixed;left:0;right:0;top:0;height:${BAND}px;padding-top:26px;z-index:8;background:#0f2530;color:#fff;display:flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;font:400 29px/1 "Black Han Sans"`;b.innerHTML='<span style="color:#fff2bd">한국인 22년차</span><span>한반도 그리기</span>';document.body.append(b)}
+const css=document.createElement('style');css.textContent=(HK?`body{padding-top:${BAND}px}`:'')+'#rank{display:none}#stage.full{height:100vh!important}#next{margin-top:0!important}';document.head.append(css);
 const once={},one=(k,f)=>{if(!once[k]){once[k]=1;f()}};
 function drive(t){NOW=t;
  if(t<=T.up){if(cur)fire('pointermove',handAt(t))}
  else one('up',()=>{fire('pointermove',HANDPATH(1));RND=.99;fire('pointerup',HANDPATH(1));RND=0});
  if(t>=T.tap)one('tap',()=>{$('bar').querySelector('.go').style.transform='scale(.93)'});
- if(t>=T.grade)one('grade',()=>{$('bar').querySelector('.go').style.transform='';$('stage').style.height='100vh';RND=.99;grade();RND=0});
- if(phase==='done'){const st=$('stage'),q=eo(kf(t,...K.rise)),end=Math.min(1.18*innerWidth,.68*innerHeight),h=innerHeight+(end-innerHeight)*q;if(once.h!==h){once.h=h;st.style.height=h+'px';size()}else paint()}
- const c=CAPS.find(c=>t>=c[0]&&t<c[1]);cap.hidden=!c;if(!c)sub.hidden=true;if(c){const q=c[0]===0||c[0]===T.ask?1:spring((t-c[0])/.28);cap.textContent=c[0]===T.ask?(n=>n>3?c[2]:c[2].slice(0,n))(1+Math.floor((t-T.ask)/.13)):c[2];cap.style.fontSize=c[3]+'px';sub.hidden=!(HK&&c[0]===0);cap.style.transform=`scale(${q})`;cap.style.top=c[0]===T.ask?'54px':HK&&c[0]===0?'78px':'114px';cap.style.left=c[0]===T.ask?'34px':'0';cap.style.justifyContent=c[0]===T.ask?'flex-start':'center'}}
+ if(t>=T.grade)one('grade',()=>{$('bar').querySelector('.go').style.transform='';$('stage').style.height=innerHeight-BAND+'px';RND=.99;grade();RND=0});
+ if(phase==='done'){const st=$('stage'),q=eo(kf(t,...K.rise)),full=innerHeight-BAND,end=HK?365:Math.min(1.18*innerWidth,.68*innerHeight),h=full+(end-full)*q;if(once.h!==h){once.h=h;st.style.height=h+'px';size()}else paint()}
+ const c=CAPS.find(c=>t>=c[0]&&t<c[1]);cap.hidden=!c;if(c){const q=c[0]===0||c[0]===T.ask?1:spring((t-c[0])/.28);cap.textContent=c[0]===T.ask?(n=>n>3?c[2]:c[2].slice(0,n))(1+Math.floor((t-T.ask)/.13)):c[2];cap.style.fontSize=c[3]+'px';cap.style.transform=`scale(${q})`;const pf=HK&&c[0]===T.perfect;cap.style.top=c[0]===T.ask?BAND+(HK?46:54)+'px':pf?'312px':HK?'124px':'114px';cap.style.left=c[0]===T.ask?'34px':pf?'212px':'0';cap.style.justifyContent=c[0]===T.ask?'flex-start':'center'}}
 
 Object.assign(self,{drive,fire,HANDPATH,handAt,PRE,plan0,CUE:{...T,...K}})})();

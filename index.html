@@ -324,11 +324,13 @@ const pick=(a,k='')=>{let i=Math.floor(Math.random()*a.length);if(a.length>1&&la
 /* 팔도 성적 */
 const DO=[['함경도',['함경도']],['평안도',['압록강','신의주','평양 앞바다']],['황해도',['황해도']],['강원도',['강릉','원산']],['경기도',['인천']],['충청도',['태안']],['전라도',['목포','여수']],['경상도',['부산','포항']]];
 const mark=e=>e<.13?'수':e<.22?'우':e<.33?'미':e<.48?'양':'가';
+/* 오른쪽 허리가 위아래보다 얼마나 들어갔나. 자리가 조금 어긋나도 들어간 모양이 있으면 원산만을 그린 것으로 친다 */
+const dent=p=>{const n=50,y0=-3.6,dy=.1,e=spans(p,y0,dy,n).map(r=>r.length?r[r.length-1]:-9),hi=(a,b)=>Math.max(...e.slice(a,b));let d=0;for(let i=12;i<32;i++)if(e[i]>-9)d=Math.max(d,Math.min(hi(0,i),hi(i+1,n))-e[i]);return d},BAY=dent(REFS)*.4;
 function judge(poly,extra){
  const{b,g,ex,eggs,jeju,big,ul,dok,junk,body,score}=tally(poly,extra);
  // 지역 첨삭
  const gs=thin(resample(g,300),160),rs=REG.map(r=>{let m=0,o=0,n=0;for(let x=-r.r;x<=r.r;x+=r.r/7)for(let y=-r.r;y<=r.r;y+=r.r/7){if(x*x+y*y>r.r*r.r)continue;n++;const a=inside(REFS,r.c[0]+x,r.c[1]+y),u=inside(gs,r.c[0]+x,r.c[1]+y);if(a&&!u)m++;if(u&&!a)o++}return{r,m:m/n,o:o/n,w:Math.max(m,o)/n*Math.sqrt(r.r)}});
- const bad=rs.filter(q=>Math.max(q.m,q.o)>.17).sort((a,b)=>b.w-a.w).slice(0,3).map(q=>({r:q.r,t:(z=>[z[0],pick(z.slice(1))])(q.m>=q.o?q.r.miss:q.r.over)}));
+ const bay=dent(g)>=BAY,bad=rs.filter(q=>Math.max(q.m,q.o)>.17&&!(bay&&q.r.n==='원산'&&q.o>q.m)).sort((a,b)=>b.w-a.w).slice(0,3).map(q=>({r:q.r,t:(z=>[z[0],pick(z.slice(1))])(q.m>=q.o?q.r.miss:q.r.over)}));
  const ok=rs.filter(q=>q.m+q.o<.12).sort((a,b)=>(a.m+a.o)-(b.m+b.o))[0];
  const rot=(q,d)=>{const a=d*Math.PI/180,x=Math.cos(a),y=Math.sin(a);return q.map(p=>[p[0]*x-p[1]*y,p[0]*y+p[1]*x])},gl=thin(gs,60),b0=fit(gl,TK,5).iou;let tilt=0,tb=b0+.04;if(b.iou>.45)for(const d of[-24,-16,-10,10,16,24]){const v=fit(rot(gl,d),TK,5).iou;if(v>tb){tb=v;tilt=-d}}
  const u=box(g),R=box(REFS),asp=(u.w/u.h)/(R.w/R.h);
@@ -573,7 +575,7 @@ const MEAL=[[1,'돈가스 세 장'],[10,'돈가스 두 장'],[30,'돈가스 한 
 const spot=q=>q.k===1?1:q.k===q.n?100:Math.max(1,Math.min(99,Math.ceil(q.p))),meal=q=>MEAL.find(m=>spot(q)<=m[0])[1];
 function showRank(){const q=res.rank;$('rank').innerHTML=`<b>${rankWord(q)}</b> `+(q.n<2?'<span>전국에서 처음입니다</span>':q.n<20?'':`<span>${num(q.n)}명 중 ${num(q.k)}등</span>`);
  $('dist').hidden=false;
- const at=spot(q),me=Math.ceil(at/10),w=meal(q),pos=q.n<100?`${q.n}명 중 ${q.k}번째`:`100명 중 ${at}번째`,F=['M6.5 8.5q3.5 3.5 7 0','M7 9.5h6','M6.5 10.5q3.5-3.5 7 0'];
+ const at=spot(q),me=Math.ceil(at/10),w=meal(q),pos=`100명 중 ${at}번째`,F=['M6.5 8.5q3.5 3.5 7 0','M7 9.5h6','M6.5 10.5q3.5-3.5 7 0'];
  $('distT').innerHTML=`전국 급식 줄로 치면<b>${w}${at===100?'':' 받음'}</b>`;
  const kid=i=>{const m=i===me,f=m?(me<4?0:me<8?1:2):i<me?0:1;return`<div${m?' class="me"':''}>${m?`<span${me>7?' class="r"':me<4?' class="l"':''}>나, ${pos}</span>`:''}<svg viewBox="0 0 20 28"><circle cx="10" cy="7.5" r="7"/><path d="M1.5 28v-5a8.5 7.5 0 0 1 17 0v5z"/><circle class="e" cx="7.3" cy="6" r="1"/><circle class="e" cx="12.7" cy="6" r="1"/><path class="f" d="${F[f]}"/>${m&&f===2?'<path class="t" d="M5.5 8q-1.5 2.2 0 3 1.5-.8 0-3zM14.5 8q-1.5 2.2 0 3 1.5-.8 0-3z"/>':''}</svg></div>`};
  $('bars').innerHTML='<div class="pot"><svg viewBox="0 0 30 28"><path d="M3 12h24v11a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5zM1 8.5h28v2.5H1zM13 5h4v3h-4z"/></svg></div>'+Array.from({length:10},(_,i)=>kid(i+1)).join('');$('bars').setAttribute('aria-label',pos)}

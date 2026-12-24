@@ -45,7 +45,7 @@ returns jsonb language sql stable security definer set search_path to '' as $$ s
 revoke all on function public.draw_korea_submit(uuid,int,int) from public, anon, authenticated;
 grant execute on function public.draw_korea_submit(uuid,int,int) to anon;
 
--- 순위표에 거는 그림. 모드마다 점수 높은 10장만 남기고 나머지는 지운다. d: {"g":[본토 좌표×100],"i":[섬 x,y,반지름×100]}
+-- 순위표에 거는 그림. 모드마다 점수가 가장 높은 5장과 가장 낮은 5장만 남기고 나머지는 지운다. d: {"g":[본토 좌표×100],"i":[섬 x,y,반지름×100]}
 create table if not exists public.draw_korea_top(
   id bigint generated always as identity primary key, mode smallint not null check (mode in (0,1)), score smallint not null check (score between 0 and 1000),
   d jsonb not null, at timestamptz not null default now());
@@ -53,20 +53,22 @@ create index if not exists draw_korea_top_i on public.draw_korea_top(mode, score
 alter table public.draw_korea_top enable row level security;
 revoke all on public.draw_korea_top from public, anon, authenticated;
 
--- 10위까지. k: 순위(동점은 같은 순위), s: 점수×10, id·d: 그림(그림을 남기기 전의 기록은 null)
-create or replace function public.draw_korea_top10(p_mode int)
+-- 잘 그린 5장(p_worst=false)이나 못 그린 5장(true). k: 그쪽 끝에서 센 순위(동점은 같은 순위), s: 점수×10, id·d: 그림(없으면 null)
+-- 동점이면 잘 그린 쪽은 먼저 그린 사람, 못 그린 쪽은 나중에 그린 사람이 앞
+create or replace function public.draw_korea_board(p_mode int, p_worst boolean default false)
 returns jsonb language sql stable security definer set search_path to '' as $$
-  with h as (select s, n, sum(n) over (order by s desc) - n as above from public.draw_korea_hist where mode = p_mode and n > 0 order by s desc limit 10),
-  t as (select id, score, d, row_number() over (partition by score order by id) as i from public.draw_korea_top where mode = p_mode),
-  e as (select h.s, h.above + 1 as k, g.i, t.id, t.d from h cross join lateral generate_series(1, least(h.n, 10)) as g(i)
-    left join t on t.score = h.s and t.i = g.i order by h.s desc, g.i limit 10)
+  with h as (select s, n, x, sum(n) over (order by x) - n as ahead
+      from (select s, n, case when p_worst then s else -s end as x from public.draw_korea_hist where mode = p_mode and n > 0) q order by x limit 5),
+  t as (select id, score, d, row_number() over (partition by score order by case when p_worst then -id else id end) as i from public.draw_korea_top where mode = p_mode),
+  e as (select h.s, h.x, h.ahead + 1 as k, g.i, t.id, t.d from h cross join lateral generate_series(1, least(h.n, 5)) as g(i)
+    left join t on t.score = h.s and t.i = g.i order by h.x, g.i limit 5)
   select jsonb_build_object('n', (select coalesce(sum(n),0) from public.draw_korea_hist where mode = p_mode),
-    'top', coalesce((select jsonb_agg(jsonb_build_object('k',k,'s',s,'id',id,'d',d) order by s desc, i) from e), '[]'::jsonb));
+    'top', coalesce((select jsonb_agg(jsonb_build_object('k',k,'s',s,'id',id,'d',d) order by x, i) from e), '[]'::jsonb));
 $$;
-revoke all on function public.draw_korea_top10(int) from public, anon, authenticated;
-grant execute on function public.draw_korea_top10(int) to service_role;
+revoke all on function public.draw_korea_board(int,boolean) from public, anon, authenticated;
+grant execute on function public.draw_korea_board(int,boolean) to service_role;
 
--- p_draw: 순위표에 걸 그림. 10위 안이면 남기고 그 번호(top)를 돌려준다.
+-- p_draw: 순위표에 걸 그림. 양쪽 5등 안이면 남기고 그 번호(top)를 돌려준다.
 -- p_ip: 날마다 바뀌는 IP 해시, p_sig: 그림 해시, p_ok: 손으로 그린 것으로 보이는가.
 -- 한도를 넘거나 수상하면 순위는 보여 주되 기록하지 않는다(rec=false).
 drop function if exists public.draw_korea_rank(uuid,int,int,text,text,boolean);
@@ -94,10 +96,11 @@ begin
   end if;
   if v_ok and v_first then
     r := public.draw_korea_record(p_pid,p_mode,p_score) || '{"rec":true}';
-    if p_draw is not null and (r->>'above')::bigint < 10 then
+    if p_draw is not null then
       insert into public.draw_korea_top(mode,score,d) values (p_mode,p_score,p_draw) returning id into v_top;
       delete from public.draw_korea_top where mode = p_mode and id not in
-        (select id from public.draw_korea_top where mode = p_mode order by score desc, id limit 10);
+        ((select id from public.draw_korea_top where mode = p_mode order by score desc, id limit 5) union
+         (select id from public.draw_korea_top where mode = p_mode order by score, id desc limit 5));
       if exists (select 1 from public.draw_korea_top where id = v_top) then r := r || jsonb_build_object('top', v_top); end if;
     end if;
     return r;

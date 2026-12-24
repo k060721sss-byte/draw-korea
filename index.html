@@ -102,23 +102,39 @@ body.drop #bar,body.drop #hint{visibility:hidden}
 .done #rep{display:block;flex:1;padding:16px 18px 24px;transition:opacity .35s}
 #rep h2{font:400 clamp(34px,9.6vw,48px)/1.05 "Black Han Sans","Gothic A1",sans-serif;margin:0 0 6px;word-break:keep-all;text-wrap:balance}
 #line{margin:0 0 8px;font-size:17px;font-weight:700;word-break:keep-all}
-#acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:8px}
+#acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:8px}
 #acts .ln{padding:0 4px;font-size:16px}@media(max-width:340px){#acts .ln{font-size:14px}}
-#acts.two{grid-template-columns:1fr 1fr}
+#acts.odd{grid-template-columns:repeat(3,minmax(0,1fr))}
 #acts .go{grid-column:1/-1;min-height:56px;font-size:19px}
 #rank{margin:0 0 12px;min-height:34px;line-height:34px;font-weight:700;color:var(--soft)}
 #rank b{font:400 30px/34px "Black Han Sans","Gothic A1",sans-serif;color:var(--red);margin-inline-end:8px;white-space:nowrap}
 #rank span{white-space:nowrap}
 #rank button{min-height:34px;padding:0 10px;font-size:15px;text-decoration:underline}
-#hall{width:min(460px,94vw)}#hall h2{font:400 34px/1.1 "Black Han Sans","Gothic A1",sans-serif;margin:0 0 10px;text-align:center}
-#hall .seg{gap:0;flex-wrap:nowrap;margin-bottom:10px}#hall .seg button{min-height:44px}
-#hallL{list-style:none;margin:0 0 10px;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 8px;min-height:240px;align-content:start}
-#hallL li{text-align:center;font-weight:800;font-size:15px;line-height:1.3;font-variant-numeric:tabular-nums}#hallL .big{grid-column:1/-1;font-size:19px}
-#hallL b{font:400 18px/1.3 "Black Han Sans","Gothic A1",sans-serif;color:var(--red);margin-right:5px;white-space:nowrap}#hallL .big b{font-size:26px}
-#hallL .pic{display:grid;place-items:center;aspect-ratio:4/5;border-radius:6px;overflow:hidden;background:var(--sea);margin-bottom:3px;font-size:14px;color:var(--soft)}#hallL .big .pic{height:min(300px,38vh);margin-inline:auto}
-#hallL.bare .pic{aspect-ratio:auto;height:52px}#hallL .pic.no{background:none;box-shadow:inset 0 0 0 2px var(--line)}
-#hallL .me .pic{outline:4px solid var(--red)}#hallL canvas{width:100%;height:100%;display:block}
-#hallL .msg{grid-column:1/-1;padding:80px 0;text-wrap:balance;word-break:keep-all}#hall p{text-wrap:balance}#hallL .msg button{text-decoration:underline}
+/* 전국 랭킹: 1위는 금테·왕관·후광, 꼴찌는 삐딱한 종이에 도장 */
+#hall{width:min(440px,94vw)}#hall h2{font:400 32px/1.1 "Black Han Sans","Gothic A1",sans-serif;margin:0 0 10px;text-align:center}
+#hall .seg{gap:0;flex-wrap:nowrap}#hall .seg button{min-height:46px;padding:0 8px}#hallS{margin:8px 0;color:var(--soft)}
+#hallL{list-style:none;margin:0 0 10px;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:10px;min-height:300px;align-content:start}
+#hallL li{position:relative;text-align:center;font-weight:800;font-size:16px;line-height:1.3;font-variant-numeric:tabular-nums}
+#hallL b{font:400 19px/1.3 "Black Han Sans","Gothic A1",sans-serif;color:var(--red);margin-right:5px;white-space:nowrap}
+#hallL .pic{position:relative;display:grid;place-items:center;height:128px;border-radius:6px;overflow:hidden;background:var(--sea);margin-bottom:3px;font-size:14px;color:var(--soft)}#hallL canvas{width:100%;height:100%;display:block}
+#hallL .no{background:none;box-shadow:inset 0 0 0 2px var(--line)}#hallL.bare li:not(.big) .pic{height:52px}
+#hallL .s2 .pic{border:5px solid #aebac0}#hallL .s3 .pic{border:5px solid #c98a55}
+#hallL .big{grid-column:1/-1;font-size:24px;padding:8px 0;border-radius:10px;overflow:hidden}#hallL .big>*{position:relative}#hallL .big b{font-size:34px}
+#hallL .big .pic{width:min(230px,70%);height:min(260px,34vh);margin:0 auto 4px}#hallL .big .no{height:110px;background:var(--paper)}
+#hallL .win{background:light-dark(#ffe9a3,#5a430c)}#hallL .win::before{content:'';position:absolute;left:50%;top:45%;width:900px;height:900px;margin:-450px;background:repeating-conic-gradient(light-dark(#ffd34d,#8a6714) 0 9deg,transparent 9deg 18deg);animation:rays 60s linear infinite}
+#hallL .win .pic{border:8px solid transparent;border-radius:8px;box-shadow:0 5px 16px #0f253055;background:linear-gradient(var(--sea),var(--sea)) padding-box,linear-gradient(135deg,#fff6c2,#d4920b 30%,#ffe88f 52%,#b06f05 75%,#ffdc62) border-box}#hallL .win .no{background:linear-gradient(var(--paper),var(--paper)) padding-box,linear-gradient(135deg,#fff6c2,#d4920b 30%,#ffe88f 52%,#b06f05 75%,#ffdc62) border-box}
+#hallL .win .pic::after{content:'';position:absolute;inset:0;background:linear-gradient(110deg,transparent 40%,#ffffffa0 50%,transparent 60%);transform:translateX(-100%);animation:shine 4s ease-in-out .8s infinite}
+#hallL .crown{display:block;width:78px;margin:0 auto -14px;z-index:1;animation:crown .7s cubic-bezier(.3,1.5,.5,1) both}
+#hallL .sash{display:block;width:max-content;margin:-20px auto 2px;background:#cd2e3a;color:#fff;font:400 20px/1 "Black Han Sans","Gothic A1",sans-serif;padding:7px 26px;clip-path:polygon(0 0,100% 0,calc(100% - 10px) 50%,100% 100%,0 100%,10px 50%)}
+#hallL .win>i{position:absolute;top:-14px;width:8px;height:13px;border-radius:2px;opacity:0;animation:conf 2.6s linear 3}
+#hallL .lose .pic{border:3px dashed var(--ink);transform:rotate(-2.5deg);margin:8px auto 10px}
+#hallL .lose .stamp{position:absolute;right:max(4px,50% - 150px);top:min(150px,19vh);display:grid;place-items:center;width:92px;height:92px;border:4px double var(--red);border-radius:50%;color:var(--red);font:400 23px/1.05 "Black Han Sans","Gothic A1",sans-serif;transform:rotate(14deg);animation:stamp .35s ease-in .25s both}#hallL .lose .no~.stamp{top:30px}
+#hallL .me .pic{outline:4px solid var(--red);outline-offset:1px}#hallL em{position:absolute;left:0;top:0;background:#cd2e3a;color:#fff;font:800 16px/1 "Gothic A1",sans-serif;padding:6px 9px;border-radius:0 0 6px 0}
+#hallL .win canvas{height:calc(100% - 16px);align-self:start}
+#hallL .msg{grid-column:1/-1;padding:110px 0;text-wrap:balance;word-break:keep-all}#hall p{text-wrap:balance}#hallL .msg button{text-decoration:underline}
+@keyframes rays{to{transform:rotate(1turn)}}@keyframes shine{30%,to{transform:translateX(100%)}}@keyframes crown{0%{transform:translateY(-60px) rotate(-25deg);opacity:0}}
+@keyframes conf{8%{opacity:1}85%{opacity:1}to{transform:translateY(400px) rotate(620deg);opacity:0}}@keyframes stamp{0%{transform:rotate(14deg) scale(2.4);opacity:0}}
+@media(prefers-reduced-motion:reduce){#hallL .win::before{animation:none}}
 #bTop{min-height:44px;font-size:16px;text-decoration:underline;text-underline-offset:4px}
 #next{text-wrap:balance;margin:-8px 0 14px;font-weight:700;line-height:1.45;word-break:keep-all}#next b{color:var(--red);font-weight:800}
 #dist{margin:0 0 14px;border-top:2px solid var(--ink);padding-top:10px}
@@ -185,7 +201,7 @@ dialog textarea{width:100%;font:500 16px/1.5 "Gothic A1",sans-serif;height:150px
   <p id="how"></p>
   <button id="bGo">한반도 그리기</button>
   <div class="seg" id="modes"><button id="mOpen" aria-pressed="true">눈 뜨고</button><button id="mBlind" aria-pressed="false">눈 감고</button></div>
-  <button id="bTop">전국 10위 보기</button>
+  <button id="bTop">전국 랭킹 보기</button>
   <span id="best"></span>
  </div>
 </section>
@@ -215,13 +231,13 @@ dialog textarea{width:100%;font:500 16px/1.5 "Gothic A1",sans-serif;height:150px
   <div id="pts"></div>
   <div class="duo" id="like"><p id="likeT"></p><figure><canvas id="lkA"></canvas>내가 그린 것</figure><figure><canvas id="lkB"></canvas><span id="lkN"></span></figure></div>
   <p id="hist"></p>
-  <div id="acts"><button id="bShare" class="go">친구한테 도전장 보내기</button><button id="bAgain" class="ln">다시 그리기</button><button id="bCard" class="ln">그림 저장</button><button id="bVid" class="ln">뉴스 영상</button></div>
+  <div id="acts"><button id="bShare" class="go">친구한테 도전장 보내기</button><button id="bAgain" class="ln">다시 그리기</button><button id="bTop2" class="ln">전국 랭킹</button><button id="bCard" class="ln">그림 저장</button><button id="bVid" class="ln">뉴스 영상</button></div>
   <div id="foot"><button id="bHome2" class="ln">처음 화면으로</button><a href="https://5bunman.kr/">5분만의 다른 게임</a></div>
  </section>
 </div>
 <div id="load" role="status" aria-label="채점 중" hidden></div>
 <dialog id="dlg"><img id="dImg" alt="채점 결과 그림"><video id="dVid" controls playsinline loop hidden></video><span id="dBar" role="progressbar" aria-label="영상 만드는 중" hidden><i></i></span><p id="dP"></p><textarea id="dTxt" readonly hidden></textarea><div><button id="dGo" class="go">저장</button><button id="dX" class="ln">닫기</button></div></dialog>
-<dialog id="hall" aria-labelledby="hallT"><h2 id="hallT">전국 10위</h2><div class="seg"><button id="hOpen">눈 뜨고</button><button id="hBlind">눈 감고</button></div><ol id="hallL" aria-live="polite"></ol><p>10위 안에 들면 그린 그림이 이름 없이 여기 걸립니다.</p><div><button id="hX" class="ln">닫기</button></div></dialog>
+<dialog id="hall" aria-labelledby="hallT"><h2 id="hallT"></h2><div class="seg"><button id="hBest">토종 한국인</button><button id="hWorst">여권 검사</button></div><p id="hallS"></p><ol id="hallL" aria-live="polite"></ol><p>어느 쪽이든 5등 안에 들면 그림이 이름 없이 걸립니다.</p><div><button id="hX" class="ln">닫기</button></div></dialog>
 
 <script>
 /* ===== 지도 데이터: Natural Earth 1:10m (퍼블릭 도메인). 좌표 = x:(경도-127.5)·cos위도, y:38-위도 ===== */
@@ -564,7 +580,7 @@ function report(){const r=res,l=r.like[0],out=[];
 function mini(id,p,isl=[]){const e=$(id),w=e.clientWidth,h=e.clientHeight,d=2;if(!w)return;e.width=w*d;e.height=h*d;const c=e.getContext('2d');c.scale(d,d);const b=box([...p,...isl.flat()]),s=Math.min((w-10)/b.w,(h-10)/b.h),S=q=>q.map(k=>[(k[0]-b.cx)*s+w/2,(k[1]-b.cy)*s+h/2]);c.lineJoin='round';c.lineWidth=2.5;c.strokeStyle=C.coast;c.fillStyle=C.land;path(c,S(p));c.fill();c.stroke();for(const q of isl){const k=box(S(q));c.beginPath();c.arc(k.cx,k.cy,Math.max(2.5,k.d/3),0,7);c.fillStyle=C.coast;c.fill()}}
 function minis(){if(!res)return;mini('lkA',res.g);mini('lkB',res.look.p);if(rival){mini('vsA',res.g,res.ex);mini('vsB',rival.g,rival.ex)}}
 
-/* ===== 전국 순위 (Supabase). 보내는 것: 브라우저 임의 번호, 모드, 그린 선. 점수는 서버가 그 선으로 직접 매기고, 10위 안이면 그림을 순위표에 건다 ===== */
+/* ===== 전국 순위 (Supabase). 보내는 것: 브라우저 임의 번호, 모드, 그린 선. 점수는 서버가 그 선으로 직접 매기고, 잘 그린 5장이나 못 그린 5장에 들면 그림을 랭킹에 건다 ===== */
 const API='https://ggmfpxghefqoidxmfshr.supabase.co/functions/v1/draw-korea-rank';
 const uuid=()=>{if(crypto.randomUUID)return crypto.randomUUID();const b=crypto.getRandomValues(new Uint8Array(16));b[6]=b[6]&15|64;b[8]=b[8]&63|128;return[...b].map((x,i)=>([4,6,8,10].includes(i)?'-':'')+x.toString(16).padStart(2,'0')).join('')};
 const num=n=>Math.round(n).toLocaleString('ko-KR'),pct=p=>p<10?(Math.max(.1,Math.ceil(p*10)/10)).toFixed(1):String(Math.ceil(p));
@@ -572,7 +588,7 @@ async function rankUp(r){if(inArt){$('rank').textContent='전국 순위는 공�
  $('rank').textContent='전국 순위 세는 중';if(!mem.pid){mem.pid=uuid();keep()}
  const ab=new AbortController(),to=setTimeout(()=>ab.abort(),8000);
  try{const q=await fetch(API,{method:'POST',signal:ab.signal,body:JSON.stringify({pid:mem.pid,mode:r.blind?1:0,s:r.sent,top:1})});if(!q.ok)throw 0;const d=await q.json(),n=Number(d.n),k=Number(d.above)+1;if(!(n>0))throw 0;
-  if(d.top){mem.top=[...mem.top||[],d.top].slice(-20);keep()}
+  if(d.top){mem.top=[...mem.top||[],d.top].slice(-40);keep()}
   r.rank={n,k,p:k/n*100};if(res!==r)return;showRank();r.png=card()}
  catch{if(res===r){$('rank').innerHTML='순위를 못 불러왔어요.<button id="bRe">다시</button>';$('bRe').onclick=()=>rankUp(r)}}finally{clearTimeout(to)}}
 /* 한 판이 한 명이다. 한 사람이 열 번 하면 열 명으로 센다 */
@@ -582,22 +598,27 @@ const rankWord=q=>q.n<2?'1호 도전자':q.n<20?place(q):q.k===1?'전국 1등':q
 /* 등수를 급식 줄로 바꾼 한마디. 100명 중 몇 번째인지로 고른다 */
 const MEAL=[[1,'돈가스 세 장'],[10,'돈가스 두 장'],[30,'돈가스 한 장'],[50,'돈가스 반 장'],[70,'돈가스 소스만'],[90,'김치만'],[99,'국물만'],[100,'설거지 담당']];
 const spot=q=>q.k===1?1:q.k===q.n?100:Math.max(1,Math.min(99,Math.ceil(q.p))),meal=q=>MEAL.find(m=>spot(q)<=m[0])[1];
-function showRank(){const q=res.rank;$('rank').innerHTML=`<b>${place(q)}</b> `+(q.n<2||q.n>=20?`<span>${rankWord(q)}</span>`:'')+'<button id="bTop2">10위까지 보기</button>';$('bTop2').onclick=()=>hall(res.blind);
+function showRank(){const q=res.rank;$('rank').innerHTML=`<b>${place(q)}</b> `+(q.n<2||q.n>=20?`<span>${rankWord(q)}</span>`:'');
  $('dist').hidden=false;
  const at=spot(q),me=Math.ceil(at/10),w=meal(q),pos=`100명 중 ${at}번째`,F=['M6.5 8.5q3.5 3.5 7 0','M7 9.5h6','M6.5 10.5q3.5-3.5 7 0'];
  $('distT').innerHTML=`전국 급식 줄로 치면<b>${w}${at===100?'':' 받음'}</b>`;
  const kid=i=>{const m=i===me,f=m?(me<4?0:me<8?1:2):i<me?0:1;return`<div${m?' class="me"':''}>${m?`<span${me>7?' class="r"':me<4?' class="l"':''}>나, ${pos}</span>`:''}<svg viewBox="0 0 20 28"><circle cx="10" cy="7.5" r="7"/><path d="M1.5 28v-5a8.5 7.5 0 0 1 17 0v5z"/><circle class="e" cx="7.3" cy="6" r="1"/><circle class="e" cx="12.7" cy="6" r="1"/><path class="f" d="${F[f]}"/>${m&&f===2?'<path class="t" d="M5.5 8q-1.5 2.2 0 3 1.5-.8 0-3zM14.5 8q-1.5 2.2 0 3 1.5-.8 0-3z"/>':''}</svg></div>`};
  $('bars').innerHTML='<div class="pot"><svg viewBox="0 0 30 28"><path d="M3 12h24v11a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5zM1 8.5h28v2.5H1zM13 5h4v3h-4z"/></svg></div>'+Array.from({length:10},(_,i)=>kid(i+1)).join('');$('bars').setAttribute('aria-label',pos)}
 
-/* 순위표: 10위까지 점수와 그림. 빨간 선은 실제 해안선, 테두리가 빨간 칸은 이 브라우저에서 그린 것 */
-let hallN=0;
-async function hall(b){const id=++hallN,L=$('hallL'),msg=h=>L.innerHTML=`<li class="msg">${h}</li>`;$('hOpen').setAttribute('aria-pressed',!b);$('hBlind').setAttribute('aria-pressed',!!b);msg('불러오는 중');if(!$('hall').open){$('hall').showModal();ev('top')}
+/* 전국 랭킹: 지금 모드만. 토종 한국인(잘 그린 5장)과 여권 검사(못 그린 5장). 얇은 빨간 선은 실제 해안선, 빨간 테두리는 이 브라우저에서 그린 것 */
+const CROWN='<svg class="crown" viewBox="0 0 78 50" aria-hidden="true"><path d="M7 44 3 14l19 13L39 4l17 23 19-13-4 30Z" fill="#ffd034" stroke="#0f2530" stroke-width="3.5" stroke-linejoin="round"/><path d="M8 37h62" stroke="#0f2530" stroke-width="2.5"/><circle cx="39" cy="27" r="5.5" fill="#cd2e3a"/><circle cx="21" cy="32" r="3.5" fill="#0047a0"/><circle cx="57" cy="32" r="3.5" fill="#0047a0"/></svg>';
+let hallN=0,hallB=false;
+async function hall(b,w=false){const id=++hallN,L=$('hallL'),msg=h=>{L.className='';L.innerHTML=`<li class="msg">${h}</li>`};hallB=b;
+ $('hallT').textContent=`${b?'눈 감고':'눈 뜨고'} 전국 랭킹`;$('hallS').textContent=w?'한반도를 가장 못 그린 다섯 장':'한반도를 가장 잘 그린 다섯 장';$('hBest').setAttribute('aria-pressed',!w);$('hWorst').setAttribute('aria-pressed',w);msg('불러오는 중');if(!$('hall').open){$('hall').showModal();ev('top')}$('hall').scrollTop=0;
  const ab=new AbortController(),to=setTimeout(()=>ab.abort(),8000);
- try{const q=await fetch(API+'?mode='+(b?1:0),{signal:ab.signal});if(!q.ok)throw 0;const{top}=await q.json();if(id!==hallN)return;if(!top.length){msg('아직 아무도 없습니다. 지금 그리면 1등이에요.');return}
-  const my=new Set(mem.top||[]),tie=k=>top.filter(t=>t.k===k).length>1;
-  L.className=top.some(t=>t.d)?'':'bare';L.innerHTML=top.map((t,i)=>`<li class="${!i&&t.d?'big ':''}${t.id&&my.has(t.id)?'me':''}"><span class="pic${t.d?'':' no'}">${t.d?`<canvas role="img" aria-label="${+t.k}위 그림"></canvas>`:'그림 없음'}</span><b>${tie(t.k)?'공동 ':''}${+t.k}위</b>${(t.s/10).toFixed(1)}%${t.id&&my.has(t.id)?' (나)':''}</li>`).join('');
+ try{const q=await fetch(`${API}?mode=${b?1:0}${w?'&worst=1':''}`,{signal:ab.signal});if(!q.ok)throw 0;const{top}=await q.json();if(id!==hallN)return;if(!top.length){msg('아직 아무도 없습니다. 지금 그리면 1위예요.');return}
+  const my=new Set(mem.top||[]),tie=k=>top.filter(t=>t.k===k).length>1,name=k=>w?k>1?`뒤에서 ${k}등`:tie(k)?'공동 꼴찌':'꼴찌':`${tie(k)?'공동 ':''}${k}위`;
+  const conf=Array.from({length:14},(_,i)=>`<i style="left:${4+i*7}%;background:${['#cd2e3a','#0047a0','#fff','#f0932b'][i%4]};animation-delay:${(i*5%14)*.18}s"></i>`).join('');
+  L.className=top.some(t=>t.d)?'':'bare';
+  L.innerHTML=top.map((t,i)=>{const k=+t.k,me=t.id&&my.has(t.id),cls=[i?'':w?'big lose':'big win',!w&&i&&k<4&&k>1?'s'+k:'',me?'me':''].join(' ');
+   return`<li class="${cls}">${i||w?'':conf+CROWN}<div class="pic${t.d?'':' no'}">${t.d?`<canvas role="img" aria-label="${name(k)} 그림"></canvas>`:'그림 없음'}${me?'<em>나</em>':''}</div>${i?'':w?'<span class="stamp">입국<br>거부</span>':'<span class="sash">국가대표</span>'}<b>${name(k)}</b><span>${(t.s/10).toFixed(1)}%</span></li>`}).join('');
   hallD=top.filter(t=>t.d).map(t=>t.d);hallPaint()}
- catch{if(id===hallN){msg('순위를 못 불러왔어요.<button>다시</button>');L.querySelector('button').onclick=()=>hall(b)}}finally{clearTimeout(to)}}
+ catch{if(id===hallN){msg('랭킹을 못 불러왔어요.<button>다시</button>');L.querySelector('button').onclick=()=>hall(b,w)}}finally{clearTimeout(to)}}
 let hallD=[];
 function hallPaint(){document.querySelectorAll('#hallL canvas').forEach((e,i)=>{const w=e.clientWidth,h=e.clientHeight;if(!w||!hallD[i])return;e.width=w*2;e.height=h*2;const c=e.getContext('2d'),g=pts(hallD[i].g,100),a=box([...g,...REF,JEP,DOK]),s=Math.min(w/a.w,h/a.h)*.9,S=p=>p.map(q=>[(q[0]-a.cx)*s+w/2,(q[1]-a.cy)*s+h/2]);
  c.scale(2,2);c.lineJoin='round';c.strokeStyle=C.coast;c.lineWidth=Math.max(1.6,s*.075);path(c,S(g));c.fillStyle=C.land;c.fill();c.stroke();
@@ -907,12 +928,12 @@ async function put(){if($('dGo').dataset.out){goOut();return}const ty=blob.type,
  const a=document.createElement('a');a.href=$(mode==='vid'?'dVid':'dImg').src;a.download=n;a.click()}
 
 /* ===== 연결 ===== */
-$('bGrade').onclick=()=>{audio();grade()};$('bUndo').onclick=undo;$('bAgain').onclick=again;$('bShare').onclick=share;$('bCard').onclick=save;$('dGo').onclick=put;$('dX').onclick=()=>$('dlg').close();$('dlg').addEventListener('close',()=>{recStop?.();$('dVid').pause()});$('bVid').onclick=film;if(!VT){$('bVid').hidden=true;$('acts').className='two'}
+$('bGrade').onclick=()=>{audio();grade()};$('bUndo').onclick=undo;$('bAgain').onclick=again;$('bShare').onclick=share;$('bCard').onclick=save;$('dGo').onclick=put;$('dX').onclick=()=>$('dlg').close();$('dlg').addEventListener('close',()=>{recStop?.();$('dVid').pause()});$('bVid').onclick=film;if(!VT){$('bVid').hidden=true}$('bTop').hidden=$('bTop2').hidden=inArt;if([...$('acts').children].filter(e=>!e.hidden).length%2<1)$('acts').className='odd'
 $('mOpen').onclick=$('mBlind').onclick=e=>{const b=e.currentTarget===$('mBlind');if(b!==blind)hop($('how'));blind=b;ui();paint()};
 /* 글자를 스치거나 누르면 튄다. 손가락은 처음 닿은 요소에 붙잡히므로 좌표로 찾는다 */
 function hop(e){if(e.classList.contains('hop'))return;e.style.setProperty('--r',(Math.random()<.5?-1:1)*(3+Math.random()*4)+'deg');e.classList.add('hop')}
 {let on=null;const st=$('start'),at=e=>{const t=document.elementFromPoint(e.clientX,e.clientY)?.closest('h1 i,#how,#best');if(t&&(t!==on||e.type==='pointerdown'))hop(t);on=t};st.addEventListener('pointermove',at);st.addEventListener('pointerdown',at);st.addEventListener('animationend',e=>e.target.classList.remove('hop'))}
-$('bTop').hidden=inArt;$('bTop').onclick=()=>hall(blind);$('hOpen').onclick=()=>hall(false);$('hBlind').onclick=()=>hall(true);$('hX').onclick=()=>$('hall').close();
+$('bTop').onclick=()=>hall(blind);$('bTop2').onclick=()=>hall(res.blind);$('hBest').onclick=()=>hall(hallB);$('hWorst').onclick=()=>hall(hallB,true);$('hX').onclick=()=>$('hall').close();
 $('bGo').onclick=begin;let tap=null;$('tae').onpointerdown=e=>tap=[e.clientX,e.clientY];$('tae').onclick=e=>{if(!tap||dist(tap,[e.clientX,e.clientY])<10)begin()};$('bHome').onclick=$('bHome2').onclick=home;
 const FS=document.fullscreenEnabled&&root.requestFullscreen;$('bFull').hidden=!FS;$('bFull').onclick=()=>{document.fullscreenElement?document.exitFullscreen():root.requestFullscreen().catch(()=>toast('여기서는 전체 화면을 쓸 수 없습니다.'))};
 $('bSnd').onclick=()=>{mem.mute=!mem.mute;keep();audio();ui()};

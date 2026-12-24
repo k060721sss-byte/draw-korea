@@ -7,7 +7,7 @@ const clock=()=>{const P=performance,rn=P.now.bind(P),raf=self.requestAnimationF
 (async()=>{const b=await chromium.launch();const open=async()=>{const p=await b.newPage({viewport:{width:360,height:640},deviceScaleFactor:3,colorScheme:'light'});p.on('pageerror',e=>console.log('ERR',e.message));
   await p.route(/functions\/v1|googletagmanager|google-analytics/,r=>r.abort()); // 순위·통계에 섞이지 않게
   await p.addInitScript(clock);await p.goto('file://'+path.resolve(__dirname,'../../index.html'));await p.evaluate(()=>fonts());
-  await p.evaluate(()=>document.fonts.load('40px "Black Han Sans"',dropText()+'독도한국인27년차이건눈감고도그리지완벽.?여권확인부탁드립니다신분증우기는중생존'));
+  await p.evaluate(()=>document.fonts.load('40px "Black Han Sans"',dropText()+'독도한국인22년차이건눈감고도그리지완벽.?여권확인부탁드립니다신분증우기는중생존'));
   await p.click('#bGo');await p.waitForFunction(()=>phase==='draw'&&!going);
   for(const f of['shape.js','stage.js','sound.js'])await p.addScriptTag({content:fs.readFileSync(__dirname+'/'+f,'utf8')});
   await p.evaluate(()=>{__v.freeze();fire('pointerdown',HANDPATH(0));for(let t=-PRE;t<0;t+=1/60)fire('pointermove',handAt(t));__v.to(0);document.getAnimations().forEach(a=>a.finish())});return p};

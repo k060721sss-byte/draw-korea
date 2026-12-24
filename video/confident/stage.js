@@ -25,7 +25,7 @@ const plan0=dropPlan;
 dropPlan=r=>{RND=0;return plan0(r)};
 
 /* 자막 */
-const CAPS=[[0,T.line,'한국인 27년차',50],[T.line,T.up+.15,'이건 눈 감고도 그리지',36],[T.perfect,T.grade,'완벽',56],[14,99,'...\u2005?',50]];
+const CAPS=[[0,T.line,'한국인 22년차',50],[T.line,T.up+.15,'이건 눈 감고도 그리지',36],[T.perfect,T.grade,'완벽',56],[14,99,'...\u2005?',50]];
 const cap=document.createElement('div');cap.style.cssText='position:fixed;left:0;right:0;top:112px;height:0;z-index:9;display:flex;align-items:center;justify-content:center;pointer-events:none;white-space:nowrap;font-family:"Black Han Sans";color:#fff;-webkit-text-stroke:11px #0f2530;paint-order:stroke fill;line-height:1';
 document.body.append(cap);
 const css=document.createElement('style');css.textContent='#rank{display:none}#stage.full{height:100vh!important}#next{margin-top:0!important}';document.head.append(css);

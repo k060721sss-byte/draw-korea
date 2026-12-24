@@ -56,6 +56,7 @@ h1>span{display:block;white-space:nowrap}h1 i{display:inline-block;font-style:no
 #bGo{background:light-dark(#0047a0,#fff);color:light-dark(#fff,#0047a0);font-size:21px;min-height:60px;min-width:220px}
 /* 시작 화면 반응: 글자는 튀고, 버튼은 떠올랐다 눌리고, 눈 뜨고/감고는 칸이 미끄러진다 */
 button{transition:transform .15s,box-shadow .15s}button:active{transform:scale(.95)}
+#bParty{min-width:220px;min-height:52px;font-size:19px;background:#ffd83d;color:#0f2530;box-shadow:0 4px 0 #0f253040}#bParty:active{transform:translateY(4px);box-shadow:none}
 #bGo{box-shadow:0 4px 0 #0f253040}#bGo:active{transform:translateY(4px);box-shadow:0 0 0 #0f253040}
 @media(hover:hover){#bGo:hover:not(:active){transform:translateY(-3px);box-shadow:0 7px 0 #0f253040}#modes [aria-pressed=false]:hover{background:light-dark(#0f25301f,#eaf7fb1f)}}
 #how b{display:inline-block;background:#cd2e3a;color:#fff;font-weight:800;line-height:1.3;padding:1px 8px;border-radius:4px;transform:rotate(-2deg);margin-right:4px}@media(max-width:385px){#menu #how:has(b){font-size:15px}#how b{padding:1px 6px;margin-right:2px}}
@@ -105,7 +106,7 @@ body.drop #bar,body.drop #hint{visibility:hidden}
 #acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:8px}
 #acts .ln{padding:0 4px;font-size:16px}@media(max-width:340px){#acts .ln{font-size:14px}}
 #acts.odd{grid-template-columns:repeat(3,minmax(0,1fr))}
-#acts .go{grid-column:1/-1;min-height:56px;font-size:19px}
+#bParty2{grid-column:1/-1}#acts .go{grid-column:1/-1;min-height:56px;font-size:19px}
 #rank{margin:0 0 12px;min-height:34px;line-height:34px;font-weight:700;color:var(--soft)}
 #rank b{font:400 30px/34px "Black Han Sans","Gothic A1",sans-serif;color:var(--red);margin-inline-end:8px;white-space:nowrap}
 #rank span{white-space:nowrap}
@@ -217,6 +218,7 @@ dialog textarea{width:100%;font:500 16px/1.5 "Gothic A1",sans-serif;height:150px
  <div id="menu">
   <p id="how"></p>
   <button id="bGo">한반도 그리기</button>
+  <button id="bParty">친구들이랑 단체전</button>
   <div class="seg" id="modes"><button id="mOpen" aria-pressed="true">눈 뜨고</button><button id="mBlind" aria-pressed="false">눈 감고</button></div>
   <button id="bTop">전국 랭킹 보기</button>
   <span id="best"></span>
@@ -248,7 +250,7 @@ dialog textarea{width:100%;font:500 16px/1.5 "Gothic A1",sans-serif;height:150px
   <div id="pts"></div>
   <div class="duo" id="like"><p id="likeT"></p><figure><canvas id="lkA"></canvas>내가 그린 것</figure><figure><canvas id="lkB"></canvas><span id="lkN"></span></figure></div>
   <p id="hist"></p>
-  <div id="acts"><button id="bShare" class="go">친구한테 도전장 보내기</button><button id="bAgain" class="ln">다시 그리기</button><button id="bTop2" class="ln">전국 랭킹</button><button id="bCard" class="ln">그림 저장</button><button id="bVid" class="ln">뉴스 영상</button></div>
+  <div id="acts"><button id="bShare" class="go">친구한테 도전장 보내기</button><button id="bParty2" class="ln">친구들 불러서 단체전</button><button id="bAgain" class="ln">다시 그리기</button><button id="bTop2" class="ln">전국 랭킹</button><button id="bCard" class="ln">그림 저장</button><button id="bVid" class="ln">뉴스 영상</button></div>
   <div id="foot"><button id="bHome2" class="ln">처음 화면으로</button><a href="https://5bunman.kr/">5분만의 다른 게임</a></div>
  </section>
 </div>
@@ -398,7 +400,7 @@ function colors(){const s=document.createElement('i');document.body.append(s);fo
 /* 화면을 돌리면 그림도 맞춰 줄이고, 되돌리면 원래 크기로 되살린다. fr: 처음 그린 화면 크기와 지금 배율 */
 let fr=null;
 function size(){const r=$('stage').getBoundingClientRect();if(r.width<2||r.height<2)return;const d=Math.min(3,devicePixelRatio||1),ow=W,oh=H;W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0);
- if(phase==='draw'&&ow&&(ow!==W||oh!==H)&&strokes.length){fr??={w:ow,h:oh,z:1};shiftId++;const ps=new Set([...strokes,...past.flat(),cur||[]].flat());let k=Math.min(W/fr.w,H/fr.h,1)/fr.z;
+ if(phase==='draw'&&ow&&(ow!==W||oh!==H)&&strokes.length){fr??={w:ow,h:oh,z:1};shiftId++;const ps=new Set([...strokes,...past.flat(),...(rec||[]).filter(Array.isArray),cur||[]].flat());let k=Math.min(W/fr.w,H/fr.h,1)/fr.z;
   for(const s of strokes)for(const p of s)k=Math.min(k,W/2/Math.abs(p[0]-ow/2),H/2/Math.abs(p[1]-oh/2));
   fr.z*=k;for(const p of ps){p[0]=(p[0]-ow/2)*k+W/2;p[1]=(p[1]-oh/2)*k+H/2}}paint()}
 const path=(c,p,close=true)=>{c.beginPath();p.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));if(close)c.closePath()};
@@ -513,9 +515,11 @@ void main(){vec2 p=(v*S-O)/F;p.x-=g*g*((S.x-O.x)/F+.5);p.y+=g*g*.55;float e=.006
  c.addEventListener('webglcontextlost',e=>{e.preventDefault();st.classList.remove('gl')});c.addEventListener('webglcontextrestored',()=>{if(init()&&weave()){st.classList.add('gl');run()}});
  return{show,weave,fly(){go=performance.now()}}})();
 let going=false;
+/* 단체전(party.js)이 켜져 있으면 PT, 그리는 과정을 적어 두는 동안은 rec: 획(점 배열)과 되돌린 시각(숫자) */
+let PT=null,rec=null;
 function begin(){if(phase!=='start'||going)return;going=true;audio();ev('start',{mode:blind?'blind':'open',duel:rival?1:0});const st=$('start'),wave=st.classList.contains('gl'),sea=()=>{phase='draw';strokes=[];past=[];cur=null;ui();paint()},end=()=>{going=false;st.className='gone'};if(calm){sea();end();return}
  st.classList.add('go');if(wave)flag.fly();scratch(.09);setTimeout(()=>scratch(0),520);setTimeout(()=>{sea();end()},wave?900:480)}
-function home(){if(going)return;reset();phase='start';$('start').className='';ui();paint();flag?.show();drift()}
+function home(){if(going)return;if(PT){PT.leave();return}reset();phase='start';$('start').className='';ui();paint();flag?.show();drift()}
 /* 한 붓을 뗀 뒤, 섬 찍을 자리가 없으면 그림을 살짝 줄여 옮긴다 */
 let shiftId=0;
 /* 섬: 0 닫힘, 1 열림, 2 끝은 떨어졌지만 한 바퀴 넘게 돌아 겹친 것(덧칠한 동그라미 등). 2도 땅으로 친다 */
@@ -526,14 +530,14 @@ function isle(c,q,o){smooth(c,q);if(o!==1){c.fillStyle=C.land;c.fill()}if(!o)c.c
 function makeRoom(){if(blind||strokes.length!==1||isOpen(strokes[0]))return;const b=box(strokes[0]),rx=W-b.x-b.w,by=H-b.y-b.h,nr=Math.min(b.w*.42,W*.26),nb=Math.max(20+b.h*.12,H*.14),TOP=84;if(rx>=nr&&by>=nb&&b.y>=TOP)return;
  const k=Math.min(1,(W-20-nr)/b.w,(H-TOP-nb)/b.h),tx=Math.min(Math.max(b.x,14),W-nr-b.w*k),ty=Math.max(Math.min(b.y,H-nb-b.h*k),TOP),o=strokes[0].map(p=>[...p]),me=strokes[0],id=++shiftId,T=performance.now(),D=calm?1:320;
  (function f(){if(id!==shiftId||strokes[0]!==me)return;const t=Math.min(1,(performance.now()-T)/D),e=1-(1-t)**3;me.forEach((p,i)=>{const X=(o[i][0]-b.x)*k+tx,Y=(o[i][1]-b.y)*k+ty;p[0]=o[i][0]+(X-o[i][0])*e;p[1]=o[i][1]+(Y-o[i][1])*e});paint();if(t<1)requestAnimationFrame(f);else shiftId++})()}
-const at=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+const at=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top,performance.now()]};
 let pid=null;
 cv.addEventListener('pointerdown',e=>{audio();if(phase!=='draw')return;if(pid!==null||e.button)return;e.preventDefault();pid=e.pointerId;try{cv.setPointerCapture(pid)}catch{}cur=[at(e)];if(!strokes.length){t0=performance.now();fr=null}ui();paint()});
 cv.addEventListener('pointermove',e=>{if(e.pointerId!==pid||!cur)return;const ev=e.getCoalescedEvents?.()||[],l=ev.length?ev:[e];let v=0;for(const q of l){const p=at(q),d=dist(p,cur[cur.length-1]);if(d>1.5){cur.push(p);v+=d}}scratch(v*.006);paint()});
 function up(e){if(e.pointerId!==pid)return;pid=null;scratch(0);const s=cur;cur=null;if(!s)return;const b=box(s);
- if(!strokes.length){if(b.d<Math.min(W,H)*.22){if(s.length>3)toast('너무 작아요. 본토부터 큼직하게.');ui();paint();return}past.push([]);strokes.push(tidy(s))}
+ if(!strokes.length){if(b.d<Math.min(W,H)*.22){if(s.length>3)toast('너무 작아요. 본토부터 큼직하게.');ui();paint();return}rec?.push(s.slice());past.push([]);strokes.push(tidy(s))}
  else{const m=strokes[0],M=box(m),open=isOpen(m),e1=m[m.length-1],r=blind?M.d*.13:Math.max(30,M.d*.07),long=b.d>M.d*.25;
-   past.push(strokes.map(q=>q.slice()));
+   rec?.push(s.slice());past.push(strokes.map(q=>q.slice()));
   if(open&&b.d>M.d*.03&&dist(s[0],e1)<r)m.push(...s);
   else if(open&&b.d>M.d*.03&&dist(s[0],m[0])<r)m.unshift(...s.reverse());
   else if(open&&!blind&&long&&knot(s)===1){/* 멀리서 시작한 긴 선은 이어 그린 해안선. 가까운 끝끼리 붙인다 */const a=m[0],z=s[s.length-1],d=[dist(e1,s[0]),dist(e1,z),dist(a,s[0]),dist(a,z)],k=d.indexOf(Math.min(...d));if(k===1||k===2)s.reverse();if(k<2)m.push(...s);else m.unshift(...s)}
@@ -542,13 +546,13 @@ function up(e){if(e.pointerId!==pid)return;pid=null;scratch(0);const s=cur;cur=n
  secs=(performance.now()-t0)/1000;ui();paint();makeRoom()}
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 let past=[];
-function undo(){strokes=past.pop()||strokes.slice(0,-1);ui();paint()}
+function undo(){if(strokes.length)rec?.push(performance.now());strokes=past.pop()||strokes.slice(0,-1);ui();paint()}
 function reset(){phase='draw';strokes=[];past=[];cur=null;res=LY=null;document.body.className='';scrollTo(0,0);size();ui()}
 const again=()=>reset();
 
 /* ===== 채점 ===== */
 /* 다 그리면 그 땅 위로 특산물이 떨어지고(2초) 결과로 넘어간다 */
-function grade(){if(!strokes.length||phase!=='draw'||going||cur)return;const g=strokes[0];if(Math.abs(area(resample(g,120)))<box(g).d**2*.05){toast('땅이 안 보여요. 테두리를 한 바퀴 둘러 주세요.');return}
+function grade(){if(PT){PT.done();return}if(!strokes.length||phase!=='draw'||going||cur)return;const g=strokes[0];if(Math.abs(area(resample(g,120)))<box(g).d**2*.05){toast('땅이 안 보여요. 테두리를 한 바퀴 둘러 주세요.');return}
  going=true;const M=gradeOf(g),L=$('load');L.hidden=false;document.body.classList.add('drop');
  dropShow(M[1],()=>{L.hidden=true;going=false;document.body.classList.remove('drop');result(g,M)})}
 /* 서버가 똑같이 다시 채점할 수 있게, 보낼 좌표(0.1px 단위)로 바꾼 그림을 채점한다 */
@@ -956,14 +960,14 @@ function open_(m,t){mode=m;const o=m!=='txt'&&!canFile(m==='vid'?VT.split(';')[0
 async function save(){ev('save_image');const r=res;blob=null;if(!r.png)r.png=card();blob=await r.png;if(res!==r)return;if($('dImg').src)URL.revokeObjectURL($('dImg').src);$('dImg').src=INAPP?await new Promise(k=>{const f=new FileReader();f.onload=()=>k(f.result);f.readAsDataURL(blob)}):URL.createObjectURL(blob);$('dP').textContent=matchMedia('(pointer:coarse)').matches?INAPP?'그림을 길게 누르면 저장됩니다.':'저장이 안 되면 그림을 길게 누르세요.':'채점한 답안지입니다.';open_('img')}
 const UA=navigator.userAgent,KKO=/KAKAOTALK/i.test(UA),INAPP=KKO||/Instagram|FBAN|FBAV|Barcelona|NAVER\(inapp|Line\/|; wv\)/i.test(UA),AND=/Android/i.test(UA);
 const canFile=t=>{try{return!!navigator.canShare?.({files:[new File(['x'],'a.'+t.split('/')[1],{type:t})]})}catch{return false}};
-function outUrl(){if(inArt||!INAPP||!(KKO||AND)||!/^https?:/.test(location.protocol))return'';const q=res.rank,u=location.origin+location.pathname+'?my='+pack(res).slice(3)+(q?`&r=${q.k}-${q.n}`:'');return KKO?'kakaotalk://web/openExternal?url='+encodeURIComponent(u):`intent://${u.replace(/^https?:\/\//,'')}#Intent;scheme=${location.protocol.slice(0,-1)};end`}
+function outUrl(){if(PT||inArt||!INAPP||!(KKO||AND)||!/^https?:/.test(location.protocol))return'';const q=res.rank,u=location.origin+location.pathname+'?my='+pack(res).slice(3)+(q?`&r=${q.k}-${q.n}`:'');return KKO?'kakaotalk://web/openExternal?url='+encodeURIComponent(u):`intent://${u.replace(/^https?:\/\//,'')}#Intent;scheme=${location.protocol.slice(0,-1)};end`}
 function goOut(){ev('open_browser');location.href=outUrl()}
-async function put(){if($('dGo').dataset.out){goOut();return}const ty=blob.type,n=`한국인이면그려봐_${res.score.toFixed(1)}.${ty.split('/')[1]}`;if(inArt){try{const d=await claude.use('downloads');if(d){await d.save({filename:n,data:blob});return}}catch{}$('dP').textContent='길게 누르거나 오른쪽 클릭해서 저장하세요.';return}
+async function put(){if($('dGo').dataset.out){goOut();return}const ty=blob.type,n=`한국인이면그려봐_${blob.tag||res.score.toFixed(1)}.${ty.split('/')[1]}`;if(inArt){try{const d=await claude.use('downloads');if(d){await d.save({filename:n,data:blob});return}}catch{}$('dP').textContent='길게 누르거나 오른쪽 클릭해서 저장하세요.';return}
  const f=new File([blob],n,{type:ty});if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e.name==='AbortError')return}}
  const a=document.createElement('a');a.href=$(mode==='vid'?'dVid':'dImg').src;a.download=n;a.click()}
 
 /* ===== 연결 ===== */
-$('bGrade').onclick=()=>{audio();grade()};$('bUndo').onclick=undo;$('bAgain').onclick=again;$('bShare').onclick=share;$('bCard').onclick=save;$('dGo').onclick=put;$('dX').onclick=()=>$('dlg').close();$('dlg').addEventListener('close',()=>{recStop?.();$('dVid').pause()});$('bVid').onclick=film;if(!VT){$('bVid').hidden=true}$('bTop').hidden=$('bTop2').hidden=inArt;if([...$('acts').children].filter(e=>!e.hidden).length%2<1)$('acts').className='odd'
+$('bGrade').onclick=()=>{audio();grade()};$('bUndo').onclick=undo;$('bAgain').onclick=again;$('bShare').onclick=share;$('bCard').onclick=save;$('dGo').onclick=put;$('dX').onclick=()=>$('dlg').close();$('dlg').addEventListener('close',()=>{recStop?.();$('dVid').pause()});$('bVid').onclick=film;if(!VT){$('bVid').hidden=true}$('bTop').hidden=$('bTop2').hidden=inArt;if([...$('acts').children].filter(e=>!e.hidden&&e.id!=='bParty2').length%2<1)$('acts').className='odd'
 $('mOpen').onclick=$('mBlind').onclick=e=>{const b=e.currentTarget===$('mBlind');if(b!==blind)hop($('how'));blind=b;ui();paint()};
 /* 글자를 스치거나 누르면 튄다. 손가락은 처음 닿은 요소에 붙잡히므로 좌표로 찾는다 */
 function hop(e){if(e.classList.contains('hop'))return;e.style.setProperty('--r',(Math.random()<.5?-1:1)*(3+Math.random()*4)+'deg');e.classList.add('hop')}
@@ -972,15 +976,20 @@ $('bTop').onclick=()=>hall(blind);$('bTop2').onclick=()=>hall(res.blind);$('hBes
 $('bGo').onclick=begin;let tap=null;$('tae').onpointerdown=e=>tap=[e.clientX,e.clientY];$('tae').onclick=e=>{if(!tap||dist(tap,[e.clientX,e.clientY])<10)begin()};$('bHome').onclick=$('bHome2').onclick=home;
 const FS=document.fullscreenEnabled&&root.requestFullscreen;$('bFull').hidden=!FS;$('bFull').onclick=()=>{document.fullscreenElement?document.exitFullscreen():root.requestFullscreen().catch(()=>toast('여기서는 전체 화면을 쓸 수 없습니다.'))};
 $('bSnd').onclick=()=>{mem.mute=!mem.mute;keep();audio();ui()};
-addEventListener('keydown',e=>{if(document.querySelector('dialog[open]'))return;if((e.ctrlKey||e.metaKey)&&e.key==='z'&&phase==='draw'&&!going&&strokes.length){e.preventDefault();undo()}else if(e.key==='Enter'&&e.target===document.body)phase==='start'?begin():grade();});
+addEventListener('keydown',e=>{if(document.querySelector('dialog[open]')||PT&&!rec)return;if((e.ctrlKey||e.metaKey)&&e.key==='z'&&phase==='draw'&&!going&&strokes.length){e.preventDefault();undo()}else if(e.key==='Enter'&&e.target===document.body)phase==='start'?begin():grade();});
 function challenge(){rival=unpack(location.hash);$('rival').hidden=!rival;if(rival){blind=rival.blind;$('rival').innerHTML=`친구 기록 ${rival.s.toFixed(1)}%${blind?' (눈 감고)':''}. 이겨 보세요<small>친구 그림은 채점한 다음 보여 드려요</small>`;ev('challenge_open')}ui();if(phase==='start')flag?.weave()}
-addEventListener('hashchange',()=>{challenge();home()});
+addEventListener('hashchange',()=>{const c=roomOf();if(c){party(c);return}if(PT)PT.leave(true);challenge();home()});
+/* 단체전: 누를 때만 party.js를 불러온다. 방 주소는 #room-코드 */
+const roomOf=()=>(/^#room-([a-z0-9]{4,10})$/.exec(location.hash)||[])[1];
+let ptJs=null;
+function party(code){ptJs??=new Promise((ok,no)=>{const s=document.createElement('script');s.src='party.js?v=1';s.onload=ok;s.onerror=()=>{ptJs=null;s.remove();no()};document.head.append(s)});const b=$('bParty');b.disabled=true;ptJs.then(()=>PARTY.open(code)).catch(()=>{home();$('how').textContent='단체전을 못 불러왔어요. 다시 눌러 주세요.'}).finally(()=>b.disabled=false)}
+$('bParty').onclick=()=>{audio();ev('party_new');party()};$('bParty2').onclick=()=>{audio();ev('party_new',{from:'result'});home();party()};$('bParty').hidden=$('bParty2').hidden=inArt||!self.WebSocket;
 new ResizeObserver(()=>{size();minis()}).observe($('stage'));
 const recolor=()=>{colors();LY=null;paint();minis();hallPaint()};matchMedia('(prefers-color-scheme:dark)').addEventListener('change',recolor);new MutationObserver(recolor).observe(root,{attributes:true,attributeFilter:['data-theme']});
 function mine(){const v=MY.get('my'),d=v&&unpack('#vs-'+v);if(!d)return;const r=judge(d.g,d.ex);if(!(r.b.iou>0))return;const isl=jp(r)+(r.dok?3:0)+(r.ul?1:0);r.score=d.s;r.body=Math.max(0,Math.min(92,d.s-isl));r.tier=verdict(d.s,r.b.iou,r.like[0],r.g);
  Object.assign(r,{secs:0,blind:d.blind,raw:resample(r.g,400,false),n:1,hist:[d.s]});const q=/^(\d{1,9})-(\d{1,9})$/.exec(MY.get('r')||'');if(q&&+q[1]>0&&+q[1]<=+q[2])r.rank={k:+q[1],n:+q[2],p:q[1]/q[2]*100};
  res=r;blind=d.blind;LY=null;phase='done';$('start').className='gone';report();$('hist').textContent='';$('dist').hidden=true;$('rank').innerHTML=r.rank?`<b>${rankWord(r.rank)}</b>`:'';document.body.className='done'}
-function start(d){if(d?.s?.length){strokes=d.s;W=d.w;H=d.h;blind=!!d.b;phase='draw';$('start').className='gone'}colors();challenge();mine();size();if(phase==='start'){flag?.show();drift()}fonts().then(()=>{paint();if(phase==='start'&&!going)flag?.weave();document.fonts?.load('40px "Black Han Sans"',dropText()).catch(()=>{})})}
+function start(d){if(d?.s?.length){strokes=d.s;W=d.w;H=d.h;blind=!!d.b;phase='draw';$('start').className='gone'}colors();challenge();mine();size();if(phase==='start'){flag?.show();drift()}if(roomOf())party(roomOf());fonts().then(()=>{paint();if(phase==='start'&&!going)flag?.weave();document.fonts?.load('40px "Black Han Sans"',dropText()).catch(()=>{})})}
 self.claude?.hot?.snapshot?.(()=>phase==='draw'?{s:strokes,w:W,h:H,b:blind}:{});
 if(self.claude?.hot?.ready)claude.hot.ready(start);else start(self.claude?.hot?.data);
 </script>

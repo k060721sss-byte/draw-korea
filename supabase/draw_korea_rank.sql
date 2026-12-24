@@ -45,30 +45,49 @@ returns jsonb language sql stable security definer set search_path to '' as $$ s
 revoke all on function public.draw_korea_submit(uuid,int,int) from public, anon, authenticated;
 grant execute on function public.draw_korea_submit(uuid,int,int) to anon;
 
--- 순위표에 거는 그림. 모드마다 점수가 가장 높은 5장과 가장 낮은 5장만 남기고 나머지는 지운다. d: {"g":[본토 좌표×100],"i":[섬 x,y,반지름×100]}
+-- 순위표에 거는 그림. 모드마다 점수가 가장 높은 5장과 가장 낮은 5장만 남기고 나머지는 지운다.
+-- pid: 그린 브라우저의 임의 번호(화면에는 안 내보낸다), nick: 닉네임(없으면 익명), d: {"g":[본토 좌표×100],"i":[섬 x,y,반지름×100]}
 create table if not exists public.draw_korea_top(
   id bigint generated always as identity primary key, mode smallint not null check (mode in (0,1)), score smallint not null check (score between 0 and 1000),
-  d jsonb not null, at timestamptz not null default now());
+  d jsonb not null, pid uuid not null, nick text check (char_length(nick) between 1 and 10), at timestamptz not null default now());
 create index if not exists draw_korea_top_i on public.draw_korea_top(mode, score desc, id);
 alter table public.draw_korea_top enable row level security;
 revoke all on public.draw_korea_top from public, anon, authenticated;
 
--- 잘 그린 5장(p_worst=false)이나 못 그린 5장(true). k: 그쪽 끝에서 센 순위(동점은 같은 순위), s: 점수×10, id·d: 그림(없으면 null)
+-- 잘 그린 5장(p_worst=false)이나 못 그린 5장(true). k: 그쪽 끝에서 센 순위(동점은 같은 순위), s: 점수×10, id·d: 그림(없으면 null), nick: 닉네임
 -- 동점이면 잘 그린 쪽은 먼저 그린 사람, 못 그린 쪽은 나중에 그린 사람이 앞
 create or replace function public.draw_korea_board(p_mode int, p_worst boolean default false)
 returns jsonb language sql stable security definer set search_path to '' as $$
   with h as (select s, n, x, sum(n) over (order by x) - n as ahead
       from (select s, n, case when p_worst then s else -s end as x from public.draw_korea_hist where mode = p_mode and n > 0) q order by x limit 5),
-  t as (select id, score, d, row_number() over (partition by score order by case when p_worst then -id else id end) as i from public.draw_korea_top where mode = p_mode),
-  e as (select h.s, h.x, h.ahead + 1 as k, g.i, t.id, t.d from h cross join lateral generate_series(1, least(h.n, 5)) as g(i)
+  t as (select id, score, d, nick, row_number() over (partition by score order by case when p_worst then -id else id end) as i from public.draw_korea_top where mode = p_mode),
+  e as (select h.s, h.x, h.ahead + 1 as k, g.i, t.id, t.d, t.nick from h cross join lateral generate_series(1, least(h.n, 5)) as g(i)
     left join t on t.score = h.s and t.i = g.i order by h.x, g.i limit 5)
   select jsonb_build_object('n', (select coalesce(sum(n),0) from public.draw_korea_hist where mode = p_mode),
-    'top', coalesce((select jsonb_agg(jsonb_build_object('k',k,'s',s,'id',id,'d',d) order by x, i) from e), '[]'::jsonb));
+    'top', coalesce((select jsonb_agg(jsonb_build_object('k',k,'s',s,'id',id,'d',d,'nick',nick) order by x, i) from e), '[]'::jsonb));
 $$;
 revoke all on function public.draw_korea_board(int,boolean) from public, anon, authenticated;
 grant execute on function public.draw_korea_board(int,boolean) to service_role;
 
--- p_draw: 순위표에 걸 그림. 양쪽 5등 안이면 남기고 그 번호(top)를 돌려준다.
+-- 닉네임 달기. 그 그림을 그린 브라우저만 바꿀 수 있다. 욕설 거르기는 채점 서버가 한다
+create or replace function public.draw_korea_nick(p_pid uuid, p_id bigint, p_nick text)
+returns boolean language plpgsql security definer set search_path to '' as $$
+begin
+  update public.draw_korea_top set nick = p_nick where id = p_id and pid = p_pid;
+  return found;
+end $$;
+revoke all on function public.draw_korea_nick(uuid,bigint,text) from public, anon, authenticated;
+grant execute on function public.draw_korea_nick(uuid,bigint,text) to service_role;
+
+-- 운영자용: 랭킹에 걸린 그림을 누가 그렸는지. Supabase SQL 편집기에서 select * from draw_korea_who;
+-- code가 같으면 같은 브라우저에서 그린 것. 브라우저 화면에서는 못 본다
+create or replace view public.draw_korea_who with (security_invoker = true) as
+  select t.id, case t.mode when 1 then '눈 감고' else '눈 뜨고' end as mode, round(t.score / 10.0, 1) as score, coalesce(t.nick,'익명') as nick, left(t.pid::text,8) as code,
+    count(*) over (partition by t.pid) as pics, round(b.best / 10.0, 1) as best, date_trunc('second', t.at at time zone 'Asia/Seoul') as at, t.pid
+  from public.draw_korea_top t left join public.draw_korea_best b on b.mode = t.mode and b.pid = t.pid order by t.mode, t.score desc, t.id;
+revoke all on public.draw_korea_who from public, anon, authenticated;
+
+-- p_draw: 순위표에 걸 그림. 양쪽 5등 안이면 남기고 그 번호(top)와 순위(hi: 잘 그린 쪽, lo: 뒤에서)를 돌려준다.
 -- p_ip: 날마다 바뀌는 IP 해시, p_sig: 그림 해시, p_ok: 손으로 그린 것으로 보이는가.
 -- 한도를 넘거나 수상하면 순위는 보여 주되 기록하지 않는다(rec=false).
 drop function if exists public.draw_korea_rank(uuid,int,int,text,text,boolean);
@@ -97,11 +116,15 @@ begin
   if v_ok and v_first then
     r := public.draw_korea_record(p_pid,p_mode,p_score) || '{"rec":true}';
     if p_draw is not null then
-      insert into public.draw_korea_top(mode,score,d) values (p_mode,p_score,p_draw) returning id into v_top;
+      insert into public.draw_korea_top(mode,score,d,pid) values (p_mode,p_score,p_draw,p_pid) returning id into v_top;
       delete from public.draw_korea_top where mode = p_mode and id not in
         ((select id from public.draw_korea_top where mode = p_mode order by score desc, id limit 5) union
          (select id from public.draw_korea_top where mode = p_mode order by score, id desc limit 5));
-      if exists (select 1 from public.draw_korea_top where id = v_top) then r := r || jsonb_build_object('top', v_top); end if;
+      if exists (select 1 from public.draw_korea_top where id = v_top) then
+        r := r || jsonb_build_object('top', v_top,
+          'hi', (select e->'k' from jsonb_array_elements(public.draw_korea_board(p_mode,false)->'top') e where (e->>'id')::bigint = v_top),
+          'lo', (select e->'k' from jsonb_array_elements(public.draw_korea_board(p_mode,true)->'top') e where (e->>'id')::bigint = v_top));
+      end if;
     end if;
     return r;
   end if;

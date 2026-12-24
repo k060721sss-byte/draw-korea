@@ -118,13 +118,23 @@ body.drop #bar,body.drop #hint{visibility:hidden}
 #hallL b{font:400 19px/1.3 "Black Han Sans","Gothic A1",sans-serif;color:var(--red);margin-right:5px;white-space:nowrap}
 #hallL .pic{position:relative;display:grid;place-items:center;height:128px;border-radius:6px;overflow:hidden;background:var(--sea);margin-bottom:3px;font-size:14px;color:var(--soft)}#hallL canvas{width:100%;height:100%;display:block}
 #hallL .no{background:none;box-shadow:inset 0 0 0 2px var(--line)}#hallL.bare li:not(.big) .pic{height:52px}
-#hallL .s2 .pic{border:5px solid #aebac0}#hallL .s3 .pic{border:5px solid #c98a55}
+/* 2위는 검은 옻칠에 자개, 3위는 단청에 놋쇠 */
+#hallL :is(.s2,.s3){padding:9px 9px 7px;border-radius:9px;color:#fff;overflow:hidden}#hallL :is(.s2,.s3) .pic{border:7px solid transparent;border-radius:6px;box-shadow:0 3px 10px #0008}
+#hallL .s2{background:radial-gradient(circle at 12% 10%,#cfe9ff3d 0 3px,transparent 4px) 0 0/26px 26px,radial-gradient(circle at 60% 65%,#ffd6f433 0 2.5px,transparent 3.5px) 0 0/26px 26px,#14171d}#hallL .s2 b{color:#d9ecff}
+#hallL .s2 .pic{background:linear-gradient(var(--sea),var(--sea)) padding-box,conic-gradient(from 40deg,#f4fbff,#a9c4ff,#ffd3ef,#b8ffe6,#fff6cf,#b9b6ff,#f4fbff,#9fd8ff,#ffe0f3,#f4fbff) border-box}
+#hallL .s2 .pic::after{content:'';position:absolute;inset:0;background:linear-gradient(110deg,transparent 42%,#ffffff80 50%,transparent 58%);transform:translateX(-100%);animation:shine 6s ease-in-out 2.2s infinite}
+#hallL .s3{background:repeating-linear-gradient(90deg,#1e7a5a 0 14px,#f2c14e 14px 17px,#c4372c 17px 31px,#f2c14e 31px 34px,#24598c 34px 48px,#f2c14e 48px 51px) 0 0/auto 16px no-repeat,#5a2418}#hallL .s3 b{color:#ffc27d}#hallL .s3 .pic{margin-top:10px;height:118px;background:linear-gradient(var(--sea),var(--sea)) padding-box,linear-gradient(135deg,#ffd2a0,#9a5626 35%,#e6a36a 55%,#7a3f18 80%,#d89a63) border-box}
+#hallL :is(.s2,.s3) .no{background-color:var(--paper);box-shadow:none}
+#hallL .nick{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:800 15px/1.35 "Gothic A1",sans-serif;color:inherit}#hallL button.nick{min-height:32px;margin:0 auto;padding:0 8px;text-decoration:underline}#hallL .big .nick{font-size:19px}
+#won{text-align:center;width:min(360px,92vw);padding:20px 18px;overflow-x:hidden}#won h2{font:400 32px/1.15 "Black Han Sans","Gothic A1",sans-serif;margin:6px 0}#won p{font-size:17px}#won p b{display:block;font:400 54px/1.15 "Black Han Sans","Gothic A1",sans-serif;color:var(--red)}
+#wonI svg{width:128px;display:block;margin:0 auto;animation:pot .75s ease-in both}#won.hi #wonI svg{animation:crown .7s cubic-bezier(.3,1.5,.5,1) both}#wonI s{display:none}
+#wonN{width:100%;height:54px;border:2px solid var(--ink);border-radius:6px;background:transparent;color:inherit;font:800 19px/1 "Gothic A1",sans-serif;text-align:center;margin-bottom:8px}#won small{font-size:26px}#won p{text-wrap:balance}#won #wonE{font-size:14px;color:var(--soft)}#won #wonE.no{color:var(--red)}
 #hallL .big{grid-column:1/-1;font-size:24px;padding:8px 0;border-radius:10px;overflow:hidden}#hallL .big>*{position:relative}#hallL .big b{font-size:34px}
 #hallL .big .pic{width:min(230px,70%);height:min(260px,34vh);margin:0 auto 4px}#hallL .big .no{height:110px;background:var(--paper)}
 #hallL .win{background:linear-gradient(#24587f,#5d9dbb);color:#fff}#hallL .irwol{position:absolute;inset:0;width:100%;height:100%}
 #hallL .win>u{position:absolute;top:20px;width:44px;height:44px;border-radius:50%;border:2.5px solid #0f2530}#hallL .moon{left:7%;background:#fffdf0}#hallL .sun{right:7%;background:#d92f2f}
 #hallL .win>b,#hallL .win>span:last-child{text-shadow:0 0 3px #0f2530,0 0 3px #0f2530,0 0 6px #0f2530,0 0 10px #0f2530}#hallL .win>b{color:#ffe27a}
-#hallL .win .pic{margin-bottom:12px;border:8px solid transparent;border-radius:8px;box-shadow:0 5px 16px #0f253055;background:linear-gradient(var(--sea),var(--sea)) padding-box,linear-gradient(135deg,#fff6c2,#d4920b 30%,#ffe88f 52%,#b06f05 75%,#ffdc62) border-box}#hallL .win .no{background:linear-gradient(var(--paper),var(--paper)) padding-box,linear-gradient(135deg,#fff6c2,#d4920b 30%,#ffe88f 52%,#b06f05 75%,#ffdc62) border-box}
+#hallL .win .pic{margin-bottom:24px;border:11px solid transparent;animation:gold 2.4s ease-in-out infinite alternate;border-radius:8px;box-shadow:0 5px 16px #0f253055;background:linear-gradient(var(--sea),var(--sea)) padding-box,linear-gradient(135deg,#fff6c2,#d4920b 30%,#ffe88f 52%,#b06f05 75%,#ffdc62) border-box}#hallL .win .no{background:linear-gradient(var(--paper),var(--paper)) padding-box,linear-gradient(135deg,#fff6c2,#d4920b 30%,#ffe88f 52%,#b06f05 75%,#ffdc62) border-box}
 #hallL .win .pic::after{content:'';position:absolute;inset:0;background:linear-gradient(110deg,transparent 40%,#ffffffa0 50%,transparent 60%);transform:translateX(-100%);animation:shine 4s ease-in-out .8s infinite}
 #hallL .crown{display:block;width:120px;margin:0 auto -16px;z-index:1;animation:crown .7s cubic-bezier(.3,1.5,.5,1) both}
 #hallL .win>i{position:absolute;top:-14px;width:11px;height:11px;border-radius:80% 0 80% 20%;opacity:0;animation:conf 2.6s linear 3}
@@ -140,7 +150,7 @@ body.drop #bar,body.drop #hint{visibility:hidden}
 #hallL .l .pic{border:4px solid #e2d6b4;border-radius:2px;transform:rotate(1.6deg)}#hallL .l:nth-child(odd) .pic{transform:rotate(-1.8deg)}#hallL .l::before{content:'';position:absolute;z-index:1;left:50%;top:-7px;width:54px;height:16px;margin-left:-27px;background:#2f8f5bd9;transform:rotate(-5deg)}#hallL .l:nth-child(odd)::before{transform:rotate(6deg)}
 #hallL .me .pic{outline:4px solid var(--red);outline-offset:1px}#hallL em{position:absolute;left:0;top:0;background:#cd2e3a;color:#fff;font:800 16px/1 "Gothic A1",sans-serif;padding:6px 9px;border-radius:0 0 6px 0}
 #hallL .msg{grid-column:1/-1;padding:110px 0;text-wrap:balance;word-break:keep-all}#hall p{text-wrap:balance}#hallL .msg button{text-decoration:underline}
-@keyframes pot{0%{transform:translateY(-130px) rotate(-60deg)}60%{transform:none}76%{transform:translateY(-14px) rotate(9deg)}90%{transform:none}}@keyframes swing{0%{transform:rotate(-7deg)}to{transform:rotate(7deg)}}@keyframes flick{0%,62%,70%,to{opacity:1}64%,68%{opacity:.15}}@keyframes fly{0%,to{transform:none}20%{transform:translate(-34px,18px) rotate(-50deg)}40%{transform:translate(-12px,44px) rotate(-150deg)}60%{transform:translate(26px,30px) rotate(80deg)}80%{transform:translate(18px,-10px) rotate(30deg)}}@keyframes shine{30%,to{transform:translateX(100%)}}@keyframes crown{0%{transform:translateY(-60px) rotate(-25deg);opacity:0}}
+@keyframes pot{0%{transform:translateY(-130px) rotate(-60deg)}60%{transform:none}76%{transform:translateY(-14px) rotate(9deg)}90%{transform:none}}@keyframes swing{0%{transform:rotate(-7deg)}to{transform:rotate(7deg)}}@keyframes flick{0%,62%,70%,to{opacity:1}64%,68%{opacity:.15}}@keyframes fly{0%,to{transform:none}20%{transform:translate(-34px,18px) rotate(-50deg)}40%{transform:translate(-12px,44px) rotate(-150deg)}60%{transform:translate(26px,30px) rotate(80deg)}80%{transform:translate(18px,-10px) rotate(30deg)}}@keyframes gold{to{box-shadow:0 5px 16px #0f253055,0 0 26px 7px #ffd84dcc}}@keyframes shine{30%,to{transform:translateX(100%)}}@keyframes crown{0%{transform:translateY(-60px) rotate(-25deg);opacity:0}}
 @keyframes conf{8%{opacity:1}85%{opacity:1}to{transform:translateY(400px) rotate(620deg);opacity:0}}@keyframes stamp{0%{transform:rotate(14deg) scale(2.4);opacity:0}}
 #bTop{min-height:44px;font-size:16px;text-decoration:underline;text-underline-offset:4px}
 #next{text-wrap:balance;margin:-8px 0 14px;font-weight:700;line-height:1.45;word-break:keep-all}#next b{color:var(--red);font-weight:800}
@@ -244,7 +254,8 @@ dialog textarea{width:100%;font:500 16px/1.5 "Gothic A1",sans-serif;height:150px
 </div>
 <div id="load" role="status" aria-label="채점 중" hidden></div>
 <dialog id="dlg"><img id="dImg" alt="채점 결과 그림"><video id="dVid" controls playsinline loop hidden></video><span id="dBar" role="progressbar" aria-label="영상 만드는 중" hidden><i></i></span><p id="dP"></p><textarea id="dTxt" readonly hidden></textarea><div><button id="dGo" class="go">저장</button><button id="dX" class="ln">닫기</button></div></dialog>
-<dialog id="hall" aria-labelledby="hallT"><h2 id="hallT"></h2><div class="seg"><button id="hBest">여긴 우리 땅</button><button id="hWorst">거긴 누구 땅</button></div><p id="hallS"></p><ol id="hallL" aria-live="polite"></ol><p>어느 쪽이든 5등 안에 들면 그림이 이름 없이 걸립니다.</p><div><button id="hX" class="ln">닫기</button></div></dialog>
+<dialog id="hall" aria-labelledby="hallT"><h2 id="hallT"></h2><div class="seg"><button id="hBest">여긴 우리 땅</button><button id="hWorst">거긴 누구 땅</button></div><p id="hallS"></p><ol id="hallL" aria-live="polite"></ol><p>어느 쪽이든 5등 안에 들면 그림과 닉네임이 걸립니다.</p><div><button id="hX" class="ln">닫기</button></div></dialog>
+<dialog id="won" aria-labelledby="wonT"><form id="wonF"><span id="wonI" aria-hidden="true"></span><h2 id="wonT"></h2><p id="wonP"></p><input id="wonN" type="text" maxlength="10" autocomplete="off" enterkeyhint="done" placeholder="닉네임 (10자까지)" aria-label="닉네임"><p id="wonE" role="status"></p><div><button class="go" id="wonGo">이름 걸기</button><button type="button" id="wonX" class="ln">익명으로</button></div></form></dialog>
 
 <script>
 /* ===== 지도 데이터: Natural Earth 1:10m (퍼블릭 도메인). 좌표 = x:(경도-127.5)·cos위도, y:38-위도 ===== */
@@ -596,6 +607,7 @@ async function rankUp(r){if(inArt){$('rank').textContent='전국 순위는 공�
  const ab=new AbortController(),to=setTimeout(()=>ab.abort(),8000);
  try{const q=await fetch(API,{method:'POST',signal:ab.signal,body:JSON.stringify({pid:mem.pid,mode:r.blind?1:0,s:r.sent,top:1})});if(!q.ok)throw 0;const d=await q.json(),n=Number(d.n),k=Number(d.above)+1;if(!(n>0))throw 0;
   if(d.top){mem.top=[...mem.top||[],d.top].slice(-40);keep()}
+  if(d.top&&(d.hi||d.lo))setTimeout(()=>{if(res===r&&!document.querySelector('dialog[open]'))won(d.top,r.blind,!d.hi,d.hi||d.lo)},1300);
   r.rank={n,k,p:k/n*100};if(res!==r)return;showRank();r.png=card()}
  catch{if(res===r){$('rank').innerHTML='순위를 못 불러왔어요.<button id="bRe">다시</button>';$('bRe').onclick=()=>rankUp(r)}}finally{clearTimeout(to)}}
 /* 한 판이 한 명이다. 한 사람이 열 번 하면 열 명으로 센다 */
@@ -627,10 +639,21 @@ async function hall(b,w=false){const id=++hallN,L=$('hallL'),msg=h=>{L.className
   const my=new Set(mem.top||[]),tie=k=>top.filter(t=>t.k===k).length>1,sub=k=>w?'뒤에서'+(tie(k)?' 공동':''):'',name=k=>`${!w&&tie(k)?'공동 ':''}${k}위`;
   const conf=Array.from({length:14},(_,i)=>`<i style="left:${4+i*7}%;background:${['#ffd3dc','#fff','#f7a3b5'][i%3]};animation-delay:${(i*5%14)*.18}s"></i>`).join('');
   L.className=top.some(t=>t.d)?'':'bare';
-  L.innerHTML=top.map((t,i)=>{const k=+t.k,me=t.id&&my.has(t.id),cls=[i?w?'l':'':w?'big lose':'big win',!w&&i&&k<4&&k>1?'s'+k:'',me?'me':''].join(' ');
-   return`<li class="${cls}">${i?'':w?SLUM+FLY.repeat(3)+POT:IRWOL+conf+CROWN}<div class="pic${t.d?'':' no'}">${t.d?`<canvas role="img" aria-label="${sub(k)} ${name(k)} 그림"></canvas>`:'그림 없음'}${me?'<em>나</em>':''}</div>${i?'':w?'<span class="use">냄비 받침으로 쓰는 중</span><span class="stamp">주인<br>없음</span>':''}${w?`<small>${sub(k)}</small>`:''}<b>${name(k)}</b><span>${(t.s/10).toFixed(1)}%</span></li>`}).join('');
+  L.innerHTML=top.map((t,i)=>{const k=+t.k,me=t.id&&my.has(t.id),cls=[i?w?'l':'':w?'big lose':'big win',!w&&i&&k<4?'s'+Math.max(2,k):'',me?'me':''].join(' ');
+   return`<li class="${cls}">${i?'':w?SLUM+FLY.repeat(3)+POT:IRWOL+conf+CROWN}<div class="pic${t.d?'':' no'}">${t.d?`<canvas role="img" aria-label="${sub(k)} ${name(k)} 그림"></canvas>`:'그림 없음'}${me?'<em>나</em>':''}</div>${i?'':w?'<span class="use">냄비 받침으로 쓰는 중</span><span class="stamp">부끄<br>러움</span>':''}${w?`<small>${sub(k)}</small>`:''}<b>${name(k)}</b><span>${(t.s/10).toFixed(1)}%</span>${me?`<button class="nick" data-id="${+t.id}" data-k="${k}">${t.nick?esc(t.nick):'닉네임 달기'}</button>`:t.d?`<span class="nick">${esc(t.nick||'익명')}</span>`:''}</li>`}).join('');
+  L.querySelectorAll('button.nick').forEach(e=>e.onclick=()=>{$('hall').close();won(+e.dataset.id,b,w,+e.dataset.k,top.find(t=>t.id==e.dataset.id)?.nick)});
   hallD=top.filter(t=>t.d).map(t=>t.d);hallPaint()}
  catch{if(id===hallN){msg('랭킹을 못 불러왔어요.<button>다시</button>');L.querySelector('button').onclick=()=>hall(b,w)}}finally{clearTimeout(to)}}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+/* 랭킹에 오르면 축하하고 닉네임을 받는다. 나중에 랭킹의 내 칸을 눌러 고칠 수도 있다 */
+let wonAt=null;
+function won(id,b,w,k,nick){wonAt={id,b,w};$('won').className=w?'lo':'hi';$('wonI').innerHTML=w?POT:CROWN;$('wonT').textContent=w?'축하…드려도 될까요?':'축하드려요!';$('wonP').innerHTML=`${b?'눈 감고':'눈 뜨고'} 전국 랭킹<b>${w?'<small>뒤에서</small> ':''}${k}위</b>등극하셨어요`;
+ $('wonN').value=nick||mem.nick||'';$('wonE').textContent='모두에게 보여요. 실명, 연락처는 쓰지 마세요.';$('wonE').className='';$('wonGo').disabled=false;$('won').showModal();if(!w)beep(880,.12,.3,'sine')}
+async function wonSend(e){e.preventDefault();const v=$('wonN').value.trim(),a=wonAt,no=m=>{$('wonE').textContent=m;$('wonE').className='no';$('wonGo').disabled=false};if(!v){no('닉네임을 적어 주세요.');$('wonN').focus();return}
+ $('wonGo').disabled=true;const ab=new AbortController(),to=setTimeout(()=>ab.abort(),8000);
+ try{const q=await fetch(API,{method:'POST',signal:ab.signal,body:JSON.stringify({pid:mem.pid,id:a.id,nick:v})});if(wonAt!==a||!$('won').open)return;if(q.status===422){no('그 닉네임은 걸 수 없어요. 다른 걸로 부탁드려요.');return}if(q.status===404){no('그새 순위에서 밀려났습니다. 다시 도전해 보세요.');return}if(!q.ok)throw 0;
+  mem.nick=(await q.json()).nick;keep();ev('nick');$('won').close();hall(a.b,a.w)}
+ catch{no('저장을 못 했어요. 다시 눌러 주세요.')}finally{clearTimeout(to)}}
 let hallD=[];
 function hallPaint(){document.querySelectorAll('#hallL canvas').forEach((e,i)=>{const w=e.clientWidth,h=e.clientHeight;if(!w||!hallD[i])return;e.width=w*2;e.height=h*2;const c=e.getContext('2d'),g=pts(hallD[i].g,100),a=box([...g,...REF,JEP,DOK]),s=Math.min(w/a.w,h/a.h)*.9,S=p=>p.map(q=>[(q[0]-a.cx)*s+w/2,(q[1]-a.cy)*s+h/2]);
  c.scale(2,2);c.lineJoin='round';c.strokeStyle=C.coast;c.lineWidth=Math.max(1.6,s*.075);path(c,S(g));c.fillStyle=C.land;c.fill();c.stroke();
@@ -945,11 +968,11 @@ $('mOpen').onclick=$('mBlind').onclick=e=>{const b=e.currentTarget===$('mBlind')
 /* 글자를 스치거나 누르면 튄다. 손가락은 처음 닿은 요소에 붙잡히므로 좌표로 찾는다 */
 function hop(e){if(e.classList.contains('hop'))return;e.style.setProperty('--r',(Math.random()<.5?-1:1)*(3+Math.random()*4)+'deg');e.classList.add('hop')}
 {let on=null;const st=$('start'),at=e=>{const t=document.elementFromPoint(e.clientX,e.clientY)?.closest('h1 i,#how,#best');if(t&&(t!==on||e.type==='pointerdown'))hop(t);on=t};st.addEventListener('pointermove',at);st.addEventListener('pointerdown',at);st.addEventListener('animationend',e=>e.target.classList.remove('hop'))}
-$('bTop').onclick=()=>hall(blind);$('bTop2').onclick=()=>hall(res.blind);$('hBest').onclick=()=>hall(hallB);$('hWorst').onclick=()=>hall(hallB,true);$('hX').onclick=()=>$('hall').close();
+$('bTop').onclick=()=>hall(blind);$('bTop2').onclick=()=>hall(res.blind);$('hBest').onclick=()=>hall(hallB);$('hWorst').onclick=()=>hall(hallB,true);$('wonF').onsubmit=wonSend;$('wonX').onclick=()=>$('won').close();$('hX').onclick=()=>$('hall').close();
 $('bGo').onclick=begin;let tap=null;$('tae').onpointerdown=e=>tap=[e.clientX,e.clientY];$('tae').onclick=e=>{if(!tap||dist(tap,[e.clientX,e.clientY])<10)begin()};$('bHome').onclick=$('bHome2').onclick=home;
 const FS=document.fullscreenEnabled&&root.requestFullscreen;$('bFull').hidden=!FS;$('bFull').onclick=()=>{document.fullscreenElement?document.exitFullscreen():root.requestFullscreen().catch(()=>toast('여기서는 전체 화면을 쓸 수 없습니다.'))};
 $('bSnd').onclick=()=>{mem.mute=!mem.mute;keep();audio();ui()};
-addEventListener('keydown',e=>{if($('dlg').open||$('hall').open)return;if((e.ctrlKey||e.metaKey)&&e.key==='z'&&phase==='draw'&&!going&&strokes.length){e.preventDefault();undo()}else if(e.key==='Enter'&&e.target===document.body)phase==='start'?begin():grade();});
+addEventListener('keydown',e=>{if(document.querySelector('dialog[open]'))return;if((e.ctrlKey||e.metaKey)&&e.key==='z'&&phase==='draw'&&!going&&strokes.length){e.preventDefault();undo()}else if(e.key==='Enter'&&e.target===document.body)phase==='start'?begin():grade();});
 function challenge(){rival=unpack(location.hash);$('rival').hidden=!rival;if(rival){blind=rival.blind;$('rival').innerHTML=`친구 기록 ${rival.s.toFixed(1)}%${blind?' (눈 감고)':''}. 이겨 보세요<small>친구 그림은 채점한 다음 보여 드려요</small>`;ev('challenge_open')}ui();if(phase==='start')flag?.weave()}
 addEventListener('hashchange',()=>{challenge();home()});
 new ResizeObserver(()=>{size();minis()}).observe($('stage'));

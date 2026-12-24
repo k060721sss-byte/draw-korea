@@ -982,7 +982,7 @@ addEventListener('hashchange',()=>{const c=roomOf();if(c){party(c);return}if(PT)
 /* 단체전: 누를 때만 party.js를 불러온다. 방 주소는 #room-코드 */
 const roomOf=()=>(/^#room-([a-z0-9]{4,10})$/.exec(location.hash)||[])[1];
 let ptJs=null;
-function party(code){ptJs??=new Promise((ok,no)=>{const s=document.createElement('script');s.src='party.js?v=1';s.onload=ok;s.onerror=()=>{ptJs=null;s.remove();no()};document.head.append(s)});const b=$('bParty');b.disabled=true;ptJs.then(()=>PARTY.open(code)).catch(()=>{home();$('how').textContent='단체전을 못 불러왔어요. 다시 눌러 주세요.'}).finally(()=>b.disabled=false)}
+function party(code){ptJs??=new Promise((ok,no)=>{const s=document.createElement('script');s.src='party.js?v=2';s.onload=ok;s.onerror=()=>{ptJs=null;s.remove();no()};document.head.append(s)});const b=$('bParty');b.disabled=true;ptJs.then(()=>PARTY.open(code)).catch(()=>{home();$('how').textContent='단체전을 못 불러왔어요. 다시 눌러 주세요.'}).finally(()=>b.disabled=false)}
 $('bParty').onclick=()=>{audio();ev('party_new');party()};$('bParty2').onclick=()=>{audio();ev('party_new',{from:'result'});home();party()};$('bParty').hidden=$('bParty2').hidden=inArt||!self.WebSocket;
 new ResizeObserver(()=>{size();minis()}).observe($('stage'));
 const recolor=()=>{colors();LY=null;paint();minis();hallPaint()};matchMedia('(prefers-color-scheme:dark)').addEventListener('change',recolor);new MutationObserver(recolor).observe(root,{attributes:true,attributeFilter:['data-theme']});

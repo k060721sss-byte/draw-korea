@@ -1,8 +1,8 @@
 /* 게임 화면 위에서 돌아가는 연출: 실제 포인터 입력으로 그리고, 게임의 grade()로 낙하·채점까지 간다. t는 초 */
 (()=>{
 /* HOOK: 후킹 강화판(12.7초). 위에 고정 제목을 두고, 북쪽 윤곽까지 그려진 데서 시작해 더 빨리 긋는다 */
-const HK=!!self.HOOK,T=HK?{up:4.6,tap:5.54,grade:5.7,line:0,perfect:4.75,res:7.7,ask:11.7,end:12.7}:{up:6.85,tap:7.84,grade:8,line:1,perfect:7,res:10,ask:14,end:15};
-const BAND=HK?80:0,MAP=HK?{x:158,y:357,s:48}:{x:166,y:350,s:49}; // 그리는 자리(css px, 360×640)
+const HK=!!self.HOOK,T=HK?{up:4.6,tap:5.54,grade:5.7,line:.5,perfect:4.75,res:7.7,ask:11.7,end:12.7}:{up:6.85,tap:7.84,grade:8,line:1,perfect:7,res:10,ask:14,end:15};
+const BAND=HK?110:0,MAP=HK?{x:142,y:378,s:46.2}:{x:166,y:350,s:49}; // 그리는 자리(css px, 360×640)
 let RND=0;Math.random=()=>RND;
 const kf=(t,a,b)=>c01((t-a)/(b-a));
 /* 손의 속도: 굽은 데서 느려지고 곧은 데서 빨라진다(2/3 법칙) + 약한 손떨림 */
@@ -26,10 +26,10 @@ const plan0=dropPlan;
 dropPlan=r=>{RND=0;return plan0(r)};
 
 /* 자막 */
-const CAPS=[...(HK?[]:[[0,T.line,'한국인 22년차',50]]),[T.line,T.up+(HK?0:.15),'이건 눈 감고도 그리지',36],[T.perfect,T.grade,'완벽',56],[T.ask,99,'...\u2005?',50]];
+const CAPS=[...(HK?[]:[[0,T.line,'한국인 22년차',50]]),[T.line,T.up+(HK?0:.15),HK?'이건\n눈 감고도\n그리지':'이건 눈 감고도 그리지',HK?31:36],[T.perfect,T.grade,'완벽',56],[T.ask,99,'...\u2005?',50]];
 const cap=document.createElement('div');cap.style.cssText='position:fixed;left:0;right:0;top:112px;height:0;z-index:9;display:flex;align-items:center;justify-content:center;pointer-events:none;white-space:nowrap;font-family:"Black Han Sans";color:#fff;-webkit-text-stroke:11px #0f2530;paint-order:stroke fill;line-height:1';
 document.body.append(cap);
-if(HK){const b=document.createElement('div');b.style.cssText=`position:fixed;left:0;right:0;top:0;height:${BAND}px;padding-top:26px;z-index:8;background:#0f2530;color:#fff;display:flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;font:400 29px/1 "Black Han Sans"`;b.innerHTML='<span style="color:#fff2bd">한국인 22년차</span><span>한반도 그리기</span>';document.body.append(b)}
+if(HK){const b=document.createElement('div');b.style.cssText=`position:fixed;left:0;right:0;top:0;height:${BAND+8}px;z-index:8;background:linear-gradient(${C.sea} ${BAND-2}px,transparent);pointer-events:none`;for(const[x,y,f,w]of[['한국인 22년차',49,47,11],['한반도 그리기',91,29,8]]){const l=cap.cloneNode();l.style.top=y+'px';l.style.fontSize=f+'px';l.style.webkitTextStrokeWidth=w+'px';l.textContent=x;b.append(l)}document.body.append(b);cap.style.textAlign='center';cap.style.whiteSpace='pre'}
 const css=document.createElement('style');css.textContent=(HK?`body{padding-top:${BAND}px}`:'')+'#rank{display:none}#stage.full{height:100vh!important}#next{margin-top:0!important}';document.head.append(css);
 const once={},one=(k,f)=>{if(!once[k]){once[k]=1;f()}};
 function drive(t){NOW=t;
@@ -37,7 +37,7 @@ function drive(t){NOW=t;
  else one('up',()=>{fire('pointermove',HANDPATH(1));RND=.99;fire('pointerup',HANDPATH(1));RND=0});
  if(t>=T.tap)one('tap',()=>{$('bar').querySelector('.go').style.transform='scale(.93)'});
  if(t>=T.grade)one('grade',()=>{$('bar').querySelector('.go').style.transform='';$('stage').style.height=innerHeight-BAND+'px';RND=.99;grade();RND=0});
- if(phase==='done'){const st=$('stage'),q=eo(kf(t,...K.rise)),full=innerHeight-BAND,end=HK?365:Math.min(1.18*innerWidth,.68*innerHeight),h=full+(end-full)*q;if(once.h!==h){once.h=h;st.style.height=h+'px';size()}else paint()}
- const c=CAPS.find(c=>t>=c[0]&&t<c[1]);cap.hidden=!c;if(c){const q=c[0]===0||c[0]===T.ask?1:spring((t-c[0])/.28);cap.textContent=c[0]===T.ask?(n=>n>3?c[2]:c[2].slice(0,n))(1+Math.floor((t-T.ask)/.13)):c[2];cap.style.fontSize=c[3]+'px';cap.style.transform=`scale(${q})`;const pf=HK&&c[0]===T.perfect;cap.style.top=c[0]===T.ask?BAND+(HK?46:54)+'px':pf?'312px':HK?'124px':'114px';cap.style.left=c[0]===T.ask?'34px':pf?'212px':'0';cap.style.justifyContent=c[0]===T.ask?'flex-start':'center'}}
+ if(phase==='done'){const st=$('stage'),q=eo(kf(t,...K.rise)),full=innerHeight-BAND,end=HK?342:Math.min(1.18*innerWidth,.68*innerHeight),h=full+(end-full)*q;if(once.h!==h){once.h=h;st.style.height=h+'px';size()}else paint()}
+ const c=CAPS.find(c=>t>=c[0]&&t<c[1]);cap.hidden=!c;if(c){const q=c[0]===0||c[0]===T.ask?1:spring((t-c[0])/.28);cap.textContent=c[0]===T.ask?(n=>n>3?c[2]:c[2].slice(0,n))(1+Math.floor((t-T.ask)/.13)):c[2];cap.style.fontSize=c[3]+'px';cap.style.lineHeight=HK?1.16:1;cap.style.transform=`scale(${q})`;const pf=HK&&c[0]!==T.ask;cap.style.top=c[0]===T.ask?BAND+(HK?42:54)+'px':pf?'318px':'114px';cap.style.left=c[0]===T.ask?'34px':pf?'176px':'0';cap.style.justifyContent=c[0]===T.ask?'flex-start':'center'}}
 
 Object.assign(self,{drive,fire,HANDPATH,handAt,PRE,plan0,CUE:{...T,...K}})})();

@@ -1,0 +1,5 @@
+video/**/fr/
+video/**/st/
+video/**/*.pcm
+video/**/*.mp4
+video/**/sheet.png

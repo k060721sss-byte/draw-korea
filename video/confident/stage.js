@@ -1,8 +1,8 @@
 /* 게임 화면 위에서 돌아가는 연출: 실제 포인터 입력으로 그리고, 게임의 grade()로 낙하·채점까지 간다. t는 초 */
 (()=>{
-/* HOOK: 후킹 강화판(12.7초). 위에 고정 제목을 두고, 북쪽 윤곽까지 그려진 데서 시작해 더 빨리 긋는다 */
-const HK=!!self.HOOK,T=HK?{up:4.6,tap:5.54,grade:5.7,line:.5,perfect:4.75,res:7.7,ask:11.7,end:12.7}:{up:6.85,tap:7.84,grade:8,line:1,perfect:7,res:10,ask:14,end:15};
-const BAND=HK?110:0,MAP=HK?{x:142,y:378,s:46.2}:{x:166,y:350,s:49}; // 그리는 자리(css px, 360×640)
+/* HOOK: 후킹 강화판(11.7초). 위에 고정 제목을 두고, 북쪽 윤곽까지 그려진 데서 시작해 더 빨리 긋는다 */
+const HK=!!self.HOOK,T=HK?{up:3.6,tap:4.54,grade:4.7,line:.5,perfect:3.75,res:6.7,ask:10.7,end:11.7}:{up:6.85,tap:7.84,grade:8,line:1,perfect:7,res:10,ask:14,end:15};
+const BAND=HK?110:0,MAP=HK?{x:142,y:378,s:45.7}:{x:166,y:350,s:49}; // 그리는 자리(css px, 360×640)
 let RND=0;Math.random=()=>RND;
 const kf=(t,a,b)=>c01((t-a)/(b-a));
 /* 손의 속도: 굽은 데서 느려지고 곧은 데서 빨라진다(2/3 법칙) + 약한 손떨림 */
@@ -10,7 +10,7 @@ const HANDPATH=(()=>{const p=resample(HAND.map(q=>[MAP.x+q[0]*MAP.s,MAP.y+q[1]*M
  for(let i=0;i<n;i++){const a=p[Math.max(0,i-14)],b=p[i],c=p[Math.min(n-1,i+14)],A=Math.atan2(b[1]-a[1],b[0]-a[0]),B=Math.atan2(c[1]-b[1],c[0]-b[0]);let k=Math.abs(B-A);if(k>Math.PI)k=2*Math.PI-k;v.push((.16+k)**-.36*(1+.13*Math.sin(i*.021+1)+.08*Math.sin(i*.053))*(1+.7*Math.exp(-i/70)))}
  const sm=v.map((_,i)=>{let s=0,m=0;for(let k=-22;k<=22;k++)if(v[i+k]){s+=v[i+k];m++}return s/m});let c=[0];for(let i=1;i<n;i++)c.push(c[i-1]+1/sm[i]);const L=c[n-1];
  return u=>{const g=c01(u)*L;let i=1;while(i<n-1&&c[i]<g)i++;const f=(g-c[i-1])/(c[i]-c[i-1]),e=Math.min(1,(1-u)*12);return[p[i-1][0]+(p[i][0]-p[i-1][0])*f+.22*e*Math.sin(u*150)+.12*e*Math.sin(u*263+1),p[i-1][1]+(p[i][1]-p[i-1][1])*f+.22*e*Math.cos(u*137)+.12*e*Math.sin(u*241)]}})();
-const PRE=HK?1.6:.22,handAt=t=>HANDPATH((t+PRE)/(T.up+PRE));
+const PRE=HK?1.25:.22,handAt=t=>HANDPATH((t+PRE)/(T.up+PRE));
 const fire=(k,p)=>cv.dispatchEvent(new PointerEvent(k,{pointerId:1,clientX:p[0],clientY:p[1],button:0,isPrimary:true,bubbles:true}));
 
 /* 채점 지도: 게임 paintMap에 이미 있는 단계 값(mv 옮기기, out 정답선, isl 섬, lab 첨삭, stamp 도장, num 점수)을 차례로 올린다 */

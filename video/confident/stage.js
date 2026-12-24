@@ -2,7 +2,7 @@
 (()=>{
 /* HOOK: 후킹 강화판(11.7초). 위에 고정 제목을 두고, 북쪽 윤곽까지 그려진 데서 시작해 더 빨리 긋는다 */
 const HK=!!self.HOOK,T=HK?{up:3.6,tap:4.54,grade:4.7,line:.5,perfect:3.75,res:6.7,ask:10.7,end:11.7}:{up:6.85,tap:7.84,grade:8,line:1,perfect:7,res:10,ask:14,end:15};
-const BAND=HK?110:0,MAP=HK?{x:142,y:378,s:45.7}:{x:166,y:350,s:49}; // 그리는 자리(css px, 360×640)
+const BAND=HK?110:0,MAP=HK?{x:142,y:378,s:46.3}:{x:166,y:350,s:49}; // 그리는 자리(css px, 360×640)
 let RND=0;Math.random=()=>RND;
 const kf=(t,a,b)=>c01((t-a)/(b-a));
 /* 손의 속도: 굽은 데서 느려지고 곧은 데서 빨라진다(2/3 법칙) + 약한 손떨림 */
@@ -33,7 +33,7 @@ if(HK){const b=document.createElement('div');b.style.cssText=`position:fixed;lef
 const css=document.createElement('style');css.textContent=(HK?`body{padding-top:${BAND}px}`:'')+'#rank{display:none}#stage.full{height:100vh!important}#next{margin-top:0!important}';document.head.append(css);
 const once={},one=(k,f)=>{if(!once[k]){once[k]=1;f()}};
 function drive(t){NOW=t;
- if(t<=T.up){if(cur)fire('pointermove',handAt(t))}
+ if(t<=T.up){if(cur)for(const d of HK?[2,1,0]:[0])fire('pointermove',handAt(t-d/180))}
  else one('up',()=>{fire('pointermove',HANDPATH(1));RND=.99;fire('pointerup',HANDPATH(1));RND=0});
  if(t>=T.tap)one('tap',()=>{$('bar').querySelector('.go').style.transform='scale(.93)'});
  if(t>=T.grade)one('grade',()=>{$('bar').querySelector('.go').style.transform='';$('stage').style.height=innerHeight-BAND+'px';RND=.99;grade();RND=0});

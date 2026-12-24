@@ -10,7 +10,7 @@ const clock=()=>{const P=performance,rn=P.now.bind(P),raf=self.requestAnimationF
   await p.evaluate(()=>document.fonts.load('40px "Black Han Sans"',dropText()+'독도한국인22년차한반도그리기이건눈감고도그리지완벽.?여권확인부탁드립니다신분증우기는중생존'));
   await p.click('#bGo');await p.waitForFunction(()=>phase==='draw'&&!going);
   for(const f of['shape.js','stage.js','sound.js'])await p.addScriptTag({content:fs.readFileSync(__dirname+'/'+f,'utf8')});
-  await p.waitForFunction(h=>!h||H===530,HOOK);await p.evaluate(()=>{__v.freeze();fire('pointerdown',HANDPATH(0));for(let t=-PRE;t<0;t+=1/60)fire('pointermove',handAt(t));__v.to(0);document.getAnimations().forEach(a=>a.finish())});return p};
+  await p.waitForFunction(h=>!h||H===530,HOOK);await p.evaluate(()=>{__v.freeze();fire('pointerdown',HANDPATH(0));for(let t=-PRE;t<0;t+=1/(self.HOOK?180:60))fire('pointermove',handAt(t));__v.to(0);document.getAnimations().forEach(a=>a.finish())});return p};
  const step=(p,i,j)=>p.evaluate(([i,j,F])=>{for(let k=i;k<=j;k++){const t=k/F+1e-6;__v.to(t*1000);drive(t)}},[i,j,F]);
  const shot=(p,f,q)=>p.screenshot({path:f,type:'jpeg',quality:q,animations:'allow'});
  if(mode==='still'){const p=await open();fs.rmSync(D+'/st',{recursive:true,force:true});fs.mkdirSync(D+'/st',{recursive:true});let k=0;for(const t of process.argv.slice(3).map(Number)){const j=Math.round(t*F);await step(p,k,j);k=j+1;await shot(p,`${D}/st/${t.toFixed(2).padStart(5,'0')}.jpg`,90)}

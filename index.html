@@ -130,6 +130,7 @@ body.drop #bar,body.drop #hint{visibility:hidden}
 #hallL .win>i{position:absolute;top:-14px;width:11px;height:11px;border-radius:80% 0 80% 20%;opacity:0;animation:conf 2.6s linear 3}
 #hallL .lose{background:#d8c48c;color:#0f2530;padding-top:14px}#hallL .lose>b{color:#b01f2b}#hallL .slum{position:absolute;inset:0;width:100%;height:100%}
 #hallL .lose .pic{border:7px solid #efe6cd;border-radius:2px;transform:rotate(-3deg);margin-bottom:8px;box-shadow:0 3px 0 #0f253033}#hallL .lose .no{background:#efe6cd;color:#5b5138;box-shadow:none}#hallL .lose canvas,#hallL .l .pic canvas{filter:sepia(.45) saturate(.75)}
+#hallL small{font-size:13px;margin-right:4px;white-space:nowrap}#hallL .l small{color:var(--soft)}#hallL .big small{font-size:17px;margin-right:6px}
 #hallL .pot{display:block;width:118px;margin:0 auto -20px;z-index:1;animation:pot .75s ease-in both}
 #hallL .lose s{position:absolute;z-index:1;width:62px;height:19px;background:#2f8f5bd9;box-shadow:inset 0 5px 0 #ffffff2b;top:calc(50% - 96px);left:calc(50% - min(115px,35%) - 26px);transform:rotate(-42deg)}#hallL .lose s+s{left:auto;right:calc(50% - min(115px,35%) - 26px);transform:rotate(38deg)}#hallL .lose:has(.no) s{top:82px}
 #hallL .use{display:block;width:max-content;margin:-22px auto 4px;background:#c29a62;color:#0f2530;border:2px solid #0f2530;font:400 25px/1 "Nanum Pen Script","Gothic A1",cursive;padding:5px 14px;transform:rotate(2deg)}
@@ -623,11 +624,11 @@ async function hall(b,w=false){const id=++hallN,L=$('hallL'),msg=h=>{L.className
  $('hallT').textContent=`${b?'눈 감고':'눈 뜨고'} 전국 랭킹`;$('hallS').textContent=w?'어느 나라인지 모르겠는 다섯 장':'누가 봐도 한반도인 다섯 장';$('hBest').setAttribute('aria-pressed',!w);$('hWorst').setAttribute('aria-pressed',w);msg('불러오는 중');if(!$('hall').open){$('hall').showModal();ev('top')}$('hall').scrollTop=0;
  const ab=new AbortController(),to=setTimeout(()=>ab.abort(),8000);
  try{const q=await fetch(`${API}?mode=${b?1:0}${w?'&worst=1':''}`,{signal:ab.signal});if(!q.ok)throw 0;const{top}=await q.json();if(id!==hallN)return;if(!top.length){msg('아직 아무도 없습니다. 지금 그리면 1위예요.');return}
-  const my=new Set(mem.top||[]),tie=k=>top.filter(t=>t.k===k).length>1,name=k=>w?k>1?`뒤에서 ${k}등`:tie(k)?'공동 꼴찌':'꼴찌':`${tie(k)?'공동 ':''}${k}위`;
+  const my=new Set(mem.top||[]),tie=k=>top.filter(t=>t.k===k).length>1,sub=k=>w?'뒤에서'+(tie(k)?' 공동':''):'',name=k=>`${!w&&tie(k)?'공동 ':''}${k}위`;
   const conf=Array.from({length:14},(_,i)=>`<i style="left:${4+i*7}%;background:${['#ffd3dc','#fff','#f7a3b5'][i%3]};animation-delay:${(i*5%14)*.18}s"></i>`).join('');
   L.className=top.some(t=>t.d)?'':'bare';
   L.innerHTML=top.map((t,i)=>{const k=+t.k,me=t.id&&my.has(t.id),cls=[i?w?'l':'':w?'big lose':'big win',!w&&i&&k<4&&k>1?'s'+k:'',me?'me':''].join(' ');
-   return`<li class="${cls}">${i?'':w?SLUM+FLY.repeat(3)+POT:IRWOL+conf+CROWN}<div class="pic${t.d?'':' no'}">${t.d?`<canvas role="img" aria-label="${name(k)} 그림"></canvas>`:'그림 없음'}${me?'<em>나</em>':''}</div>${i?'':w?'<span class="use">냄비 받침으로 쓰는 중</span><span class="stamp">주인<br>없음</span>':''}<b>${name(k)}</b><span>${(t.s/10).toFixed(1)}%</span></li>`}).join('');
+   return`<li class="${cls}">${i?'':w?SLUM+FLY.repeat(3)+POT:IRWOL+conf+CROWN}<div class="pic${t.d?'':' no'}">${t.d?`<canvas role="img" aria-label="${sub(k)} ${name(k)} 그림"></canvas>`:'그림 없음'}${me?'<em>나</em>':''}</div>${i?'':w?'<span class="use">냄비 받침으로 쓰는 중</span><span class="stamp">주인<br>없음</span>':''}${w?`<small>${sub(k)}</small>`:''}<b>${name(k)}</b><span>${(t.s/10).toFixed(1)}%</span></li>`}).join('');
   hallD=top.filter(t=>t.d).map(t=>t.d);hallPaint()}
  catch{if(id===hallN){msg('랭킹을 못 불러왔어요.<button>다시</button>');L.querySelector('button').onclick=()=>hall(b,w)}}finally{clearTimeout(to)}}
 let hallD=[];

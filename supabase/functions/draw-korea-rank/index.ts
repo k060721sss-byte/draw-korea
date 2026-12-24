@@ -1,6 +1,8 @@
 // 한국인이면 그려봐 채점 서버. Supabase Edge Function "draw-korea-rank" (Verify JWT 끔, 따로 넣을 시크릿 없음)
 // 받는 것: { pid, mode: 0|1, s: [[x,y,x,y,...], ...] }. s[0]은 본토, 나머지는 섬. 좌표는 0.1px 단위 정수
-// 점수는 받지 않는다. 그림을 게임과 똑같은 코드로 다시 채점해서 그 점수만 순위에 올린다. 그림은 저장하지 않고 중복 확인용 해시만 남긴다
+// 점수는 받지 않는다. 그림을 게임과 똑같은 코드로 다시 채점해서 그 점수만 순위에 올린다. 중복 확인용 해시를 남기고,
+// 새 화면(top: 1)이 보낸 그림이 10위 안이면 순위표에 걸 윤곽만 이름 없이 남긴다
+// GET ?mode=0|1 은 10위까지의 점수와 그림
 // 채점 기준을 바꾸면: node supabase/build.mjs → 커밋·푸시 → 아래 커밋 번호를 바꿔 다시 배포
 import { box, copied, pts, resample, tally } from "https://raw.githubusercontent.com/k060721sss-byte/draw-korea/__SHA__/supabase/functions/draw-korea-rank/grade.js";
 
@@ -12,7 +14,7 @@ function json(req: Request, body: unknown, status = 200) {
   return new Response(body === null ? null : JSON.stringify(body), {
     status,
     headers: {
-      "Access-Control-Allow-Origin": ORIGINS.includes(o) ? o : ORIGINS[0], "Access-Control-Allow-Methods": "POST, OPTIONS",
+      "Access-Control-Allow-Origin": ORIGINS.includes(o) ? o : ORIGINS[0], "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
       "Access-Control-Allow-Headers": "content-type", "Vary": "Origin", "Content-Type": "application/json", "Cache-Control": "no-store",
     },
   });
@@ -36,12 +38,26 @@ function shape(p: number[][]) {
   return resample(p, 60).map((q: number[]) => [(q[0] - b.x) / b.d, (q[1] - b.y) / b.d].map((v) => Math.round(v * 200)).join()).join(" ");
 }
 
+/* 순위표에 걸 그림: 본토 160점, 섬은 자리와 크기만(글씨나 낙서가 걸리지 않게) */
+function draw(r: { g: number[][]; ex: number[][][] }) {
+  const c = (v: number) => Math.round(Math.max(-20, Math.min(20, v)) * 100);
+  return { g: resample(r.g, 160).flatMap((q: number[]) => q.map(c)), i: r.ex.slice(0, 8).flatMap((e) => { const b = box(e); return [c(b.cx), c(b.cy), c(Math.min(.6, b.d / 3))]; }) };
+}
+async function rpc(name: string, body: unknown) {
+  const res = await fetch(`${Deno.env.get("SUPABASE_URL")}/rest/v1/rpc/${name}`, {
+    method: "POST", headers: { apikey: KEY, Authorization: `Bearer ${KEY}`, "Content-Type": "application/json" }, body: JSON.stringify(body),
+  });
+  if (!res.ok) throw new Error(`db ${res.status} ${await res.text()}`);
+  return await res.json();
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return json(req, null, 204);
-  if (req.method !== "POST") return json(req, { error: "post" }, 405);
+  if (req.method !== "POST" && req.method !== "GET") return json(req, { error: "post" }, 405);
   const origin = req.headers.get("origin");
   if (origin && !ORIGINS.includes(origin)) return json(req, { error: "origin" }, 403);
   try {
+    if (req.method === "GET") return json(req, await rpc("draw_korea_top10", { p_mode: new URL(req.url).searchParams.get("mode") === "1" ? 1 : 0 }));
     // deno-lint-ignore no-explicit-any
     let b: any = null;
     try { const t = await req.text(); if (t.length < 120000) b = JSON.parse(t); } catch { /* 아래에서 거른다 */ }
@@ -50,17 +66,12 @@ Deno.serve(async (req) => {
     const r = tally(s[0], s.slice(1));
     if (!(r.b.iou > 0)) return json(req, { error: "bad" }, 400);
     const ip = req.headers.get("cf-connecting-ip") ?? (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim();
-    const res = await fetch(`${Deno.env.get("SUPABASE_URL")}/rest/v1/rpc/draw_korea_rank`, {
-      method: "POST", headers: { apikey: KEY, Authorization: `Bearer ${KEY}`, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        p_pid: b.pid, p_mode: b.mode, p_score: Math.round(r.score * 10),
-        p_ip: await sha(`${new Date().toISOString().slice(0, 10)}|${ip}|${KEY}`), p_sig: await sha(shape(s[0])),
-        p_ok: s[0].length >= 20 && !copied(r.g),
-      }),
+    const d = await rpc("draw_korea_rank", {
+      p_pid: b.pid, p_mode: b.mode, p_score: Math.round(r.score * 10),
+      p_ip: await sha(`${new Date().toISOString().slice(0, 10)}|${ip}|${KEY}`), p_sig: await sha(shape(s[0])),
+      p_ok: s[0].length >= 20 && !copied(r.g), p_draw: b.top === 1 ? draw(r) : null,
     });
-    if (!res.ok) throw new Error(`db ${res.status} ${await res.text()}`);
-    const d = await res.json();
-    return json(req, { n: d.n, above: d.above, score: r.score, rec: d.rec });
+    return json(req, { n: d.n, above: d.above, score: r.score, rec: d.rec, top: d.top });
   } catch (e) {
     console.error(e);
     return json(req, { error: "server" }, 500);

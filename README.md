@@ -51,3 +51,4 @@
 ## 출처
 
 지도 데이터: [Natural Earth](https://www.naturalearthdata.com/) 1:10m (퍼블릭 도메인)
+- 구글 로그인 기록 연동: `../account.js`(사이트 저장소)가 `drawkorea` 저장값을 직접 읽고 쓴다. 저장 모양을 바꾸면 거기도 고칠 것.

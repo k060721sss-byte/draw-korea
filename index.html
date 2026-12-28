@@ -393,6 +393,8 @@ const inArt=!!self.claude;
 const PAGE='';
 let W=0,H=0,C={},strokes=[],cur=null,phase='start',blind=false,res=null,rival=null,t0=0,secs=0;
 let mem={};try{mem=JSON.parse(localStorage.getItem('drawkorea')||'{}')}catch{}
+/* 5분만 계정에서 다른 기기 기록을 받아 왔을 때 */
+document.addEventListener('acct:changed',()=>{const mute=mem.mute;try{mem=JSON.parse(localStorage.getItem('drawkorea')||'{}')}catch{mem={}}mem.mute=mute});
 const ev=(n,p)=>{try{gtag('event','korea_'+n,p||{})}catch{}};
 const keep=()=>{try{localStorage.setItem('drawkorea',JSON.stringify(mem))}catch{}};
 function colors(){const s=document.createElement('i');document.body.append(s);for(const k of['sea','grid','land','ink','coast','red','paper','line','name']){s.style.color=`var(--${k})`;C[k]=getComputedStyle(s).color}s.remove()}
@@ -987,5 +989,7 @@ function start(d){if(d?.s?.length){strokes=d.s;W=d.w;H=d.h;blind=!!d.b;phase='dr
 self.claude?.hot?.snapshot?.(()=>phase==='draw'?{s:strokes,w:W,h:H,b:blind}:{});
 if(self.claude?.hot?.ready)claude.hot.ready(start);else start(self.claude?.hot?.data);
 </script>
+<!-- 5분만 구글 로그인: 로그인한 사람의 기록을 계정과 맞춘다 (홈 레포의 account.js) -->
+<script async src="https://5bunman.kr/account.js"></script>
 </body>
 </html>

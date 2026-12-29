@@ -2,7 +2,7 @@
    악보는 여기 숫자로 적혀 있고, 연주는 MuseScore_General 사운드폰트(MIT·CC0)로 한다. 장구와 스냅은 여기서 만든다.
    apt install fluidsynth musescore-general-soundfont-lossless ffmpeg; pip install pyfluidsynth numpy scipy
    python3 tools/ost.py [작업 폴더]  → ost.mp3와, party.js의 OST 표에 넣을 [시작, 길이](초)를 찍는다
-   한 마디는 BAR(1.05초). party.js의 시간표와 맞물린 곡: open(OT, IM, TI), enter(VQ, VS), dread(PL). 지목은 VQ·VS·VG가 모두 두 마디라 노래와 박이 맞는다
+   한 마디는 BAR(1.05초). party.js의 시간표와 맞물린 곡: dread(PL). 오프닝은 음악 없이 타자 소리만. 지목은 VQ·VS·VG가 모두 두 마디라 노래와 박이 맞는다
    band(반주)·lead(가락)·march는 끝과 처음이 이어지는 노래다. 심사 내내 돌고, party.js가 크기만 올리고 내린다 """
 import sys,json,subprocess,os,zlib
 import numpy as np
@@ -65,13 +65,6 @@ class Cue:
 C={}
 def cue(name,len_,lvl,**k):C[name]=c=Cue(len_,lvl,**k);return c
 def compose():
-    # 오프닝: 글자마다 베이스가 한 음씩 까치발로 걷고, 다 찍히면(3.16) 탁. 그다음 스냅만
-    c=cue('open',4.7,-20)
-    for t,k in zip((.22,.4,.56,1.02,1.4,1.88,1.99,2.1,2.21,2.39,2.51),(38,41,43,45,44,43,41,43,41,40,39)):c.add('bass',t,.3 if t<1 or t>1.8 else .5,k,96)
-    c.hit('kung',1.02,1);c.hit('kung',1.4,1.1);c.hit('deok',1.4,.8)
-    c.add('bass',3.16,.9,38,112);c.add('vib',3.16,1.2,[53,57,60,64],78);c.add('koto',3.16,.8,[50,62],96);c.hit('kung',3.16,1.2);c.hit('deok',3.16,1)
-    for i in range(3):c.hit('snap',3.16+Q*(i+1),.7)
-    c.seq('koto',3.16+Q*2,Q/3*1.0,[60,62,65],80,1)
     # 노래: 서른두 마디. 아리랑을 두 번 돌면서 네 마디마다 가락 악기가 바뀐다
     L=BAR*32;c=cue('band',L,-24,loop=1)
     for i in range(8):c.band(i*4*BAR,SLY[i%4],jang=.32 if i%4 else .18,comp='gtr' if i%2 else 'vib')
@@ -86,10 +79,10 @@ def compose():
     c=cue('bam',1.0,-19);c.hit('kung',0,1.3);c.hit('deok',0,1.1);c.add('bass',0,.5,38,110);c.add('koto',0,.7,[50,62],100)
     # 점수 직전: 솔로 스네어만. 끝은 1.9초
     c=cue('swell',1.95,-22,cut=1.9);c.roll('br',0,1.88,38,16,92,.06);c.swell('br',[(0,.3),(1.88,1.3)])
-    c=cue('fake',1.15,-21,cut=1.1);c.seq('mar',0,.09,[60,62,65,67,69,72,74,77],86,1);c.add('mute',.72,.35,[69,72],84)
+    c=cue('fake',1.15,-21,cut=1.1);c.seq('mar',0,Q/6,[60,62,65,67,69,72,65,67,69,72,74,77],86,1);c.add('mute',Q*2,.33,[69,72],84);c.hit('deok',Q*2,.7)
     # 판정: 붙으면 아리랑 끝 가락을 밝게, 떨어지면 뿌우 뿌우
-    c=cue('win',1.9,-20);c.seq('mar',0,Q/3*1.5,[65,69,72],96,.8);c.add('mute',Q*1.5,.9,[69,72,77],88);c.add('glo',Q*1.5,.8,[89],80);c.add('bass',0,Q,41,100);c.add('bass',Q*1.5,.9,29+12,104);c.hit('kung',0,.8);c.hit('kung',Q*1.5,1);c.hit('deok',Q*1.5,.8)
-    c=cue('lose',2.5,-21);c.seq('tb',0,.36,[50,49,48],92,.8);c.add('tb',1.08,1.0,47,96);c.seq('tuba',0,.36,[38,37,36],88,.7);c.add('tuba',1.08,.95,35,92);c.hit('kung',0,.8);c.hit('kung',1.08,1)
+    c=cue('win',1.9,-20);c.seq('mar',0,Q/3,[65,69,72],96,.8);c.add('mute',Q,.8,[69,72,77],88);c.add('glo',Q,.8,[89],80);c.add('bass',0,Q*.8,41,100);c.add('bass',Q,.8,41,104);c.hit('kung',0,.8);c.hit('kung',Q,1);c.hit('deok',Q,.8);c.hit('snap',Q*2,.7)
+    c=cue('lose',2.5,-21);c.seq('tb',0,Q,[50,49,48],92,.8);c.add('tb',BAR,.95,47,96);c.seq('tuba',0,Q,[38,37,36],88,.7);c.add('tuba',BAR,.9,35,92);c.hit('kung',0,.8);c.hit('kung',BAR,1)
     # 시상대: 0.4초에 앉는다
     for j in range(4):
         c=cue(f'step{j}',2.2,-22);k=(50,53,55,57)[j];c.seq('pz',0,.1,[k,k+2,k+3,k+5],80,.8);c.add('koto',.4,.6,[k+12,k+7],96);c.add('bass',.4,.6,k-12,104);c.hit('kung',.4,1);c.hit('deok',.4,.6);c.hit('snap',.4+Q*2,.7);c.hit('snap',.4+Q*3,.5)

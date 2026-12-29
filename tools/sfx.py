@@ -1,4 +1,4 @@
-"""심사 효과음(sfx.mp3)을 만든다. 음악은 없다. 타자기, 카메라, 줌, 판사봉, 도장은 여기서 계산해 만들고,
+"""심사 효과음(sfx.mp3)을 만든다. 음악은 없다. 타자기, 카메라, 줌, 판사봉, 도장, 방청객은 여기서 계산해 만들고,
    북소리·심벌·실로폰·박수는 MuseScore_General 사운드폰트(MIT·CC0) 녹음을 쓴다.
    apt install fluidsynth musescore-general-soundfont-lossless ffmpeg; pip install pyfluidsynth numpy scipy
    python3 tools/sfx.py [작업 폴더]  → sfx.mp3와, party.js의 SFX 표에 넣을 [시작, 길이](초)를 찍는다 """
@@ -69,6 +69,37 @@ x=inst(48,[(0,1.5,49,112),(0,1.5,57,96),(0,1,36,120)],2.2,128);x*=np.exp(-np.ara
 bell=lambda L,d:inst(9,L,d)+inst(13,L,d)*.8+inst(11,[(t,l,k-12,v)for t,l,k,v in L],d)*.5
 put('ding',bell([(0,.3,79,104),(.2,.3,76,104),(.4,1.2,84,116),(.4,1.2,79,96)],1.7),.7);put('bong',bell([(0,1.1,67,120)],1.3)+inst(14,[(0,1,55,90)],1.3)*.25,.75)
 x=inst(126,[(0,3.2,60,115),(.03,3.2,64,100),(.06,3.2,55,100)],3.3);x*=np.interp(np.arange(x.shape[1])/SR,[0,.25,1.8,3.3],[0,1,.8,0]);put('clap',x,.55)
+# 방청객. 목소리 하나는 성대 떨림(톱니파)에 숨소리를 섞어 입 모양(포먼트) 거르개에 통과시킨 것이고, 여럿을 조금씩 어긋나게 겹친다
+FM={'a':(800,1250,2700),'o':(480,850,2600),'e':(520,1850,2600),'i':(320,2200,2900),'u':(350,800,2400),'eo':(600,1050,2600)}
+def res(x,f,q):return bp(x,f*(1-.5/q),f*(1+.5/q))
+def voice(d,f0,v0,v1,env,br=.12):
+    """f0: 시간(0~1)에 따른 높이. 모음 v0에서 v1로 옮겨 간다"""
+    n=int(SR*d);t=np.arange(n)/SR;p=t/d;f=f0(p)*(1+.012*np.sin(2*np.pi*(4.6+R.random()*1.6)*t+R.random()*6)+.02*np.interp(t,np.linspace(0,d,int(d*14)+2),R.standard_normal(int(d*14)+2)));ph=np.cumsum(f)/SR
+    x=2*(ph%1)-1+R.standard_normal(n)*br*2;F=lambda v:sum(g*res(x,a*R.uniform(.94,1.07),5)for a,g in zip(FM[v],(1,.55,.25)));return(F(v0)*(1-p)+F(v1)*p)*env(p)
+def crowd(d,N,mk):
+    y=np.zeros((2,int(SR*d)))
+    for i in range(N):
+        x,at,g=mk(i);a=int(at*SR);m=min(len(x),y.shape[1]-a)
+        if m>0:pan=R.uniform(.25,.75);y[:,a:a+m]+=np.outer([np.cos(pan*np.pi/2),np.sin(pan*np.pi/2)],x[:m]/(np.sqrt((x**2).mean())+1e-9)*g)
+    return y
+def wet(y,g=.25,d=.6):
+    z=room(y.mean(0),d,g)-np.pad(y.mean(0),(0,int(SR*d)))[None];z[:,:y.shape[1]]+=y;return z
+pit=lambda i:R.uniform(105,165)if i%2 else R.uniform(190,270)
+up=lambda a,b:lambda p:np.clip(p/a,0,1)*np.clip((1-p)/b,0,1)**1.3
+def ooh(i):b=pit(i);return voice(R.uniform(.9,1.15),lambda p:b*(1+.28*np.sin(np.pi*np.clip(p*1.15,0,1))-.1*p),'o','o',up(.18,.5)),R.uniform(0,.14),R.uniform(.6,1)
+def boo(i):b=pit(i)*1.12;return voice(R.uniform(.75,1.0),lambda p:b*(1.12-.42*p**1.4),'e','i',up(.1,.55)),R.uniform(0,.16),R.uniform(.6,1)
+def gasp(i):b=pit(i)*1.25;return voice(R.uniform(.32,.45),lambda p:b*(1.1-.25*p),'eo','eo',up(.12,.5),.5),R.uniform(0,.09),R.uniform(.6,1)
+def mur(i):
+    # 웅성웅성: 뜻 없는 음절을 잇는다
+    b=pit(i)*.92;L=[];t=0
+    while t<2.5:
+        d=R.uniform(.11,.22);v=[*FM];q=b*R.uniform(.9,1.15);L.append((t,R.uniform(.4,1),voice(d,lambda p:q*(1-.08*p),v[R.integers(6)],v[R.integers(6)],up(.2,.4),.25)));t+=d+(R.uniform(.02,.06)if R.random()<.8 else R.uniform(.2,.45))
+    return mix(2.6,*L),0,R.uniform(.5,1)
+put('ooh',wet(crowd(1.4,12,ooh)),.6);put('boo',wet(crowd(1.3,12,boo)),.6);put('gasp',wet(crowd(.65,9,gasp)),.6)
+x=wet(crowd(2.6,14,mur));x*=np.interp(np.arange(x.shape[1])/SR,[0,.25,2.4,3.2],[0,1,1,0]);put('murmur',x,.5)
+# 귀뚜라미 두 번, 헛기침
+t=T(.42);cr=np.sin(2*np.pi*4150*t+.5*np.sin(2*np.pi*70*t))*np.clip(np.sin(2*np.pi*27*t),0,1)**1.5*np.sin(np.pi*t/.42)**.4;put('cricket',mix(1.35,(0,1,cr),(.7,.85,cr)),.35,.1,.3)
+cg=lambda d,f:voice(d,lambda p:f*(1.15-.4*p),'eo','eo',lambda p:np.exp(-p*4)*np.clip(p/.04,0,1),1.1);put('cough',mix(.75,(0,1,cg(.2,125)),(.29,.8,cg(.26,112))),.55,.14,.4)
 if __name__=='__main__':
     out=sys.argv[1]if len(sys.argv)>1 else'.';root=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     G=np.zeros((2,int(SR*.06)),np.float32);head=np.zeros((2,int(SR*.3)),np.float32);head[:,int(SR*.1):int(SR*.1)+40]=.9 # 0.1초의 딱 소리로 해독기마다 다른 밀림을 잰다

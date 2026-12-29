@@ -86,8 +86,9 @@ def wet(y,g=.25,d=.6):
     z=room(y.mean(0),d,g)-np.pad(y.mean(0),(0,int(SR*d)))[None];z[:,:y.shape[1]]+=y;return z
 pit=lambda i:R.uniform(105,165)if i%2 else R.uniform(190,270)
 up=lambda a,b:lambda p:np.clip(p/a,0,1)*np.clip((1-p)/b,0,1)**1.3
-def ooh(i):b=pit(i);return voice(R.uniform(.9,1.15),lambda p:b*(1+.28*np.sin(np.pi*np.clip(p*1.15,0,1))-.1*p),'o','o',up(.18,.5)),R.uniform(0,.14),R.uniform(.6,1)
-def boo(i):b=pit(i)*1.12;return voice(R.uniform(.75,1.0),lambda p:b*(1.12-.42*p**1.4),'e','i',up(.1,.55)),R.uniform(0,.16),R.uniform(.6,1)
+# 오~는 높은 데서 시작해 끝까지 올라간다. 입도 점점 벌어진다. 끝이 내려가면 김이 빠진다
+def ooh(i):b=pit(i)*1.55;return voice(R.uniform(.9,1.15),lambda p:b*(1+.34*np.clip(p*1.3,0,1)**.8),'o','a',up(.18,.5)),R.uniform(0,.14),R.uniform(.6,1)
+def boo(i):b=pit(i)*1.4;return voice(R.uniform(.75,1.0),lambda p:b*(1.12-.42*p**1.4),'e','i',up(.1,.55)),R.uniform(0,.16),R.uniform(.6,1)
 def gasp(i):b=pit(i)*1.25;return voice(R.uniform(.32,.45),lambda p:b*(1.1-.25*p),'eo','eo',up(.12,.5),.5),R.uniform(0,.09),R.uniform(.6,1)
 def mur(i):
     # 웅성웅성: 뜻 없는 음절을 잇는다
@@ -109,6 +110,12 @@ t=T(2.6);jg=np.zeros(len(t))
 for i,(f,g,k,at) in enumerate([(147,.8,1.1,.012),(148.7,.6,1.1,.012),(294,.7,1.4,.03),(297.2,.5,1.4,.03),(441,.55,1.7,.05),(613,.6,2.0,.07),(618,.45,2.0,.07),(842,.5,2.4,.09),(1109,.42,2.9,.1),(1391,.3,3.4,.11),(1830,.16,4.2,.12)]):
     w=2*np.pi*np.cumsum(f*(1+.012*np.exp(-t*3)*np.sin(2*np.pi*2.3*t)))/SR;jg+=g*np.sin(w+i*1.7)*np.exp(-t*k)*(1-np.exp(-t/at))
 put('gong',mix(2.6,(0,1,jg),(0,.5,tick(.09,250,1300,48))),.75,.1,.5)
+# 환호: 와아아! 하고 솟구쳐 높은 데서 머문다. 휘파람 둘과 손뼉을 섞는다
+def yay(i):b=R.uniform(210,290)if i%3==0 else R.uniform(340,480);return voice(R.uniform(1.3,1.8),lambda p:b*(.82+.36*np.clip(p*5,0,1)+.05*np.sin(p*9+i)),'o'if i%4==0 else'a','a',up(.06,.45),.2),R.uniform(0,.22),R.uniform(.6,1)
+def whis(d,L):
+    t=T(d);f=np.interp(t/d,np.linspace(0,1,len(L)),L);return np.sin(2*np.pi*np.cumsum(f)/SR)*np.clip(t/.03,0,1)*np.clip((d-t)/.08,0,1)
+y=crowd(2.1,18,yay);y/=np.abs(y).max();y+=mix(2.1,(.3,.13,whis(.5,[1300,2100,2250,1700])),(.95,.1,whis(.55,[1450,2300,2350,1800])),*[(R.uniform(.1,1.7),R.uniform(.1,.22),tick(.05,900,3200,95))for _ in range(46)])
+put('cheer',wet(y,.18,.5),.72)
 if __name__=='__main__':
     out=sys.argv[1]if len(sys.argv)>1 else'.';root=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     G=np.zeros((2,int(SR*.06)),np.float32);head=np.zeros((2,int(SR*.3)),np.float32);head[:,int(SR*.1):int(SR*.1)+40]=.9 # 0.1초의 딱 소리로 해독기마다 다른 밀림을 잰다

@@ -2,7 +2,8 @@
    악보는 여기 숫자로 적혀 있고, 연주는 MuseScore_General 사운드폰트(MIT·CC0)로 한다. 장구와 스냅은 여기서 만든다.
    apt install fluidsynth musescore-general-soundfont-lossless ffmpeg; pip install pyfluidsynth numpy scipy
    python3 tools/ost.py [작업 폴더]  → ost.mp3와, party.js의 OST 표에 넣을 [시작, 길이](초)를 찍는다
-   한 마디는 BAR(1.05초). party.js의 시간표와 맞물린 곡: open(OT, IM, TI), enter(VQ, VS), pair(VG=두 마디, VA), reveal(VR~VE), dread(PL) """
+   한 마디는 BAR(1.05초). party.js의 시간표와 맞물린 곡: open(OT, IM, TI), enter(VQ, VS), dread(PL). 지목은 VQ·VS·VG가 모두 두 마디라 노래와 박이 맞는다
+   band(반주)·lead(가락)·march는 끝과 처음이 이어지는 노래다. 심사 내내 돌고, party.js가 크기만 올리고 내린다 """
 import sys,json,subprocess,os,zlib
 import numpy as np
 from scipy.signal import fftconvolve,butter,sosfilt
@@ -34,7 +35,7 @@ def hall():
         o.append(y/np.sqrt((y**2).sum()))
     return np.array(o)
 class Cue:
-    def __init__(s,len_,lvl,tail=0,cut=0):s.len=len_;s.lvl=lvl;s.p={};s.syn=[];s.env={};s.cut=cut;s.n=0
+    def __init__(s,len_,lvl,cut=0,loop=0):s.len=len_;s.loop=loop;s.lvl=lvl;s.p={};s.syn=[];s.env={};s.cut=cut;s.n=0
     def add(s,part,t,d,notes,v=90):
         for k in([notes]if isinstance(notes,int)else notes):s.p.setdefault(part,[]).append((t,d,k,v))
         return s
@@ -71,35 +72,24 @@ def compose():
     c.add('bass',3.16,.9,38,112);c.add('vib',3.16,1.2,[53,57,60,64],78);c.add('koto',3.16,.8,[50,62],96);c.hit('kung',3.16,1.2);c.hit('deok',3.16,1)
     for i in range(3):c.hit('snap',3.16+Q*(i+1),.7)
     c.seq('koto',3.16+Q*2,Q/3*1.0,[60,62,65],80,1)
-    # 입장(0~1.9)은 베이스와 스냅, 2.0부터 ‘누가 누구를 의심했나’
-    c=cue('enter',3.7,-22);c.band(0,[Dm,Dm]);c.seq('mar',Q*3,Q/3*1.5,[62,65,67,65],70,.6)
-    c.add('bass',2.1,.7,38,96);c.seq('cl',2.1,Q*.5,[62,64,65,None,68,69],74,.8);c.hit('snap',2.1+Q,.8);c.hit('snap',2.1+Q*2,.6);c.hit('snap',2.1+Q*3,.8);c.hit('snap',2.1+Q*4,.6);c.add('bass',3.15,.4,33,90)
-    # 한 쌍에 두 마디. 화살이 꽂히는 0.52초에 가야금 한 번
-    c=cue('pair',12.7,-21)
-    for j in range(6):
-        t=j*BAR*2;c.band(t,[[Dm,Dm],[Gm,Gm],[Bb,Am],[Dm,Dm],[Gm,Bb],[Am,Am]][j]);k=(62,65,67,69,72,74)[j];c.add('koto',t+.52,.6,[k,k-12],98);c.hit('deok',t+.52,.9);c.seq('mar',t+BAR+Q*sw,Q*(1/3+sw),[k-3 if j%2 else k-5,k-7],62,.4)
-    # 전체 화살: 장구가 몰아치다 뚝
-    c=cue('reveal',2.0,-20,cut=1.95)
-    for i,t in enumerate((0,.4,.75,1.05,1.3,1.5,1.66,1.8,1.9)):c.hit('kung' if i%2==0 else 'deok',t,.7+i*.04);c.add('bass',t,.12,(38,38,41,41,43,43,44,44,45)[i],88+i*2)
-    # 결론: 능청스러운 한 방과 가야금 꼬리
-    c=cue('sting',3.0,-20);c.add('bass',0,1,38,112);c.add('vib',0,1.6,[53,57,60,64],80);c.hit('kung',0,1.1);c.hit('deok',0,.9);c.seq('koto',Q*2,Q/2,[69,67,65,62,60,62],84,1.2)
-    for i in(1,2,4,5,7):c.hit('snap',i*Q,.6)
-    # 그림 재생: 사람마다 아리랑의 다음 소절. 가락 악기만 바뀐다. 네 마디 뒤에는 다음 소절로 이어진다
-    for i,(p,up) in enumerate((('koto',0),('cl',0),('mar',0),('mute',0))):
-        c=cue(f'draw{i}',round(BAR*8+.3,2),-21);c.band(0,SLY[i]+SLY[(i+1)%4],jang=.32 if i else 0,comp='gtr' if i%2 else 'vib');c.mel(p,0,PH[i],96,up);c.mel(p,BAR*4,PH[(i+1)%4],92,up)
+    # 노래: 서른두 마디. 아리랑을 두 번 돌면서 네 마디마다 가락 악기가 바뀐다
+    L=BAR*32;c=cue('band',L,-24,loop=1)
+    for i in range(8):c.band(i*4*BAR,SLY[i%4],jang=.32 if i%4 else .18,comp='gtr' if i%2 else 'vib')
+    c=cue('lead',L,-22.5,loop=1)
+    for i,(p,up) in enumerate((('koto',0),('cl',0),('mar',0),('mute',0),('cl',0),('koto',0),('mute',0),('mar',0))):
+        c.mel(p,i*4*BAR,PH[i%4],94,up)
         if p=='koto':
-            for b,d,k in PH[i]:
-                if d>1:c.add('koto',(b+1)*Q,.3,k-12,64)
-    # 최후 변론: ‘나를 버리고 가시는 님은’을 혼자 느리게. 반주 없음
-    for j,(p,up) in enumerate((('har',0),('flu',0),('fid',0))):
-        c=cue(f'plea{j}',5.4,-27);c.mel(p,.35,PH[2],84,up,q=.46,gate=1.02,n=10);c.add('bass',.35,1.2,38,60);c.add('bass',.35+1.38,1.2,33,56);c.add('bass',.35+2.76,1.2,34,56)
+            for b,d,k in PH[i%4]:
+                if d>1:c.add('koto',i*4*BAR+(b+1)*Q,.3,k-12,64)
+    # 화살이 꽂힐 때 가야금 한 번, 큰 결론에는 장구 한 방
+    for j in range(6):c=cue(f'pl{j}',1.0,-22);k=(62,65,67,69,72,74)[j];c.add('koto',0,.6,[k,k-12],98);c.hit('deok',0,.8);c.hit('kung',0,.5)
+    c=cue('bam',1.0,-19);c.hit('kung',0,1.3);c.hit('deok',0,1.1);c.add('bass',0,.5,38,110);c.add('koto',0,.7,[50,62],100)
     # 점수 직전: 솔로 스네어만. 끝은 1.9초
     c=cue('swell',1.95,-22,cut=1.9);c.roll('br',0,1.88,38,16,92,.06);c.swell('br',[(0,.3),(1.88,1.3)])
     c=cue('fake',1.15,-21,cut=1.1);c.seq('mar',0,.09,[60,62,65,67,69,72,74,77],86,1);c.add('mute',.72,.35,[69,72],84)
     # 판정: 붙으면 아리랑 끝 가락을 밝게, 떨어지면 뿌우 뿌우
-    c=cue('win',3.8,-20);c.seq('mar',0,Q/3*1.5,[65,69,72],96,.8);c.add('mute',Q*1.5,.9,[69,72,77],88);c.add('glo',Q*1.5,.8,[89],80);c.add('bass',0,Q,41,100);c.add('bass',Q*1.5,.9,29+12,104);c.hit('kung',0,.8);c.hit('kung',Q*1.5,1);c.hit('deok',Q*1.5,.8);c.band(BAR*1.5,[F,F],v=76)
-    c=cue('lose',4.0,-21);c.seq('tb',0,.36,[50,49,48],92,.8);c.add('tb',1.08,1.0,47,96);c.seq('tuba',0,.36,[38,37,36],88,.7);c.add('tuba',1.08,.95,35,92);c.hit('kung',0,.8);c.hit('kung',1.08,1);c.band(BAR*2,[Dm],v=72)
-    c=cue('sneak',BAR*8,-26);c.band(0,SLY[0]+SLY[1],v=80)
+    c=cue('win',1.9,-20);c.seq('mar',0,Q/3*1.5,[65,69,72],96,.8);c.add('mute',Q*1.5,.9,[69,72,77],88);c.add('glo',Q*1.5,.8,[89],80);c.add('bass',0,Q,41,100);c.add('bass',Q*1.5,.9,29+12,104);c.hit('kung',0,.8);c.hit('kung',Q*1.5,1);c.hit('deok',Q*1.5,.8)
+    c=cue('lose',2.5,-21);c.seq('tb',0,.36,[50,49,48],92,.8);c.add('tb',1.08,1.0,47,96);c.seq('tuba',0,.36,[38,37,36],88,.7);c.add('tuba',1.08,.95,35,92);c.hit('kung',0,.8);c.hit('kung',1.08,1)
     # 시상대: 0.4초에 앉는다
     for j in range(4):
         c=cue(f'step{j}',2.2,-22);k=(50,53,55,57)[j];c.seq('pz',0,.1,[k,k+2,k+3,k+5],80,.8);c.add('koto',.4,.6,[k+12,k+7],96);c.add('bass',.4,.6,k-12,104);c.hit('kung',.4,1);c.hit('deok',.4,.6);c.hit('snap',.4+Q*2,.7);c.hit('snap',.4+Q*3,.5)
@@ -109,7 +99,7 @@ def compose():
     c=cue('dread',1.5,-22,cut=1.47);c.seq('pz',0,.147,[50+i for i in range(10)],84,.8);c.seq('mar',0,.147,[62+i for i in range(10)],72,.8)
     c=cue('doom',2.6,-19);c.add('tuba',0,.9,26+12,112);c.add('tb',0,.8,[45,50],92);c.hit('kung',0,1.4);c.add('dr',0,1.5,49,70);c.hit('deok',.9,.6)
     # 검거: 튜바가 뒤뚱뒤뚱 끌고 가는 아리랑
-    c=cue('march',BAR*8,-20);q=Q
+    c=cue('march',BAR*8,-20.5,loop=1);q=Q
     for i,(r,ch) in enumerate(SLY[0]+SLY[1]):
         t=i*BAR;c.add('tuba',t,q*.7,r if r<40 else r-12,100);c.add('acc',t+q,q*.45,list(ch),72);c.add('acc',t+2*q,q*.45,list(ch),66);c.hit('kung',t,.9);c.hit('snap',t+q,.6);c.hit('snap',t+2*q,.6)
     c.mel('tb',0,PH[0],92,-12,gate=.8);c.mel('tb',BAR*4,PH[1],92,-12,gate=.8);c.mel('cl',BAR*4,PH[1],70,12,gate=.6)
@@ -132,12 +122,13 @@ def synth():
         f=fluidsynth.Synth(gain=.35,samplerate=float(SR));f.setting('synth.reverb.active',0);f.setting('synth.chorus.active',0);f.setting('synth.dynamic-sample-loading',1);FS=f,f.sfload(SF)
     return FS
 def render(name):
-    rng=np.random.default_rng(zlib.crc32(name.encode()));c=C[name];N=int(SR*(c.len+.6));dry=np.zeros((2,N));wet=np.zeros((2,N))
+    rng=np.random.default_rng(zlib.crc32(name.encode()));c=C[name];E=.05;N=int(SR*(c.len*(1+c.loop)+.6));dry=np.zeros((2,N));wet=np.zeros((2,N))
     fs,sf=synth()
     for p,notes in sorted(c.p.items()):
         bank,prog,pan,g,send=I[p];ch=9 if bank==128 else 0;fs.program_select(ch,sf,bank,prog);fs.cc(ch,7,110);fs.cc(ch,10,64);ev=[]
         for t,d,k,v in notes:
-            t=max(0,t+(0 if t<.004 else rng.normal(0,.005)));v=int(np.clip(v+rng.normal(0,4),1,127));ev+=[(t,1,k,v),(t+max(.04,d),0,k,0)]
+            t=max(0,t+(0 if t<.004 else rng.normal(0,.005)));v=int(np.clip(v+rng.normal(0,4),1,127))
+            for u in range(1+2*c.loop):ev+=[(t+u*c.len,1,k,v),(t+u*c.len+max(.04,d),0,k,0)]
         # 같은 음이 겹치면 앞 음을 먼저 뗀다
         ev.sort(key=lambda e:(e[0],e[1]));out=[];cur=0
         for t,on,k,v in ev:
@@ -149,11 +140,16 @@ def render(name):
         if p in c.env:a,b=zip(*c.env[p]);x=x*np.interp(np.arange(N)/SR,a,b)
         l,r=np.cos((pan+1)*np.pi/4)*1.41,np.sin((pan+1)*np.pi/4)*1.41;x=x*g*np.array([[l],[r]]);dry+=x;wet+=x*send
     for k,a,g in c.syn:
-        h=drum(k);i=int((a+(0 if a<.004 else abs(rng.normal(0,.003))))*SR);n=min(len(h),N-i);pan=dict(kung=-.12,deok=.2,snap=-.3)[k];lr=np.array([[1-max(0,pan)],[1+min(0,pan)]]);x=h[:n]*g*rng.uniform(.9,1.05)*dict(kung=.36,deok=.5,snap=.7)[k]*lr;dry[:,i:i+n]+=x;wet[:,i:i+n]+=x*.16
+        a+=0 if a<.004 else abs(rng.normal(0,.003));g*=rng.uniform(.9,1.05);h=drum(k);pan=dict(kung=-.12,deok=.2,snap=-.3)[k];lr=np.array([[1-max(0,pan)],[1+min(0,pan)]])
+        for u in range(1+2*c.loop):
+            i=int(a*SR)+u*round(c.len*SR)
+            if i>=N:break
+            n=min(len(h),N-i);x=h[:n]*g*dict(kung=.36,deok=.5,snap=.7)[k]*lr;dry[:,i:i+n]+=x;wet[:,i:i+n]+=x*.16
     H=hall()*.8;x=dry+np.array([fftconvolve(wet[k],H[k])[:N]for k in range(2)])
     x=sosfilt(butter(2,35,'high',fs=SR,output='sos'),x)
-    n=int(c.len*SR);x=x[:,:n]
-    if c.cut:i=int(c.cut*SR);f=int(.03*SR);x[:,i-f:i]*=np.linspace(1,0,f);x[:,i:]=0
+    L=round(c.len*SR);x=x[:,L-round(E*SR):2*L+round(E*SR)]if c.loop else x[:,:int(c.len*SR)]
+    if c.loop:pass
+    elif c.cut:i=int(c.cut*SR);f=int(.03*SR);x[:,i-f:i]*=np.linspace(1,0,f);x[:,i:]=0
     else:f=int(min(.8,c.len*.2)*SR);x[:,-f:]*=np.linspace(1,0,f)**2
     # 가장 큰 0.4초의 크기를 lvl(dB)에 맞추고 부드럽게 눌러 준다
     w=int(.4*SR);e=np.convolve((x**2).mean(0),np.ones(w)/w,'same').max()**.5;x*=10**(c.lvl/20)/e;x=np.tanh(x*1.05)/1.05;pk=np.abs(x).max()
@@ -165,7 +161,7 @@ if __name__=='__main__':
     R=dict(render(k)for k in C)
     G=np.zeros((2,int(SR*.12)),np.float32);head=np.zeros((2,int(SR*.5)),np.float32);head[:,int(SR*.1):int(SR*.1)+40]=.9 # 0.1초의 딱 소리로 해독기마다 다른 밀림을 잰다
     X=[head];t=.5;T={}
-    for k in C:T[k]=[round(t,4),C[k].len];X+=[R[k],G];t+=(R[k].shape[1]+G.shape[1])/SR
+    for k in C:T[k]=[round(t+.05*C[k].loop,4),round(C[k].len,3)];X+=[R[k],G];t+=(R[k].shape[1]+G.shape[1])/SR
     X=np.concatenate(X,1);raw=os.path.join(out,'ost.f32');X.T.tofile(raw);np.save(os.path.join(out,'ost.npy'),X)
     subprocess.run(['ffmpeg','-v','error','-y','-f','f32le','-ar',str(SR),'-ac','2','-i',raw,'-c:a','libmp3lame','-b:a','112k',os.path.join(root,'ost.mp3')],check=True);os.remove(raw)
     json.dump(T,open(os.path.join(out,'ost.json'),'w'));print(json.dumps(T,separators=(',',':')).replace('"',''));print('초',round(t,1),'MB',round(os.path.getsize(os.path.join(root,'ost.mp3'))/1e6,2))

@@ -1,4 +1,4 @@
-"""심사 효과음(sfx.mp3)을 만든다. 음악은 없다. 타자기, 카메라, 줌, 판사봉, 도장, 방청객은 여기서 계산해 만들고,
+"""심사 효과음(sfx.mp3)을 만든다. 음악은 없다. 타자기, 카메라, 줌, 판사봉, 도장, 징, 방청객은 여기서 계산해 만들고,
    북소리·심벌·실로폰·박수는 MuseScore_General 사운드폰트(MIT·CC0) 녹음을 쓴다.
    apt install fluidsynth musescore-general-soundfont-lossless ffmpeg; pip install pyfluidsynth numpy scipy
    python3 tools/sfx.py [작업 폴더]  → sfx.mp3와, party.js의 SFX 표에 넣을 [시작, 길이](초)를 찍는다 """
@@ -100,6 +100,15 @@ x=wet(crowd(2.6,14,mur));x*=np.interp(np.arange(x.shape[1])/SR,[0,.25,2.4,3.2],[
 # 귀뚜라미 두 번, 헛기침
 t=T(.42);cr=np.sin(2*np.pi*4150*t+.5*np.sin(2*np.pi*70*t))*np.clip(np.sin(2*np.pi*27*t),0,1)**1.5*np.sin(np.pi*t/.42)**.4;put('cricket',mix(1.35,(0,1,cr),(.7,.85,cr)),.35,.1,.3)
 cg=lambda d,f:voice(d,lambda p:f*(1.15-.4*p),'eo','eo',lambda p:np.exp(-p*4)*np.clip(p/.04,0,1),1.1);put('cough',mix(.75,(0,1,cg(.2,125)),(.29,.8,cg(.26,112))),.55,.14,.4)
+# ----- 판결 소리. 새 소리는 늘 여기 뒤에 붙인다(앞에 끼우면 난수 순서가 밀려 앞의 소리가 다 바뀐다)
+# 타격은 세 단계다: tap(판사의 한 단어) < slam(장면 제목) < verdict(점수 공개와 ‘가짜’). 휴대폰에서도 들리게 800~2500Hz를 넉넉히 넣되, 그 위는 덜어 귀를 찌르지 않게 한다
+put('tap',np.tanh(mix(.4,(0,.55,ring(.3,[(118,1,22),(236,.6,26)])),(0,.8,tick(.12,700,2300,34)),(0,.75,ring(.2,[(610,1,30),(1130,.8,38),(1760,.45,52)])))*1.6),.8,.08,.25)
+t=T(1.1);bm=np.sin(2*np.pi*(58*t+7*(1-np.exp(-t*20))))*np.exp(-t*6);put('verdict',np.tanh(mix(1.1,(0,.6,bm),(0,1.25,tick(.45,650,2500,11)),(0,.95,ring(.6,[(392,.8,9),(784,1,11),(1175,.8,14),(1660,.5,19)])),(.055,.5,tick(.2,800,2200,20)))*2.1),.92,.14,.5)
+# 징: 채가 두툼해서 때리는 순간은 무르고, 0.1초쯤 뒤에 쇳소리가 피어오르며 우우웅 하고 흔들린다. 겹친 두 음의 차이가 맥놀이가 된다
+t=T(2.6);jg=np.zeros(len(t))
+for i,(f,g,k,at) in enumerate([(147,.8,1.1,.012),(148.7,.6,1.1,.012),(294,.7,1.4,.03),(297.2,.5,1.4,.03),(441,.55,1.7,.05),(613,.6,2.0,.07),(618,.45,2.0,.07),(842,.5,2.4,.09),(1109,.42,2.9,.1),(1391,.3,3.4,.11),(1830,.16,4.2,.12)]):
+    w=2*np.pi*np.cumsum(f*(1+.012*np.exp(-t*3)*np.sin(2*np.pi*2.3*t)))/SR;jg+=g*np.sin(w+i*1.7)*np.exp(-t*k)*(1-np.exp(-t/at))
+put('gong',mix(2.6,(0,1,jg),(0,.5,tick(.09,250,1300,48))),.75,.1,.5)
 if __name__=='__main__':
     out=sys.argv[1]if len(sys.argv)>1 else'.';root=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     G=np.zeros((2,int(SR*.06)),np.float32);head=np.zeros((2,int(SR*.3)),np.float32);head[:,int(SR*.1):int(SR*.1)+40]=.9 # 0.1초의 딱 소리로 해독기마다 다른 밀림을 잰다

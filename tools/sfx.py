@@ -1,12 +1,14 @@
 """심사 효과음(sfx.mp3)을 만든다. 음악은 없다. 거의 모두 CC0 녹음을 다듬고 겹쳐서 만든다(출처를 적을 의무는 없지만 README에 적어 둔다).
    재료: npm의 game-sound-effects@0.2.6(G)과 media-cut-workbench-sounds-sfx@0.1.0(M)을 풀어 놓은 폴더.
          심벌·실로폰·땡은 예전 sfx.mp3(커밋 3903f18)에 든 MuseScore_General 사운드폰트(MIT·CC0) 녹음을 잘라 쓴다.
+         관중 소리(W)는 한 폴더에 받아 둔다. bigsoundbank.com(Joseph SARDIN, CC0)의 /UPLOAD/mp3/{0237,2479,2483,2487}.mp3,
+         opengameart.org(CC0)의 /sites/default/files/{oooooooooo,group_giggling}.ogg
    pip install numpy scipy; ffmpeg
-   python3 tools/sfx.py <G/package/public/sounds> <M/package/audio>  → sfx.mp3와, party.js의 SFX 표에 넣을 [시작, 길이](초)를 찍는다 """
+   python3 tools/sfx.py <G/package/public/sounds> <M/package/audio> <W>  → sfx.mp3와, party.js의 SFX 표에 넣을 [시작, 길이](초)를 찍는다 """
 import sys,json,subprocess,os,glob
 import numpy as np
 from scipy.signal import fftconvolve,butter,sosfilt,resample_poly
-SR=44100;ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));G,M=sys.argv[1:3];R=np.random.default_rng(7);S={}
+SR=44100;ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));G,M,W=sys.argv[1:4];R=np.random.default_rng(7);S={}
 T=lambda d:np.arange(int(SR*d))/SR
 def dec(src,data=None):return np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',src,'-f','f32le','-ac','1','-ar',str(SR),'-'],input=data,capture_output=True,check=True).stdout,np.float32).astype(float)
 OLD=dec('pipe:0',subprocess.run(['git','-C',ROOT,'show','3903f18:sfx.mp3'],capture_output=True,check=True).stdout);OLD=OLD[int((np.argmax(np.abs(OLD[:int(.3*SR)])>.25)/SR-.1)*SR):]
@@ -18,7 +20,7 @@ def flt(x,lo=None,hi=None,n=2):
     return x
 def rec(p,a=0,d=None,rate=1,lo=60,hi=None,trim=True,fo=.02):
     """녹음 하나: a초부터 d초. 첫 소리가 0에 오게 앞을 자르고, 빠르기(높낮이)를 바꾸고, 끝을 부드럽게 줄인다"""
-    x=dec(glob.glob(os.path.join(M if p[0].isdigit() else G,p+'*'))[0]);x=x[int(a*SR):]
+    x=dec(glob.glob(os.path.join(W,p[2:]+'.*')if p[:2]=='w/'else os.path.join(M if p[0].isdigit() else G,p+'*'))[0]);x=x[int(a*SR):]
     if trim:x=x[max(0,np.argmax(np.abs(x)>np.abs(x).max()*.1)-int(.002*SR)):]
     if d:x=x[:int(d*rate*SR)]
     if rate!=1:x=np.interp(np.arange(0,len(x)-1,rate),np.arange(len(x)),x)
@@ -68,12 +70,15 @@ put('gong',mix(2.4,(0,1,rec('180-gong')),(0,.8,rec(O+'clang-3')),(.01,.5,old('go
 ap=rec(O+'applause-1',a=1,d=4.5,trim=False,lo=200);env=lambda x,*p:x*np.interp(np.arange(len(x))/len(x),*p)
 put('clap',env(ap[:int(3*SR)],[0,.05,.55,1],[0,1,.8,0]),'clap',.05,tail=.1)
 pp=[rec(f'18{i}-party-popper',d=.7,lo=150)for i in(1,2,3)]
-put('cheer',mix(2.6,(0,1,env(ap[SR:int(3.5*SR)],[0,.04,.6,1],[0,1,.85,0])),(0,.9,pp[0]),(.13,.7,pp[1]),(.05,.5,pp[2]),(.42,.5,pp[1]),*[(.02+i*.021,.05,rec(O+'pencil-1',a=.1*i,d=.05,hi=8000))for i in range(6)]),'cheer',.06,.08,tail=.1)
+# 환호: 여러 무리의 ‘예에~’를 조금씩 어긋나게 겹치고, 휘파람과 손뼉, 폭죽을 얹는다
+ye=lambda k,a=0,d=2.5,r=1:rec('w/'+k,a=a,d=d,rate=r,lo=200,fo=.7)
+put('cheer',mix(2.6,(0,1,ye('2479',.12)),(.05,.9,ye('2483',.3)),(.09,.6,ye('0237')),(.03,.45,ye('2483',.3,r=1.13)),(.35,.4,ye('2487',.8,2.1)),(0,.35,env(ap[SR:int(3.5*SR)],[0,.04,.6,1],[0,1,.85,0])),(0,.6,pp[0]),(.13,.45,pp[1])),'cheer',.05,.08,tail=.1)
+oo=lambda r:rec('w/oooooooooo',d=1.35,rate=r,lo=220,fo=.4);put('ooh',mix(1.5,(0,1,oo(1.1)),(.05,.55,oo(1.38))),'gasp',.04,.05,tail=.3,lo=250)
 cr=rec(O+'crowd-1',a=2,d=6,trim=False,lo=180);put('murmur',env(cr[:int(2.9*SR)],[0,.1,.8,1],[0,1,1,0]),'murmur',.08,.1,tail=.2)
 g1=lambda r:rec('freesound/gasp-1',rate=r,d=.45,lo=180);g2=lambda r:rec('freesound/gasp-2',rate=r,d=.5,lo=180)
-put('gasp',mix(.65,(0,1,g1(1)),(.03,.7,g1(1.22)),(.05,.6,g2(1.1)),(.015,.6,g1(.86)),(.075,.4,g2(1.4))),'gasp',.1,.2,tail=.45)
+put('gasp',mix(.65,(0,1,g1(1)),(.12,.55,g2(1.12))),'gasp',.04,.06,tail=.25)
 put('cricket',mix(1.7,(0,1,rec(O+'crickets-1',a=.6,d=.62,fo=.08)),(.76,.9,rec(O+'crickets-1',a=1.4,d=.62,fo=.08))),'cricket',.05,.12,tail=.2);put('cough',mix(.8,(0,1,rec('freesound/gasp-3',a=2.2,d=.4,lo=150)),(.36,.7,rec('freesound/gasp-3',d=.3,rate=.92,lo=150))),'cough',.1,.14,tail=.3)
-ha=rec('083-laugh-track',d=.72,lo=180);put('laugh',mix(.85,(0,1,ha),(.05,.55,rec('083-laugh-track',d=.72,rate=1.17,lo=180)),(.09,.4,rec('083-laugh-track',d=.72,rate=.87,lo=180))),loud(old('gasp'))*.95,.08,.1,tail=.3)
+ha=rec('083-laugh-track',d=.72,lo=180);put('laugh',mix(.85,(0,1,ha),(.05,.55,rec('083-laugh-track',d=.72,rate=1.17,lo=180)),(.09,.4,rec('083-laugh-track',d=.72,rate=.87,lo=180)),(.02,.4,rec('w/group_giggling',a=.1,d=.8,lo=250,fo=.2))),loud(old('gasp'))*.95,.08,.1,tail=.3)
 # ----- 새로 생긴 소리 -----
 q=loud(old('tap'))
 for i,k in enumerate(('pop-1','pop-2','pop-5','pop-4')):put(f'pop{i}',mix(.16,(0,1,rec(O+k,d=.15,lo=120))),q*.55,.08,tail=.08)
@@ -82,7 +87,7 @@ put('tada',mix(1.25,(0,1,rec('freesound/trumpet-2',a=1.72,d=1.25,hi=6500,fo=.3))
 put('siren',rec(O+'siren-1',d=2.0,hi=4500,fo=.3),q*.5,.05,.12,tail=.2)
 pc=rec('166-pencil-write',lo=250,hi=7000);put('pencil',pc[:int(2.4*SR)],q*.32,.04,tail=.05)
 put('snip',rec(O+'scissors-1',d=.26,hi=7500),q*.75,.06);put('creak',mix(.6,(0,1,rec('rpg-audio/creak1',lo=200,hi=6000))),q*.6,.1,.1,tail=.3)
-put('splash',mix(.6,(0,1,rec(O+'splash-2')),(.01,.6,rec(O+'splash-4'))),q*.55,.08,.06,tail=.25);put('pour',rec(O+'pour-1',d=1.3,lo=150,fo=.25),q*.6,.05,tail=.1)
+put('splash',mix(.6,(0,1,rec(O+'splash-2')),(.01,.6,rec(O+'splash-4'))),q*.55,.08,.06,tail=.25);put('pour',rec(O+'pour-2',d=1.3,lo=150,hi=6500,fo=.25),q*.6,.05,tail=.1)
 put('build',mix(.32,(0,1,rec(I+'Plank_medium_004')),(0,.8,rec(O+'hammer-1')),(.07,.5,rec(I+'Metal_light_001'))),q*.85,.1);put('switch',rec(K+'switch_002',d=.12),q*.5,.08,tail=.1)
 put('squash',mix(.55,(0,1,rec('028-punch')),(0,.8,rec(O+'squish-1',d=.4)),(.02,.4,rec('rpg-audio/metalPot1',d=.5))),q*1.1,.1,tail=.2);put('pot',mix(.9,(0,1,rec('rpg-audio/metalPot1')),(0,.6,rec(I+'Tin_medium_001'))),q*.8,.12,.15,tail=.4)
 put('flap',mix(.3,*[(k*.036,1-.1*k,rec(C+f'card-slide-{k+1}',d=.06,hi=7000))for k in range(6)]),q*.55,.06,tail=.1);put('wind',env(rec(O+'wind-4',d=1.6,trim=False,lo=200),[0,.4,1],[0,1,0]),q*.45,.05,.1,tail=.2)

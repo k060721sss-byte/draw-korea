@@ -1,128 +1,105 @@
-"""심사 효과음(sfx.mp3)을 만든다. 음악은 없다. 타자기, 카메라, 줌, 판사봉, 도장, 징, 방청객은 여기서 계산해 만들고,
-   북소리·심벌·실로폰·박수는 MuseScore_General 사운드폰트(MIT·CC0) 녹음을 쓴다.
-   apt install fluidsynth musescore-general-soundfont-lossless ffmpeg; pip install pyfluidsynth numpy scipy
-   python3 tools/sfx.py [작업 폴더]  → sfx.mp3와, party.js의 SFX 표에 넣을 [시작, 길이](초)를 찍는다 """
-import sys,json,subprocess,os
+"""심사 효과음(sfx.mp3)을 만든다. 음악은 없다. 거의 모두 CC0 녹음을 다듬고 겹쳐서 만든다(출처를 적을 의무는 없지만 README에 적어 둔다).
+   재료: npm의 game-sound-effects@0.2.6(G)과 media-cut-workbench-sounds-sfx@0.1.0(M)을 풀어 놓은 폴더.
+         심벌·실로폰·땡은 예전 sfx.mp3(커밋 3903f18)에 든 MuseScore_General 사운드폰트(MIT·CC0) 녹음을 잘라 쓴다.
+   pip install numpy scipy; ffmpeg
+   python3 tools/sfx.py <G/package/public/sounds> <M/package/audio>  → sfx.mp3와, party.js의 SFX 표에 넣을 [시작, 길이](초)를 찍는다 """
+import sys,json,subprocess,os,glob
 import numpy as np
-from scipy.signal import fftconvolve,butter,sosfilt
-SR=44100;SF='/usr/share/sounds/sf2/MuseScore_General_Full.sf2';R=np.random.default_rng(7);S={}
+from scipy.signal import fftconvolve,butter,sosfilt,resample_poly
+SR=44100;ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));G,M=sys.argv[1:3];R=np.random.default_rng(7);S={}
 T=lambda d:np.arange(int(SR*d))/SR
-def bp(x,a,b):return sosfilt(butter(2,[a,b],'band',fs=SR,output='sos'),x)
-def nz(d,a,b):x=bp(R.standard_normal(int(SR*d)),a,b);return x/np.abs(x).max()
-def tick(d,a,b,k):t=T(d);return nz(d,a,b)*np.exp(-t*k)*np.minimum(1,t/.0004)
-def ring(d,L):t=T(d);return sum(g*np.sin(2*np.pi*f*t+i)*np.exp(-t*k) for i,(f,g,k) in enumerate(L))*np.minimum(1,t/.0005)
+def dec(src,data=None):return np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',src,'-f','f32le','-ac','1','-ar',str(SR),'-'],input=data,capture_output=True,check=True).stdout,np.float32).astype(float)
+OLD=dec('pipe:0',subprocess.run(['git','-C',ROOT,'show','3903f18:sfx.mp3'],capture_output=True,check=True).stdout);OLD=OLD[int((np.argmax(np.abs(OLD[:int(.3*SR)])>.25)/SR-.1)*SR):]
+OAT=dict(slam=(6.15,1.4),stamp=(8.77,.55),tick=(9.38,.21),jail=(9.65,1.9),roll=(11.61,1.95),crash=(13.62,2.2),ding=(15.88,1.7),bong=(17.64,1.3),clap=(19,3.3),gasp=(26.38,1.25),murmur=(27.69,3.2),cricket=(30.95,1.65),cough=(32.66,1.15),tap=(33.87,.65),verdict=(34.58,1.6),gong=(36.24,3.1),cheer=(39.4,2.6),type0=(.3,.27),shut=(1.95,.57),flash=(2.58,1.05),zoom=(3.69,.65),whip=(5.11,.32),dart=(5.49,.6),gavel=(7.61,1.1))
+def old(k):a,l=OAT[k];return OLD[int(a*SR):int((a+l)*SR)].copy()
+def flt(x,lo=None,hi=None,n=2):
+    if lo:x=sosfilt(butter(n,lo,'high',fs=SR,output='sos'),x)
+    if hi:x=sosfilt(butter(n,hi,'low',fs=SR,output='sos'),x)
+    return x
+def rec(p,a=0,d=None,rate=1,lo=60,hi=None,trim=True,fo=.02):
+    """녹음 하나: a초부터 d초. 첫 소리가 0에 오게 앞을 자르고, 빠르기(높낮이)를 바꾸고, 끝을 부드럽게 줄인다"""
+    x=dec(glob.glob(os.path.join(M if p[0].isdigit() else G,p+'*'))[0]);x=x[int(a*SR):]
+    if trim:x=x[max(0,np.argmax(np.abs(x)>np.abs(x).max()*.1)-int(.002*SR)):]
+    if d:x=x[:int(d*rate*SR)]
+    if rate!=1:x=np.interp(np.arange(0,len(x)-1,rate),np.arange(len(x)),x)
+    x=flt(x,lo,hi);x/=np.abs(x).max();f=min(len(x)//3,int(fo*SR));x[-f:]*=np.linspace(1,0,f)**1.5;x[:44]*=np.linspace(0,1,44);return x
 def mix(d,*L):
     x=np.zeros(int(SR*d))
     for t,g,y in L:i=int(t*SR);n=min(len(y),len(x)-i);x[i:i+n]+=y[:n]*g
     return x
-def room(x,d=.35,g=.18):
-    """작은 방 울림"""
-    n=int(SR*d);t=T(d);h=np.array([bp(R.standard_normal(len(t)),250,5000)*np.exp(-t*(5/d)) for _ in range(2)]);h/=np.sqrt((h**2).sum(1))[:,None];y=np.zeros((2,len(x)+n))
-    for c in range(2):y[c,:len(x)]+=x;w=fftconvolve(x,h[c]);y[c,:len(w)]+=w*g*3
-    return y
-def put(name,x,pk=.8,wet=0,d=.35):
-    x=room(x,d,wet)if wet else np.array([x,x])if x.ndim<2 else x
-    n=x.shape[1];f=min(n//4,int(.03*SR));x=x.copy();x[:,-f:]*=np.linspace(1,0,f);S[name]=(x/np.abs(x).max()*pk).astype(np.float32)
-def sweep(d,f0,f1,q=.5,sh=None):
-    """바람 소리: 띠를 f0에서 f1로 옮긴다"""
-    n=int(SR*d);x=R.standard_normal(n);X=np.zeros(n);H=2048;w=np.hanning(H)
-    for i in range(0,n-H,H//4):p=i/n;f=f0*(f1/f0)**p;F=np.fft.rfft(x[i:i+H]*w);k=np.fft.rfftfreq(H,1/SR)+1;X[i:i+H]+=np.fft.irfft(F*np.exp(-(np.log(k/f)/q)**2))*w
-    return X/np.abs(X).max()*(sh or(lambda p:np.sin(np.pi*p)**1.5))(np.arange(n)/n)
-FS=None
-def inst(prog,notes,d,bank=0):
-    global FS
-    if not FS:
-        import fluidsynth
-        f=fluidsynth.Synth(gain=.5,samplerate=float(SR));f.setting('synth.reverb.active',0);f.setting('synth.chorus.active',0);f.setting('synth.dynamic-sample-loading',1);FS=f,f.sfload(SF)
-    f,s=FS;ch=9 if bank==128 else 0;f.program_select(ch,s,bank,prog);ev=sorted([(t,1,k,v)for t,l,k,v in notes]+[(t+l,0,k,0)for t,l,k,v in notes],key=lambda e:e[:2]);o=[];c=0
-    for t,on,k,v in ev+[(d,0,0,0)]:
-        n=min(int(t*SR),int(d*SR))
-        if n>c:o.append(f.get_samples(n-c));c=n
-        if t<d:f.noteon(ch,k,v)if on else f.noteoff(ch,k)
-    f.all_sounds_off(ch);f.get_samples(8192);return np.concatenate(o).reshape(-1,2).T/32768.
-# 타자기: 활자가 종이를 치는 딱, 몸통 울림, 자판이 돌아오는 짧은 소리. 다섯 가지를 돌려 쓴다
-for i in range(5):
-    q=1+.07*(i-2);put(f'type{i}',mix(.15,(0,1,tick(.05,2200*q,7500,190)),(.0015,.9,tick(.08,500*q,1500*q,75)),(0,.7,ring(.09,[(168*q,1,55),(415*q,.4,80)])),(.066+.004*i,.22,tick(.03,2600,6500,260))),.75,.05,.12)
-# 카메라: 찰(거울이 올라감) 칵(셔터가 닫힘), 뒤에 필름 감기는 소리 조금
-put('shut',mix(.42,(0,.8,tick(.05,1800,8000,150)),(0,.5,ring(.06,[(320,1,70),(890,.5,95)])),(.016,.4,tick(.03,3000,9000,220)),(.085,1,tick(.06,1300,7000,115)),(.085,.7,ring(.07,[(240,1,60),(640,.5,80)])),(.103,.5,tick(.04,2500,9000,180)),*[(.15+k*.0135,.09,tick(.014,2200,5200,320))for k in range(12)]),.85,.05,.15)
-# 플래시: 팡, 그리고 충전되는 가는 소리
-t=T(.75);put('flash',mix(.75,(0,1,tick(.12,900,6000,45)),(0,.6,ring(.15,[(140,1,28)])),(.06,.07,np.sin(2*np.pi*np.cumsum(2600+2600*(t/.75))/SR)*np.sin(np.pi*np.clip(t/.68,0,1))**.6)),.7,.08,.3)
-# 확대·축소: 렌즈 모터 지잉 + 바람
-def lens(d,a,b):
-    t=T(d);p=t/d;f=a*(b/a)**(p*p*(3-2*p));ph=2*np.pi*np.cumsum(f)/SR;m=sum(np.sin(ph*k)/k**1.3 for k in(1,2,3,5));m*=(.75+.25*np.sin(2*np.pi*46*t))*np.sin(np.pi*np.clip(p,0,1))**.5;return m*.16+sweep(d,a*2.2,b*2.6,.55,lambda p:np.sin(np.pi*p**1.5))*.8
-put('zoom',mix(.5,(0,1,lens(.42,260,760)),(.4,.5,tick(.04,1500,5000,160))),.6,.05,.15);put('zoomout',mix(.5,(0,1,lens(.42,640,230)),(.4,.35,tick(.04,1200,4000,160))),.5,.05,.15)
-# 휙, 화살 꽂힘(퍽 + 부르르)
-put('whip',sweep(.32,500,3200,.5,lambda p:np.sin(np.pi*p**1.9)**2),.6)
-t=T(.4);put('dart',mix(.4,(0,1,tick(.07,700,4200,85)),(0,.9,ring(.12,[(150,1,38),(330,.5,60)])),(.01,.28,np.sin(2*np.pi*185*t)*np.sin(2*np.pi*23*t)*np.exp(-t*11))),.8,.08,.2)
-# 쾅. 휴대폰 스피커는 낮은 소리를 못 내므로 가운데 소리(400~2500Hz)를 충분히 섞는다
-t=T(.9);bm=np.sin(2*np.pi*(52*t+6*(1-np.exp(-t*22))))*np.exp(-t*6.5);put('slam',np.tanh(mix(.9,(0,.9,bm),(0,1.1,tick(.4,380,2500,13)),(0,.6,ring(.4,[(233,1,13),(371,.8,16),(590,.5,20)])),(0,.6,tick(.06,1500,6000,90)))*2.2),.9,.12,.5)
-# 판사봉: 나무 두 번(탕, 탕)
-wd=mix(.25,(0,1,ring(.2,[(410,1,34),(985,.7,52),(1720,.4,75),(205,.6,28)])),(0,.8,tick(.03,1200,6000,200)));put('gavel',mix(.6,(0,1,wd),(.175,.8,wd)),.9,.2,.5)
-# 도장
-put('stamp',mix(.35,(0,1,ring(.2,[(95,1,24),(210,.5,42)])),(0,.6,tick(.08,350,2400,65)),(.09,.13,nz(.1,1500,5000)*np.hanning(int(SR*.1)))),.85,.06,.2)
-# 째깍, 쇠창살, 용수철 단
-put('tick',mix(.09,(0,1,tick(.03,2400,7000,260)),(0,.5,ring(.05,[(1450,1,110),(2300,.6,140)]))),.5,.05,.12)
-put('jail',mix(1.3,*[(a,g,ring(1.2,[(312*q,1,4.5),(511*q,.8,6),(867*q,.7,7),(1391*q,.5,9),(2137*q,.35,13)]))for a,g,q in((0,1,1),(.012,.7,1.09),(.13,.35,.94))],(0,1.3,tick(.1,400,5000,50)),(0,1.5,ring(.3,[(88,1,16)]))),.85,.12,.6)
-# 녹음 악기: 두구두구, 챙, 딩동댕, 땡, 박수
-n=int(1.86/.047);rl=[(i*.047+R.normal(0,.003)*(i>0),.06,38,int(26+78*(i/n)**1.5))for i in range(n)];x=inst(48,rl,1.95,128);x[:,int(1.88*SR):]*=np.linspace(1,0,x.shape[1]-int(1.88*SR));put('roll',x,.7)
-x=inst(48,[(0,1.5,49,112),(0,1.5,57,96),(0,1,36,120)],2.2,128);x*=np.exp(-np.arange(x.shape[1])/SR*1.4);x[:,:len(S['slam'][0])]+=S['slam']*np.abs(x).max()*.8;put('crash',x,.9)
-bell=lambda L,d:inst(9,L,d)+inst(13,L,d)*.8+inst(11,[(t,l,k-12,v)for t,l,k,v in L],d)*.5
-put('ding',bell([(0,.3,79,104),(.2,.3,76,104),(.4,1.2,84,116),(.4,1.2,79,96)],1.7),.7);put('bong',bell([(0,1.1,67,120)],1.3)+inst(14,[(0,1,55,90)],1.3)*.25,.75)
-x=inst(126,[(0,3.2,60,115),(.03,3.2,64,100),(.06,3.2,55,100)],3.3);x*=np.interp(np.arange(x.shape[1])/SR,[0,.25,1.8,3.3],[0,1,.8,0]);put('clap',x,.55)
-# 방청객. 목소리 하나는 성대 떨림(톱니파)에 숨소리를 섞어 입 모양(포먼트) 거르개에 통과시킨 것이고, 여럿을 조금씩 어긋나게 겹친다
-FM={'a':(800,1250,2700),'o':(480,850,2600),'e':(520,1850,2600),'i':(320,2200,2900),'u':(350,800,2400),'eo':(600,1050,2600)}
-def res(x,f,q):return bp(x,f*(1-.5/q),f*(1+.5/q))
-def voice(d,f0,v0,v1,env,br=.12):
-    """f0: 시간(0~1)에 따른 높이. 모음 v0에서 v1로 옮겨 간다"""
-    n=int(SR*d);t=np.arange(n)/SR;p=t/d;f=f0(p)*(1+.012*np.sin(2*np.pi*(4.6+R.random()*1.6)*t+R.random()*6)+.02*np.interp(t,np.linspace(0,d,int(d*14)+2),R.standard_normal(int(d*14)+2)));ph=np.cumsum(f)/SR
-    x=2*(ph%1)-1+R.standard_normal(n)*br*2;F=lambda v:sum(g*res(x,a*R.uniform(.94,1.07),5)for a,g in zip(FM[v],(1,.55,.25)));return(F(v0)*(1-p)+F(v1)*p)*env(p)
-def crowd(d,N,mk):
-    y=np.zeros((2,int(SR*d)))
-    for i in range(N):
-        x,at,g=mk(i);a=int(at*SR);m=min(len(x),y.shape[1]-a)
-        if m>0:pan=R.uniform(.25,.75);y[:,a:a+m]+=np.outer([np.cos(pan*np.pi/2),np.sin(pan*np.pi/2)],x[:m]/(np.sqrt((x**2).mean())+1e-9)*g)
-    return y
-def wet(y,g=.25,d=.6):
-    z=room(y.mean(0),d,g)-np.pad(y.mean(0),(0,int(SR*d)))[None];z[:,:y.shape[1]]+=y;return z
-pit=lambda i:R.uniform(105,165)if i%2 else R.uniform(190,270)
-up=lambda a,b:lambda p:np.clip(p/a,0,1)*np.clip((1-p)/b,0,1)**1.3
-# 오~는 높은 데서 시작해 끝까지 올라간다. 입도 점점 벌어진다. 끝이 내려가면 김이 빠진다
-def ooh(i):b=pit(i)*1.55;return voice(R.uniform(.9,1.15),lambda p:b*(1+.34*np.clip(p*1.3,0,1)**.8),'o','a',up(.18,.5)),R.uniform(0,.14),R.uniform(.6,1)
-def boo(i):b=pit(i)*1.4;return voice(R.uniform(.75,1.0),lambda p:b*(1.12-.42*p**1.4),'e','i',up(.1,.55)),R.uniform(0,.16),R.uniform(.6,1)
-def gasp(i):b=pit(i)*1.25;return voice(R.uniform(.32,.45),lambda p:b*(1.1-.25*p),'eo','eo',up(.12,.5),.5),R.uniform(0,.09),R.uniform(.6,1)
-def mur(i):
-    # 웅성웅성: 뜻 없는 음절을 잇는다
-    b=pit(i)*.92;L=[];t=0
-    while t<2.5:
-        d=R.uniform(.11,.22);v=[*FM];q=b*R.uniform(.9,1.15);L.append((t,R.uniform(.4,1),voice(d,lambda p:q*(1-.08*p),v[R.integers(6)],v[R.integers(6)],up(.2,.4),.25)));t+=d+(R.uniform(.02,.06)if R.random()<.8 else R.uniform(.2,.45))
-    return mix(2.6,*L),0,R.uniform(.5,1)
-put('ooh',wet(crowd(1.4,12,ooh)),.6);put('boo',wet(crowd(1.3,12,boo)),.6);put('gasp',wet(crowd(.65,9,gasp)),.6)
-x=wet(crowd(2.6,14,mur));x*=np.interp(np.arange(x.shape[1])/SR,[0,.25,2.4,3.2],[0,1,1,0]);put('murmur',x,.5)
-# 귀뚜라미 두 번, 헛기침
-t=T(.42);cr=np.sin(2*np.pi*4150*t+.5*np.sin(2*np.pi*70*t))*np.clip(np.sin(2*np.pi*27*t),0,1)**1.5*np.sin(np.pi*t/.42)**.4;put('cricket',mix(1.35,(0,1,cr),(.7,.85,cr)),.35,.1,.3)
-cg=lambda d,f:voice(d,lambda p:f*(1.15-.4*p),'eo','eo',lambda p:np.exp(-p*4)*np.clip(p/.04,0,1),1.1);put('cough',mix(.75,(0,1,cg(.2,125)),(.29,.8,cg(.26,112))),.55,.14,.4)
-# ----- 판결 소리. 새 소리는 늘 여기 뒤에 붙인다(앞에 끼우면 난수 순서가 밀려 앞의 소리가 다 바뀐다)
-# 타격은 세 단계다: tap(판사의 한 단어) < slam(장면 제목) < verdict(점수 공개와 ‘가짜’). 휴대폰에서도 들리게 800~2500Hz를 넉넉히 넣되, 그 위는 덜어 귀를 찌르지 않게 한다
-put('tap',np.tanh(mix(.4,(0,.55,ring(.3,[(118,1,22),(236,.6,26)])),(0,.8,tick(.12,700,2300,34)),(0,.75,ring(.2,[(610,1,30),(1130,.8,38),(1760,.45,52)])))*1.6),.8,.08,.25)
-t=T(1.1);bm=np.sin(2*np.pi*(58*t+7*(1-np.exp(-t*20))))*np.exp(-t*6);put('verdict',np.tanh(mix(1.1,(0,.6,bm),(0,1.25,tick(.45,650,2500,11)),(0,.95,ring(.6,[(392,.8,9),(784,1,11),(1175,.8,14),(1660,.5,19)])),(.055,.5,tick(.2,800,2200,20)))*2.1),.92,.14,.5)
-# 징: 채가 두툼해서 때리는 순간은 무르고, 0.1초쯤 뒤에 쇳소리가 피어오르며 우우웅 하고 흔들린다. 겹친 두 음의 차이가 맥놀이가 된다
-t=T(2.6);jg=np.zeros(len(t))
-for i,(f,g,k,at) in enumerate([(147,.8,1.1,.012),(148.7,.6,1.1,.012),(294,.7,1.4,.03),(297.2,.5,1.4,.03),(441,.55,1.7,.05),(613,.6,2.0,.07),(618,.45,2.0,.07),(842,.5,2.4,.09),(1109,.42,2.9,.1),(1391,.3,3.4,.11),(1830,.16,4.2,.12)]):
-    w=2*np.pi*np.cumsum(f*(1+.012*np.exp(-t*3)*np.sin(2*np.pi*2.3*t)))/SR;jg+=g*np.sin(w+i*1.7)*np.exp(-t*k)*(1-np.exp(-t/at))
-put('gong',mix(2.6,(0,1,jg),(0,.5,tick(.09,250,1300,48))),.75,.1,.5)
-# 환호: 와아아! 하고 솟구쳐 높은 데서 머문다. 휘파람 둘과 손뼉을 섞는다
-def yay(i):b=R.uniform(210,290)if i%3==0 else R.uniform(340,480);return voice(R.uniform(1.3,1.8),lambda p:b*(.82+.36*np.clip(p*5,0,1)+.05*np.sin(p*9+i)),'o'if i%4==0 else'a','a',up(.06,.45),.2),R.uniform(0,.22),R.uniform(.6,1)
-def whis(d,L):
-    t=T(d);f=np.interp(t/d,np.linspace(0,1,len(L)),L);return np.sin(2*np.pi*np.cumsum(f)/SR)*np.clip(t/.03,0,1)*np.clip((d-t)/.08,0,1)
-y=crowd(2.1,18,yay);y/=np.abs(y).max();y+=mix(2.1,(.3,.13,whis(.5,[1300,2100,2250,1700])),(.95,.1,whis(.55,[1450,2300,2350,1800])),*[(R.uniform(.1,1.7),R.uniform(.1,.22),tick(.05,900,3200,95))for _ in range(46)])
-put('cheer',wet(y,.18,.5),.72)
+def loud(x):
+    """귀에 들리는 크기: 휴대폰 스피커가 내는 300~6000Hz만 남기고, 가장 큰 50ms의 세기"""
+    x=flt(x.mean(0)if x.ndim>1 else x,300,6000);n=int(.05*SR);return np.sqrt(np.convolve(x*x,np.ones(n)/n,'same').max())
+def verb(d,lo,hi,seed):
+    q=np.random.default_rng(seed);t=T(d);h=np.array([flt(q.standard_normal(len(t)),lo,hi)*np.exp(-t*6.9/d)*np.minimum(1,t/.004)for _ in range(2)]);return h/np.sqrt((h**2).sum(1))[:,None]
+ROOM=verb(.32,250,7000,1);HALL=verb(1.1,250,5200,2)
+def put(name,x,lv,wet=.12,hall=0,tail=None,lo=95):
+    """lv: 크기. 글자면 예전 그 소리와 같은 크기로 맞춘다(섞인 균형을 지킨다). 모든 소리가 같은 방에서 난 듯 짧은 울림을 조금씩 넣는다"""
+    x=flt(x,lo);n=len(x)+int(SR*(tail if tail is not None else .9 if hall else .22));y=np.zeros((2,n))
+    for c in range(2):
+        y[c,:len(x)]+=x
+        for h,g in((ROOM,wet),(HALL,hall)):
+            if g:w=fftconvolve(x,h[c])[:n];y[c,:len(w)]+=w*g*1.6
+    f=min(n//4,int(.06*SR));y[:,-f:]*=np.linspace(1,0,f)**2;y*=(loud(old(lv))if isinstance(lv,str)else lv)/loud(y);p=np.abs(y).max()
+    if p>.93:y=np.tanh(y/p*1.5*min(1.6,p))/np.tanh(1.5*min(1.6,p))*.93 # 넘치는 꼭대기만 둥글린다
+    S[name]=(y*min(1,(loud(old(lv))if isinstance(lv,str)else lv)/loud(y))).astype(np.float32)
+I='impact-sounds/impact';O='opengameart/';K='interface-sounds/';C='casino-audio/'
+# 타자기 다섯 대. 높은 쇳소리는 덜고 몸통 소리를 받친다
+for i in range(5):put(f'type{i}',mix(.2,(0,1,rec(O+f'typewriter-{i+1}',d=.16,hi=5200)),(0,.55,rec(I+f'Wood_light_00{i}',d=.12,lo=150))),'type0',.08,tail=.1)
+# 카메라: 0에 찰, 0.063초에 칵
+put('shut',mix(.36,(0,1,rec(O+'camera-3',a=.115,hi=7500))),'shut',.1);put('flash',mix(.5,(0,1,rec(O+'pop-3',d=.2,hi=4000)),(0,.5,rec(I+'Glass_light_001',d=.3,hi=6000))),'flash',.2)
+# 확대·축소: 바람 소리에 기계가 맞물리는 소리
+w=rec(O+'whoosh-3',a=1,d=.5,trim=False)*np.sin(np.pi*T(.5)[:int(.5*SR)][:len(rec(O+'whoosh-3',a=1,d=.5,trim=False))]/.5)**1.3
+sw=rec('004-whoosh-fast',lo=150);put('zoom',mix(.5,(0,.8,w),(.02,.9,rec('006-whoosh-slow',d=.42,lo=150)),(.36,.4,rec(K+'switch_003',d=.1))),'zoom',.1);put('zoomout',mix(.5,(0,.9,rec('007-whoosh-slow',d=.45,lo=150,rate=.9)),(.38,.35,rec(K+'switch_004',d=.1))),loud(old('zoom'))*.85,.1)
+put('whip',mix(.3,(0,1,sw),(0,.45,rec('009-swish',lo=150))),.24,.08,tail=.12)
+put('dart',mix(.35,(0,1,rec(I+'Plank_medium_001')),(0,.8,rec(I+'Wood_light_002')),(.012,.35,rec(O+'spring-1',d=.3,rate=1.7))),.2,.14,lo=150)
+# 타격 세 단계: tap < slam < verdict. 북과 나무판이 몸통, 그 위에 휴대폰에서도 들리는 딱 소리
+D2=rec(O+'drum-2');D1=rec(O+'drum-1');TP=rec('022-hit-low');PL=rec(I+'Plank_medium_002')
+put('tap',mix(.4,(0,1,D1),(0,.9,rec(I+'Wood_medium_001')),(0,.9,PL),(0,.5,rec(I+'Wood_light_001'))),.24,.16,lo=170)
+put('slam',mix(.8,(0,1,D2),(0,.7,TP),(0,.9,rec(I+'Plank_medium_000')),(0,.7,rec(I+'Punch_heavy_001')),(.004,.5,rec(O+'ground_slam-3'))),.34,.18,.22,lo=170)
+put('verdict',mix(1.5,(0,1,TP),(0,.9,rec(O+'drum-3')),(0,.9,rec(I+'Plank_medium_003')),(0,.8,rec(I+'Punch_heavy_002')),(.003,.7,rec(O+'ground_slam-1',lo=200)),(.006,.45,flt(old('crash'),300,5500)[:int(1.4*SR)]/np.abs(old('crash')).max())),.44,.12,.3,lo=170)
+gv=rec('freesound/gavel-1',d=.5);put('gavel',mix(.75,(0,1,gv),(0,.6,rec(I+'Wood_heavy_001')),(.175,.8,rec('freesound/gavel-1',a=.9,d=.5)),(.175,.45,rec(I+'Wood_heavy_002'))),'gavel',.1,.12)
+put('stamp',mix(.3,(0,1,rec('030-stamp')),(0,.8,rec(I+'Soft_heavy_001')),(0,.7,rec('rpg-audio/bookPlace1',d=.25)),(.004,.4,rec(I+'Wood_medium_003'))),.24,.12,lo=150)
+put('tick',rec(O+'clock_tick-3',d=.14,hi=6500),'tick',.07,tail=.08);put('jail',mix(1.3,(0,1,rec(O+'clang-1')),(0,.7,rec(I+'Metal_heavy_002')),(.09,.5,rec(I+'Metal_medium_001')),(.05,.2,rec(O+'chain-3',hi=7000))),'jail',.1,.3)
+put('roll',(lambda x:x*np.linspace(.35,1,len(x))**1.3)(rec(O+'drumroll-1',d=1.9)),'roll',.1,.1,tail=.05)
+for k in('crash','ding','bong'):put(k,flt(old(k),None,6500)/np.abs(old(k)).max(),loud(old(k))*(.7 if k=='bong'else 1),0,tail=0)
+put('gong',mix(2.4,(0,1,rec('180-gong')),(0,.8,rec(O+'clang-3')),(.01,.5,old('gong')[:int(2.2*SR)]/np.abs(old('gong')).max())),'gong',.06,.3,tail=.5)
+# 방청석
+ap=rec(O+'applause-1',a=1,d=4.5,trim=False,lo=200);env=lambda x,*p:x*np.interp(np.arange(len(x))/len(x),*p)
+put('clap',env(ap[:int(3*SR)],[0,.05,.55,1],[0,1,.8,0]),'clap',.05,tail=.1)
+pp=[rec(f'18{i}-party-popper',d=.7,lo=150)for i in(1,2,3)]
+put('cheer',mix(2.6,(0,1,env(ap[SR:int(3.5*SR)],[0,.04,.6,1],[0,1,.85,0])),(0,.9,pp[0]),(.13,.7,pp[1]),(.05,.5,pp[2]),(.42,.5,pp[1]),*[(.02+i*.021,.05,rec(O+'pencil-1',a=.1*i,d=.05,hi=8000))for i in range(6)]),'cheer',.06,.08,tail=.1)
+cr=rec(O+'crowd-1',a=2,d=6,trim=False,lo=180);put('murmur',env(cr[:int(2.9*SR)],[0,.1,.8,1],[0,1,1,0]),'murmur',.08,.1,tail=.2)
+g1=lambda r:rec('freesound/gasp-1',rate=r,d=.45,lo=180);g2=lambda r:rec('freesound/gasp-2',rate=r,d=.5,lo=180)
+put('gasp',mix(.65,(0,1,g1(1)),(.03,.7,g1(1.22)),(.05,.6,g2(1.1)),(.015,.6,g1(.86)),(.075,.4,g2(1.4))),'gasp',.1,.2,tail=.45)
+put('cricket',mix(1.7,(0,1,rec(O+'crickets-1',a=.6,d=.62,fo=.08)),(.76,.9,rec(O+'crickets-1',a=1.4,d=.62,fo=.08))),'cricket',.05,.12,tail=.2);put('cough',mix(.8,(0,1,rec('freesound/gasp-3',a=2.2,d=.4,lo=150)),(.36,.7,rec('freesound/gasp-3',d=.3,rate=.92,lo=150))),'cough',.1,.14,tail=.3)
+ha=rec('083-laugh-track',d=.72,lo=180);put('laugh',mix(.85,(0,1,ha),(.05,.55,rec('083-laugh-track',d=.72,rate=1.17,lo=180)),(.09,.4,rec('083-laugh-track',d=.72,rate=.87,lo=180))),loud(old('gasp'))*.95,.08,.1,tail=.3)
+# ----- 새로 생긴 소리 -----
+q=loud(old('tap'))
+for i,k in enumerate(('pop-1','pop-2','pop-5','pop-4')):put(f'pop{i}',mix(.16,(0,1,rec(O+k,d=.15,lo=120))),q*.55,.08,tail=.08)
+put('up',rec('091-slide-whistle',d=.62,hi=6000),q*.45,.08,.08,tail=.25);put('down',rec('092-slide-whistle',d=.56,hi=6000),q*.5,.08,.08,tail=.25);put('wah',rec('093-slide-whistle',d=1.9,hi=5500,fo=.2),q*.45,.08,.1,tail=.25)
+put('tada',mix(1.25,(0,1,rec('freesound/trumpet-2',a=1.72,d=1.25,hi=6500,fo=.3))),q*.75,.06,.2,tail=.4);put('fanfare',rec('freesound/trumpet-2',d=2.9,hi=6500,fo=.3),q*.75,.06,.2,tail=.4)
+put('siren',rec(O+'siren-1',d=2.0,hi=4500,fo=.3),q*.5,.05,.12,tail=.2)
+pc=rec('166-pencil-write',lo=250,hi=7000);put('pencil',pc[:int(2.4*SR)],q*.32,.04,tail=.05)
+put('snip',rec(O+'scissors-1',d=.26,hi=7500),q*.75,.06);put('creak',mix(.6,(0,1,rec('rpg-audio/creak1',lo=200,hi=6000))),q*.6,.1,.1,tail=.3)
+put('splash',mix(.6,(0,1,rec(O+'splash-2')),(.01,.6,rec(O+'splash-4'))),q*.55,.08,.06,tail=.25);put('pour',rec(O+'pour-1',d=1.3,lo=150,fo=.25),q*.6,.05,tail=.1)
+put('build',mix(.32,(0,1,rec(I+'Plank_medium_004')),(0,.8,rec(O+'hammer-1')),(.07,.5,rec(I+'Metal_light_001'))),q*.85,.1);put('switch',rec(K+'switch_002',d=.12),q*.5,.08,tail=.1)
+put('squash',mix(.55,(0,1,rec('028-punch')),(0,.8,rec(O+'squish-1',d=.4)),(.02,.4,rec('rpg-audio/metalPot1',d=.5))),q*1.1,.1,tail=.2);put('pot',mix(.9,(0,1,rec('rpg-audio/metalPot1')),(0,.6,rec(I+'Tin_medium_001'))),q*.8,.12,.15,tail=.4)
+put('flap',mix(.3,*[(k*.036,1-.1*k,rec(C+f'card-slide-{k+1}',d=.06,hi=7000))for k in range(6)]),q*.55,.06,tail=.1);put('wind',env(rec(O+'wind-4',d=1.6,trim=False,lo=200),[0,.4,1],[0,1,0]),q*.45,.05,.1,tail=.2)
+put('chime',rec(O+'chime-4',hi=7000),q*.55,.06,.2,tail=.4);put('land',mix(.8,(0,1,rec(I+'Bell_heavy_002',lo=200)),(0,.6,rec(O+'ding-1'))),q*.7,.08,.15,tail=.3)
+# 초점 맞는 소리 두 번, 음파 탐지: 이 둘은 진짜로도 전자음이라 계산해 만든다
+pip=lambda f,d:np.sin(2*np.pi*f*T(d))*np.minimum(1,T(d)/.004)*np.clip((d-T(d))/.02,0,1)
+put('focus',mix(.2,(0,.75,pip(1950,.045)),(.085,1,pip(1950,.07)))+0,q*.28,.1);t=T(1.1);pg=(np.sin(2*np.pi*(930*t-18*t*t))+.25*np.sin(2*np.pi*1860*t))*np.exp(-t*4.5)*np.minimum(1,t/.006);put('ping',mix(1.7,(0,1,pg),(.42,.28,pg),(.84,.1,pg)),q*.45,.05,.35,tail=.3)
+# 일치율이 차는 소리(1.75초, party.js의 LO와 같은 길이): 같은 간격의 또르르르가 음을 타고 매끄럽게 올라간다. 게이지 곡선 g와 높이를 맞춘다
+LO=1.75;g=lambda p:p*p*(3-2*p);bl=rec(I+'Bell_heavy_002',d=.16,lo=250,fo=.1);tk=rec(O+'clock_tick-4',d=.05,hi=6500);L=[]
+for i in range(44):
+    a=i/44;r=.75*2**(1.25*g(a));y=np.interp(np.arange(0,len(bl)-1,r),np.arange(len(bl)),bl);L+=[(a*LO,.32+.5*a,y),(a*LO,.22+.1*a,tk)]
+t=T(LO);p=t/LO;n=flt(R.standard_normal(len(t)),700,4200);air=n/np.abs(n).max()*p**2*.16*np.clip((LO-t)/.03,0,1)
+put('fill',mix(LO+.12,*L,(0,1,air)),q*.5,.08,.06,tail=.15)
 if __name__=='__main__':
-    out=sys.argv[1]if len(sys.argv)>1 else'.';root=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    G=np.zeros((2,int(SR*.06)),np.float32);head=np.zeros((2,int(SR*.3)),np.float32);head[:,int(SR*.1):int(SR*.1)+40]=.9 # 0.1초의 딱 소리로 해독기마다 다른 밀림을 잰다
+    P=np.zeros((2,int(SR*.06)),np.float32);head=np.zeros((2,int(SR*.3)),np.float32);head[:,int(SR*.1):int(SR*.1)+40]=.9 # 0.1초의 딱 소리로 해독기마다 다른 밀림을 잰다
     X=[head];t=.3;A={}
-    for k,x in S.items():A[k]=[round(t,4),round(x.shape[1]/SR,3)];X+=[x,G];t+=(x.shape[1]+G.shape[1])/SR
-    X=np.concatenate(X,1);raw=os.path.join(out,'sfx.f32');X.T.tofile(raw);subprocess.run(['ffmpeg','-v','error','-y','-f','f32le','-ar',str(SR),'-ac','2','-i',raw,'-c:a','libmp3lame','-b:a','128k',os.path.join(root,'sfx.mp3')],check=True);os.remove(raw)
-    json.dump(A,open(os.path.join(out,'sfx.json'),'w'));print(json.dumps(A,separators=(',',':')).replace('"',''))
-    print('초',round(t,1),'KB',os.path.getsize(os.path.join(root,'sfx.mp3'))//1024)
-    for k,x in S.items():
-        F=np.abs(np.fft.rfft(x.mean(0)))**2;f=np.fft.rfftfreq(x.shape[1],1/SR);print(k.ljust(8),'peak',round(float(np.abs(x).max()),2),'무게중심',int((F*f).sum()/F.sum()),'Hz')
+    for k,x in S.items():A[k]=[round(t,3),round(x.shape[1]/SR,3)];X+=[x,P];t+=(x.shape[1]+P.shape[1])/SR
+    X=np.concatenate(X,1);f=os.path.join(ROOT,'sfx.mp3');subprocess.run(['ffmpeg','-v','error','-y','-f','f32le','-ar',str(SR),'-ac','2','-i','-','-c:a','libmp3lame','-b:a','160k',f],input=X.T.astype(np.float32).tobytes(),check=True)
+    print('AT',json.dumps(A,separators=(',',':')).replace('"',''));print('초',round(t,1),'KB',os.path.getsize(f)//1024)
+    for k,x in S.items():m=x.mean(0);F=np.abs(np.fft.rfft(m))**2;f=np.fft.rfftfreq(len(m),1/SR);print(k.ljust(8),'길이',round(len(m)/SR,2),'최고',round(float(np.abs(x).max()),2),'크기',round(float(loud(x)),3),'중심',int(f[np.searchsorted(np.cumsum(F)/F.sum(),.5)]),'Hz')
